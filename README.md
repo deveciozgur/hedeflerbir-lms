@@ -1,85 +1,89 @@
 # HedeflerBir LMS · app.hedeflerbir.com
 
-Next.js 15 (App Router, RSC, Server Actions) · TypeScript strict · Prisma + PostgreSQL · Auth.js v5 · Tailwind CSS v4 · Radix UI · Motion
+[Türkçe README](README.tr.md)
 
-## Kurulum
+Next.js 15 (App Router, RSC, Server Actions) · strict TypeScript · Prisma + PostgreSQL · Auth.js v5 · Tailwind CSS v4 · Radix UI · Motion
+
+The app's interface is in Turkish.
+
+## Installation
 
 ```bash
-cp .env.example .env          # AUTH_SECRET için: npx auth secret
-docker compose up -d          # veya Neon / Supabase gibi bir Postgres URL'i
+cp .env.example .env          # for AUTH_SECRET: npx auth secret
+docker compose up -d          # or a Postgres URL such as Neon / Supabase
 npm install
-npm run db:deploy             # prisma/migrations altındaki migration'ları uygular
-npm run db:seed               # demo hesaplar ve örnek veri (idempotent, tekrar çalıştırılabilir)
+npm run db:deploy             # applies the migrations under prisma/migrations
+npm run db:seed               # demo accounts and sample data (idempotent, safe to run again)
 npm run dev
 ```
 
-**Docker olmadan:** `npx prisma dev --name hedeflerbir --detach` yerel bir Postgres (PGlite) başlatır.
-Çıktıdaki TCP adresini `DATABASE_URL` ve `DIRECT_URL` olarak kullanın; `DATABASE_URL`'in sonuna `&connection_limit=1&pgbouncer=true` ekleyin
-(PGlite tek bağlantı kabul eder ve hazır sorgu ifadelerini desteklemez).
+**Without Docker:** `npx prisma dev --name hedeflerbir --detach` starts a local Postgres (PGlite).
+Use the TCP address from its output as `DATABASE_URL` and `DIRECT_URL`, and append `&connection_limit=1&pgbouncer=true` to `DATABASE_URL`
+(PGlite accepts a single connection and doesn't support prepared statements).
 
-`RESEND_API_KEY` boşsa e-postalar gönderilmez; düz metin hâli (bağlantılar dahil) sunucu konsoluna yazılır.
+If `RESEND_API_KEY` is empty, no e-mails are sent; their plain-text version (links included) is written to the server console.
 
-Demo hesapları (şifre `SEED_PASSWORD`, tanımlı değilse `HedeflerBir2026!`). Seed her çalıştığında bu hesapların şifresini yeniden ayarlar; geliştirme ortamında giriş sayfalarındaki "Demo ... Doldur" butonları formu doldurur (production'da yalnızca `DEMO_LOGIN_ENABLED=true` ile görünür).
+Demo accounts (password `SEED_PASSWORD`, or `HedeflerBir2026!` if it isn't set). Every seed run resets these accounts' passwords; in development the "Demo ... Doldur" (fill in demo) buttons on the login pages fill in the form (in production they appear only with `DEMO_LOGIN_ENABLED=true`).
 
-| Rol | Ad Soyad | E-posta | Giriş kapısı |
+| Role | Name | E-mail | Login portal |
 | --- | --- | --- | --- |
-| Yönetici | Sistem Yöneticisi | admin@hedeflerbir.com | `/login` |
-| Eğitmen | Ahmet Yılmaz | egitmen@hedeflerbir.com | `/expert-login` |
+| Admin | Sistem Yöneticisi | admin@hedeflerbir.com | `/login` |
+| Instructor | Ahmet Yılmaz | egitmen@hedeflerbir.com | `/expert-login` |
 | Mentor | Burak Demir | mentor@hedeflerbir.com | `/expert-login` |
-| Öğrenci | Can Öztürk | ogrenci@hedeflerbir.com | `/login` |
+| Student | Can Öztürk | ogrenci@hedeflerbir.com | `/login` |
 
-## Mimari
+## Architecture
 
 ```
 src/
-├─ app/                     # Yalnızca routing — ince sayfalar
+├─ app/                     # Routing only: thin pages
 │  ├─ (auth)/               # /login, /expert-login
 │  ├─ (student)/            # /dashboard, /courses, /assignments, /mentors …
-│  ├─ instructor/           # Eğitmen modu
-│  ├─ mentor/               # Mentor modu
-│  └─ admin/                # Kontrol merkezi
-├─ modules/<context>/       # Bounded context'ler (DDD)
-│  ├─ domain/               # Saf TS: kurallar, değer nesneleri, politikalar (framework'süz)
-│  ├─ application/          # Query'ler (server-only) ve Server Action'lar
-│  └─ ui/                   # Context'e özel bileşenler
-├─ components/ui/           # Atomik tasarım sistemi (shadcn mimarisi)
-├─ components/layout/       # AppShell, sidebar, hata/yükleme sınırları
-├─ server/                  # Altyapı: Prisma client, Auth.js
+│  ├─ instructor/           # Instructor mode
+│  ├─ mentor/               # Mentor mode
+│  └─ admin/                # Control center
+├─ modules/<context>/       # Bounded contexts (DDD)
+│  ├─ domain/               # Pure TS: rules, value objects, policies (framework-free)
+│  ├─ application/          # Queries (server-only) and Server Actions
+│  └─ ui/                   # Context-specific components
+├─ components/ui/           # Atomic design system (shadcn architecture)
+├─ components/layout/       # AppShell, sidebar, error/loading boundaries
+├─ server/                  # Infrastructure: Prisma client, Auth.js
 └─ middleware.ts            # Edge RBAC → modules/identity/domain/access-policy.ts
 ```
 
-### Yetkilendirme (RBAC)
+### Authorization (RBAC)
 
-- `access-policy.ts` her route alanını rol(ler)e ve giriş kapısına eşler; saf fonksiyondur, middleware ve sunucu guard'ları aynı kuralı kullanır.
-- **Smart routing:** girişten sonra `/` → rolün ana sayfası (`/dashboard`, `/instructor`, `/mentor`, `/admin`).
-- **Portal ayrımı:** Eğitmen/Mentor yalnızca `/expert-login`, Katılımcı/Yönetici yalnızca `/login` üzerinden giriş yapar.
-- **Defense in depth:** her alan layout'u `getViewer(role)` ile sunucuda yeniden doğrular; mutation'lar da `requireRole` kullanır.
+- `access-policy.ts` maps every route area to its role(s) and login portal; it is a pure function, and the middleware and server guards use the same rule.
+- **Smart routing:** after login, `/` → the role's home page (`/dashboard`, `/instructor`, `/mentor`, `/admin`).
+- **Portal split:** instructors and mentors log in only through `/expert-login`, participants and admins only through `/login`.
+- **Defense in depth:** every area layout re-verifies on the server with `getViewer(role)`; mutations also use `requireRole`.
 
 ## Deployment
 
-**Zorunlu:** `DATABASE_URL` (PostgreSQL, uygulama sorguları), `DIRECT_URL` (migration bağlantısı; yerelde `DATABASE_URL` ile aynı), `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST=true`.
-**Opsiyonel (boş ya da `disabled` ⇒ güvenli fallback):** Resend (`RESEND_API_KEY`, `EMAIL_FROM`) ve S3/R2 (`S3_*`).
-Build hiçbir ortam değişkeni olmadan da geçer; harici servisler yalnızca çalışma anında, gerçek değer verildiğinde devreye girer.
+**Required:** `DATABASE_URL` (PostgreSQL, app queries), `DIRECT_URL` (migration connection; locally the same as `DATABASE_URL`), `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST=true`.
+**Optional (empty or `disabled` ⇒ safe fallback):** Resend (`RESEND_API_KEY`, `EMAIL_FROM`) and S3/R2 (`S3_*`).
+The build succeeds without any environment variables; external services kick in only at runtime, when given real values.
 
-| Servis yok | Davranış |
+| Service missing | Behavior |
 | --- | --- |
-| Resend | E-postalar atlanır; logda yalnızca alıcı ve konu görünür (sıfırlama bağlantıları loglanmaz). |
-| S3/R2 | Yüklemeler yerel diske (`UPLOADS_DIR`, varsayılan `.uploads`) yazılır; ilk kullanımda uyarı loglanır. |
-| Geçersiz `AUTH_URL` | `https://app.hedeflerbir.com` kullanılır, uyarı loglanır. |
+| Resend | E-mails are skipped; the log shows only the recipient and subject (reset links are not logged). |
+| S3/R2 | Uploads are written to the local disk (`UPLOADS_DIR`, default `.uploads`); a warning is logged on first use. |
+| Invalid `AUTH_URL` | `https://app.hedeflerbir.com` is used and a warning is logged. |
 
 ### Hostinger (Node.js Web App)
 
-1. **Veritabanı:** Hostinger'ın yönetilen veritabanları MySQL'dir; bu proje **PostgreSQL** kullanır. Neon veya Supabase gibi bir Postgres kullanın. Supabase için (Project Settings → Database → Connection string):
-   - `DATABASE_URL`: transaction pooler, port **6543**, sonunda `?pgbouncer=true` (uygulama bunu kullanır).
-   - `DIRECT_URL`: session pooler, port **5432** (yalnızca `prisma migrate` kullanır).
-   - Şifrede `@ : / ? # %` gibi karakterler varsa URL-encode edin (ör. `@` → `%40`).
-2. **Ortam değişkenleri:** hPanel'e girin. Build ve start komutları varsayılan kalabilir: `npm run build` (Prisma client'ı da üretir) ve `npm start`.
-3. **Migration (ilk deploy ve her şema değişikliğinde):** kendi bilgisayarınızdan, üretim `DATABASE_URL`'i ile:
+1. **Database:** Hostinger's managed databases are MySQL; this project uses **PostgreSQL**. Use a Postgres such as Neon or Supabase. For Supabase (Project Settings → Database → Connection string):
+   - `DATABASE_URL`: transaction pooler, port **6543**, ending in `?pgbouncer=true` (the app uses this).
+   - `DIRECT_URL`: session pooler, port **5432** (used only by `prisma migrate`).
+   - If the password contains characters such as `@ : / ? # %`, URL-encode them (e.g. `@` → `%40`).
+2. **Environment variables:** set them in hPanel. The build and start commands can stay at their defaults: `npm run build` (also generates the Prisma client) and `npm start`.
+3. **Migrations (on the first deploy and after every schema change):** from your own computer, with the production `DATABASE_URL`:
    ```bash
    DATABASE_URL="postgresql://…:6543/postgres?pgbouncer=true" DIRECT_URL="postgresql://…:5432/postgres" npx prisma migrate deploy
    ```
-4. **İlk yönetici hesabı (yalnızca boş veritabanında, bir kez):** `DATABASE_URL="postgresql://…" DIRECT_URL="postgresql://…" SEED_PASSWORD="…" SEED_ALLOW_PRODUCTION=true npm run db:seed` (seed, `NODE_ENV=production` iken bu bayrak olmadan çalışmaz) — ardından demo hesapları silin/askıya alın ve yönetici şifresini değiştirin.
-5. **Alan adı:** geçici domain ile test ederken `AUTH_URL`'i o adrese, `app.hedeflerbir.com`'a geçince tekrar bu adrese ayarlayın.
-6. **Yüklemeler:** S3/R2 tanımlanana kadar dosyalar sunucu diskinde durur ve yeniden deploy'da silinebilir. Kalıcılık için R2 bilgilerini girin ya da `UPLOADS_DIR`'i uygulama klasörü dışında kalıcı bir dizine yönlendirin.
+4. **First admin account (only on an empty database, once):** `DATABASE_URL="postgresql://…" DIRECT_URL="postgresql://…" SEED_PASSWORD="…" SEED_ALLOW_PRODUCTION=true npm run db:seed` (the seed doesn't run with `NODE_ENV=production` without this flag). Afterwards delete or suspend the demo accounts and change the admin password.
+5. **Domain:** while testing on a temporary domain, set `AUTH_URL` to that address; when you switch to `app.hedeflerbir.com`, set it back to that address.
+6. **Uploads:** until S3/R2 is configured, files stay on the server disk and may be deleted on redeploy. For persistence, enter the R2 details or point `UPLOADS_DIR` at a persistent directory outside the app folder.
 
-Docker/self-contained kurulum için `NEXT_OUTPUT=standalone` ile build alıp `node .next/standalone/server.js` çalıştırın.
+For a Docker/self-contained setup, build with `NEXT_OUTPUT=standalone` and run `node .next/standalone/server.js`.
