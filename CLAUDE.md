@@ -128,7 +128,7 @@ Routes by role:
 
 ## Deployment (Hostinger Node.js app)
 
-- Deploys are triggered manually in hPanel from `main` of `deveciozgur/hedeflerbir`; env vars are set in hPanel. The repo name differs from the folder name (and is what the desktop sidebar shows); keep it, hPanel is linked to it.
+- Deploys are triggered manually in hPanel from `main` of `deveciozgur/hedeflerbir-lms` (renamed from `deveciozgur/hedeflerbir`, whose URL now redirects); env vars are set in hPanel. The repo name differs from the folder name (and is what the desktop sidebar shows). hPanel is linked to the repo: after any rename, check hPanel's repository link before the next deploy.
 - `next.config.ts` builds with `experimental.cpus: 1` and no webpack build worker: the shared host's process limit otherwise kills static generation with `spawn EAGAIN`. Don't remove it (`NEXT_BUILD_CPUS` overrides the count on other hosts).
 - Every route that renders a PDF must list its fonts/assets in `outputFileTracingIncludes`.
 - A failed build keeps the previous version live; confirm a deploy by hitting a route that only exists in the new code.
