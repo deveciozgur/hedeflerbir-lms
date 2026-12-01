@@ -1,7 +1,5 @@
 # HedeflerBir LMS · app.hedeflerbir.com
 
-[Türkçe README](README.tr.md)
-
 Next.js 15 (App Router, RSC, Server Actions) · strict TypeScript · Prisma + PostgreSQL · Auth.js v5 · Tailwind CSS v4 · Radix UI · Motion
 
 The app's interface is in Turkish.
