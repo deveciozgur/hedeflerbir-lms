@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { createLoginThrottle, maskEmail } from "./login-throttle";
+
+describe("createLoginThrottle", () => {
+  const setup = () => {
+    let clock = 0;
+    const throttle = createLoginThrottle({ windowMs: 1_000, now: () => clock });
+    return { throttle, tick: (ms: number) => (clock += ms) };
+  };
+
+  it("locks a key exactly when the limit is reached and reports that failure", () => {
+    const { throttle } = setup();
+    expect(throttle.recordFailure("email:a", 3)).toBe(false);
+    expect(throttle.recordFailure("email:a", 3)).toBe(false);
+    expect(throttle.isLocked("email:a", 3)).toBe(false);
+    expect(throttle.recordFailure("email:a", 3)).toBe(true);
+    expect(throttle.isLocked("email:a", 3)).toBe(true);
+    expect(throttle.isLocked("email:b", 3)).toBe(false);
+  });
+
+  it("unlocks once failures slide out of the window", () => {
+    const { throttle, tick } = setup();
+    for (let i = 0; i < 3; i++) throttle.recordFailure("k", 3);
+    tick(999);
+    expect(throttle.isLocked("k", 3)).toBe(true);
+    tick(2);
+    expect(throttle.isLocked("k", 3)).toBe(false);
+  });
+
+  it("forgets a key on reset (successful login)", () => {
+    const { throttle } = setup();
+    throttle.recordFailure("k", 2);
+    throttle.reset("k");
+    expect(throttle.recordFailure("k", 2)).toBe(false);
+  });
+});
+
+describe("maskEmail", () => {
+  it("keeps the first letter and the domain only", () => {
+    expect(maskEmail("ayse.kaya@ornek.com")).toBe("a***@ornek.com");
+    expect(maskEmail("not-an-email")).toBe("***");
+  });
+});

@@ -12,7 +12,7 @@ docker compose up -d          # or a Postgres URL such as Neon / Supabase
 npm install
 npm run db:deploy             # applies the migrations under prisma/migrations
 npm run db:seed               # demo accounts and sample data (idempotent, safe to run again)
-npm run dev
+npm run dev                   # http://localhost:3003 (3000 is used by other local projects)
 ```
 
 **Without Docker:** `npx prisma dev --name hedeflerbir --detach` starts a local PostgreSQL database (PGlite).

@@ -5,12 +5,13 @@ Next.js 15 (App Router, RSC, Server Actions) · strict TypeScript · Prisma 6 + 
 ## Commands
 
 ```bash
-npm run dev          # next dev --turbopack on :3000 (.claude/launch.json "web")
+npm run dev          # next dev --turbopack on :3003 (indiecore.ist and invest.gamedev.ist use 3000; .claude/launch.json "web")
 npm run lint         # eslint . (must stay at 0 warnings)
 npm run typecheck    # tsc --noEmit
 npm run build        # prisma generate && next build
 npx prisma db seed   # idempotent demo seed (see Seed)
-npm run preflight    # prisma validate + typecheck + lint + build: run before every commit
+npm test             # vitest run: unit tests for the pure domain layer (src/modules/*/domain/*.test.ts)
+npm run preflight    # prisma validate + typecheck + lint + test + build: run before every commit
 
 # Production (Supabase), reading .env.hostinger.local through dotenv-cli (--no-expand)
 npm run db:status:prod
@@ -18,9 +19,9 @@ npm run db:deploy:prod
 npm run db:seed:prod   # resets the live demo passwords; only on explicit request
 ```
 
-No test suite: verify with `npm run preflight`, then exercise the flow in the browser with the demo accounts.
+Unit tests (Vitest, `vitest.config.ts`) cover only framework-free `domain/` code: RBAC, quiz scoring, badges, CSV import, file policy, reset tokens, login throttle, completion %. Put a `*.test.ts` next to the module; no DB or Next.js runtime in tests. Actions, queries and pages have no automated tests: verify them with `npm run preflight`, then exercise the flow in the browser with the demo accounts.
 
-`postinstall` runs `prisma generate && patch-package`: `patches/minimatch+11.0.3.patch` gives minimatch 11 (forced by `overrides`) the v3-style export ESLint's toolchain expects; keep it when bumping either. The `db:migrate` / `db:push` scripts exist but don't fit this setup (see Database).
+`postinstall` runs `prisma generate && patch-package`: `patches/minimatch+11.0.10.patch` gives minimatch 11 (forced by `overrides`) the v3-style export ESLint's toolchain expects; keep it when bumping either. The patch replaces the file's last `//# sourceMappingURL` line instead of appending after it, so patch-package recognises it as applied and never adds it twice (a second `export default` breaks ESLint). npm 11's `allow-scripts` may skip `postinstall`: after `npm install`, run `npx prisma generate && npx patch-package` if lint or types fail. `overrides` also pins `effect` (via Prisma 6 / `@hookform/resolvers`) to a patched 3.x. Known open advisory: `glob` via `exceljs` → `archiver` (moderate, no fix in exceljs 4.4). The `db:migrate` / `db:push` scripts exist but don't fit this setup (see Database).
 
 Slash commands in `.claude/commands/`: `/preflight` (release checklist), `/db-sync <name> [--prod]` (schema change → migration with RLS → local → optional Supabase), `/seed-lms [--prod]`, `/guncelle <request>` (plan → approval → apply → test → commit; shared unchanged with the other projects). Where `/guncelle`'s generic steps differ, this file wins: database changes are Prisma migrations via `/db-sync` (not `migrations/YYYY-MM-DD_*.sql`), verification is `npm run preflight` plus the demo accounts in the browser, and push/deploy stay the user's call.
 
@@ -34,7 +35,7 @@ Knowledge graph: `/graphify` (user-level skill) writes `graphify-out/`, which is
 - **Production database**: no destructive SQL (`DROP`, `TRUNCATE`, mass `DELETE`) and no `prisma db push` / `migrate reset` against Supabase. Schema changes go through a migration file (`/db-sync`). `db:deploy:prod` and `db:seed:prod` only after the user confirms in chat.
 - **Live site**: never type production passwords into app.hedeflerbir.com; verify live with unauthenticated probes and leave logged-in checks to the user.
 - **Deploys** are the user's action in hPanel; never push to `main` without being asked.
-- **Auth**: keep `requireRole` + ownership checks in every action, the `sessionVersion` revocation in `guards.ts`, and the portal split (`/login` for STUDENT/ADMIN, `/expert-login` for INSTRUCTOR/MENTOR). Never log passwords or tokens; login diagnostics log reasons only.
+- **Auth**: keep `requireRole` + ownership checks in every action, the `sessionVersion` revocation in `guards.ts`, and the portal split (`/login` for STUDENT/ADMIN, `/expert-login` for INSTRUCTOR/MENTOR). Never log passwords or tokens; login diagnostics log reasons and masked e-mails only (`maskEmail`). `authorize()` throttles failed logins in memory (`identity/domain/login-throttle.ts`: 10 per e-mail, 30 per IP in 15 minutes, `auth.login_locked` audit event); keep the check in `authorize()` so direct POSTs to the Auth.js callback are covered too. E-mail fields are `z.string().trim().toLowerCase().pipe(z.email())`: Zod 4 validates `z.email().trim()` before trimming.
 
 ## Architecture
 

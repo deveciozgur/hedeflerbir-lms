@@ -4,6 +4,11 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-06
 
+- fix(security): failed logins are throttled (10 per e-mail, 30 per IP within 15 minutes), with the message "Çok fazla başarısız giriş denemesi..." (too many failed login attempts) and an `auth.login_locked` audit event ("Giriş geçici olarak kilitlendi" (login temporarily locked)). Login logs mask e-mail addresses.
+- fix: e-mail addresses with surrounding spaces (a mobile keyboard's trailing space, `ad, soyad, e-posta` CSV files) were rejected as invalid on login, password reset, user creation and CSV import; they are now trimmed before validation.
+- chore(deps): security fixes: next 15.5.29, cross-spawn 7.1.2, minimatch 11.0.10 (patch regenerated and made idempotent), effect 3.22.6 via `overrides`; minor/patch updates within the existing ranges. Remaining: `glob` via `exceljs` (moderate, no upstream fix).
+- chore: local dev server moved to port 3003 (3000 is used by other local projects); update `AUTH_URL` in your `.env`.
+- test: Vitest unit tests for the domain layer (`npm test`, also part of `npm run preflight`).
 - chore: `/guncelle` command (`.claude/commands/guncelle.md`): plan, approval, small steps, test, commit. In this project database changes go through Prisma migrations (`/db-sync`), not hand-written SQL files (see CLAUDE.md).
 - docs: CHANGELOG.md started with a weekly summary of the history; commit messages are English Conventional Commits.
 - docs: CLAUDE.md maps "mentor booking" to the admin-only `/admin/mentors` directory; students see only the `/mentors` cards.
