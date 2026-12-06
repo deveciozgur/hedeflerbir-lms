@@ -1,6 +1,6 @@
 # HedeflerBir LMS (app.hedeflerbir.com)
 
-Next.js 15 (App Router, RSC, Server Actions) · strict TypeScript · Prisma 6 + PostgreSQL (Supabase in production) · Auth.js v5 (JWT, credentials) · Tailwind v4 · Radix · Motion · RHF + Zod. UI copy is Turkish. Setup and deployment steps for humans live in README.md (English only). This file is the working knowledge for changing the code.
+Next.js 15 (App Router, RSC, Server Actions) · strict TypeScript · Prisma 6 + PostgreSQL (Supabase in production) · Auth.js v5 (JWT, credentials) · Tailwind v4 · Radix · Motion · RHF + Zod. UI copy is Turkish. Setup and deployment steps for humans live in README.md. README.md and CHANGELOG.md are English only: quote Turkish UI labels as they appear and add an English gloss ("Bekleyen ödev" (pending assignments)), and keep seeded names and code as they are. This file is the working knowledge for changing the code.
 
 ## Commands
 
