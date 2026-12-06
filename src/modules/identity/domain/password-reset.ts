@@ -6,7 +6,7 @@ export const RESET_TOKEN_TTL_MINUTES = 30;
 export const MAX_RESET_REQUESTS_PER_HOUR = 3;
 
 export const requestResetSchema = z.object({
-  email: z.email({ error: "Geçerli bir e-posta adresi girin." }).trim().toLowerCase(),
+  email: z.string().trim().toLowerCase().pipe(z.email({ error: "Geçerli bir e-posta adresi girin." })),
 });
 
 export const resetPasswordSchema = z

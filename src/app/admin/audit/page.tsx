@@ -28,6 +28,8 @@ function describe(action: string, metadata: Record<string, unknown>): string | n
   switch (action) {
     case "auth.login_failed":
       return REASON_LABELS[str("reason") ?? ""] ?? null;
+    case "auth.login_locked":
+      return str("by") === "ip" ? "IP adresi 15 dakika kilitlendi" : "e-posta 15 dakika kilitlendi";
     case "user.role_changed":
       return `${str("from")} → ${str("to")}`;
     case "user.created":

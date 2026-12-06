@@ -4,7 +4,7 @@ import { ROLES, type Role } from "@/modules/identity/domain/role";
 export const createUserSchema = z.object({
   name: z.string().trim().min(2, { error: "Ad en az 2 karakter olmalı." }).max(60),
   surname: z.string().trim().min(2, { error: "Soyad en az 2 karakter olmalı." }).max(60),
-  email: z.email({ error: "Geçerli bir e-posta girin." }).trim().toLowerCase(),
+  email: z.string().trim().toLowerCase().pipe(z.email({ error: "Geçerli bir e-posta girin." })),
   role: z.enum(ROLES, { error: "Bir rol seçin." }),
 });
 export type CreateUserInput = z.infer<typeof createUserSchema>;

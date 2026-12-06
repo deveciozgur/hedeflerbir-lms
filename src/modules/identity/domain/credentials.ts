@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** What Auth.js `authorize()` verifies. */
 export const credentialsSchema = z.object({
-  email: z.email({ error: "Geçerli bir e-posta adresi girin." }).trim().toLowerCase(),
+  email: z.string().trim().toLowerCase().pipe(z.email({ error: "Geçerli bir e-posta adresi girin." })),
   password: z.string().min(8, { error: "Şifre en az 8 karakter olmalı." }).max(128),
 });
 

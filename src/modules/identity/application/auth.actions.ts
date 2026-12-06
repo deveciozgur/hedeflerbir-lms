@@ -8,11 +8,13 @@ import { signIn, signOut } from "@/server/auth";
 import { fail, type ActionResult } from "@/lib/action-result";
 import { homeFor, resolveAccess } from "../domain/access-policy";
 import { loginSchema } from "../domain/credentials";
+import { LOGIN_LOCKED_MESSAGE, maskEmail } from "../domain/login-throttle";
 import type { Portal, Role } from "../domain/role";
 
 const ERROR_MESSAGES: Record<string, string> = {
   portal_mismatch: "Bu hesap farklı bir giriş kapısı kullanıyor. Lütfen doğru giriş sayfasını seçin.",
   inactive_account: "Hesabınız askıya alınmış. Destek ekibiyle iletişime geçin.",
+  rate_limited: LOGIN_LOCKED_MESSAGE,
   default: "E-posta adresi veya şifre hatalı.",
 };
 
@@ -37,7 +39,7 @@ export async function loginAction(portal: Portal, input: unknown, callbackUrl?: 
   } catch (error) {
     if (error instanceof CredentialsSignin) return fail(ERROR_MESSAGES[error.code] ?? ERROR_MESSAGES.default!);
     if (error instanceof AuthError) {
-      console.error("[auth] signIn failed", { type: error.type, email, portal });
+      console.error("[auth] signIn failed", { type: error.type, email: maskEmail(email), portal });
       return fail("Giriş sırasında bir sorun oluştu. Lütfen tekrar deneyin.");
     }
     throw error;

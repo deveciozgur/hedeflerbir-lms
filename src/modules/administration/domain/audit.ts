@@ -2,6 +2,7 @@
 export const AUDIT_ACTIONS = {
   "auth.login_success": "Başarılı giriş",
   "auth.login_failed": "Başarısız giriş",
+  "auth.login_locked": "Giriş geçici olarak kilitlendi",
   "auth.password_reset": "Şifre sıfırlandı",
   "user.created": "Kullanıcı oluşturuldu",
   "user.imported": "Toplu kullanıcı içe aktarımı",
@@ -34,7 +35,7 @@ export const DELETION_ACTIONS: AuditAction[] = ["enrollment.removed", "curriculu
 
 /** Severity drives the row badge colour. */
 export function auditTone(action: string): "destructive" | "warning" | "success" | "outline" {
-  if (action === "auth.login_failed") return "destructive";
+  if (action === "auth.login_failed" || action === "auth.login_locked") return "destructive";
   if (DELETION_ACTIONS.includes(action as AuditAction) || action === "user.deactivated" || action === "user.role_changed") return "warning";
   if (action === "auth.login_success" || action === "user.activated") return "success";
   return "outline";
