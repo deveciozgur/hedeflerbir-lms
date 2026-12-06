@@ -15,13 +15,13 @@ npm run db:seed               # demo accounts and sample data (idempotent, safe 
 npm run dev
 ```
 
-**Without Docker:** `npx prisma dev --name hedeflerbir --detach` starts a local Postgres (PGlite).
+**Without Docker:** `npx prisma dev --name hedeflerbir --detach` starts a local PostgreSQL database (PGlite).
 Use the TCP address from its output as `DATABASE_URL` and `DIRECT_URL`, and append `&connection_limit=1&pgbouncer=true` to `DATABASE_URL`
 (PGlite accepts a single connection and doesn't support prepared statements).
 
 If `RESEND_API_KEY` is empty, no e-mails are sent; their plain-text version (links included) is written to the server console.
 
-Demo accounts (password `SEED_PASSWORD`, or `HedeflerBir2026!` if it isn't set). Every seed run resets these accounts' passwords; in development the "Demo ... Doldur" (fill in demo) buttons on the login pages fill in the form (in production they appear only with `DEMO_LOGIN_ENABLED=true`).
+The demo accounts below use the password from `SEED_PASSWORD`, or `HedeflerBir2026!` if it isn't set. Every seed run resets these accounts' passwords. In development, the "Demo ... Doldur" ("Fill in demo ...") buttons on the login pages fill in the form; in production they appear only with `DEMO_LOGIN_ENABLED=true`. Names are the seeded Turkish display names.
 
 | Role | Name | E-mail | Login portal |
 | --- | --- | --- | --- |
@@ -71,7 +71,7 @@ The build succeeds without any environment variables; external services kick in 
 
 ### Hostinger (Node.js Web App)
 
-1. **Database:** Hostinger's managed databases are MySQL; this project uses **PostgreSQL**. Use a Postgres such as Neon or Supabase. For Supabase (Project Settings → Database → Connection string):
+1. **Database:** Hostinger's managed databases are MySQL; this project uses **PostgreSQL**. Use a hosted PostgreSQL provider such as Neon or Supabase. For Supabase (Project Settings → Database → Connection string):
    - `DATABASE_URL`: transaction pooler, port **6543**, ending in `?pgbouncer=true` (the app uses this).
    - `DIRECT_URL`: session pooler, port **5432** (used only by `prisma migrate`).
    - If the password contains characters such as `@ : / ? # %`, URL-encode them (e.g. `@` → `%40`).
@@ -80,7 +80,7 @@ The build succeeds without any environment variables; external services kick in 
    ```bash
    DATABASE_URL="postgresql://…:6543/postgres?pgbouncer=true" DIRECT_URL="postgresql://…:5432/postgres" npx prisma migrate deploy
    ```
-4. **First admin account (only on an empty database, once):** `DATABASE_URL="postgresql://…" DIRECT_URL="postgresql://…" SEED_PASSWORD="…" SEED_ALLOW_PRODUCTION=true npm run db:seed` (the seed doesn't run with `NODE_ENV=production` without this flag). Afterwards delete or suspend the demo accounts and change the admin password.
+4. **First admin account (only on an empty database, once):** `DATABASE_URL="postgresql://…" DIRECT_URL="postgresql://…" SEED_PASSWORD="…" SEED_ALLOW_PRODUCTION=true npm run db:seed` (the seed doesn't run with `NODE_ENV=production` without this flag). Afterwards, delete or suspend the demo accounts and change the admin password.
 5. **Domain:** while testing on a temporary domain, set `AUTH_URL` to that address; when you switch to `app.hedeflerbir.com`, set it back to that address.
 6. **Uploads:** until S3/R2 is configured, files stay on the server disk and may be deleted on redeploy. For persistence, enter the R2 details or point `UPLOADS_DIR` at a persistent directory outside the app folder.
 
