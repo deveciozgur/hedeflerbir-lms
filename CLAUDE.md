@@ -22,7 +22,7 @@ No test suite: verify with `npm run preflight`, then exercise the flow in the br
 
 `postinstall` runs `prisma generate && patch-package`: `patches/minimatch+11.0.3.patch` gives minimatch 11 (forced by `overrides`) the v3-style export ESLint's toolchain expects; keep it when bumping either. The `db:migrate` / `db:push` scripts exist but don't fit this setup (see Database).
 
-Slash commands in `.claude/commands/`: `/preflight` (release checklist), `/db-sync <name> [--prod]` (schema change → migration with RLS → local → optional Supabase), `/seed-lms [--prod]`.
+Slash commands in `.claude/commands/`: `/preflight` (release checklist), `/db-sync <name> [--prod]` (schema change → migration with RLS → local → optional Supabase), `/seed-lms [--prod]`, `/guncelle <request>` (plan → approval → apply → test → commit; shared unchanged with the other projects). Where `/guncelle`'s generic steps differ, this file wins: database changes are Prisma migrations via `/db-sync` (not `migrations/YYYY-MM-DD_*.sql`), verification is `npm run preflight` plus the demo accounts in the browser, and push/deploy stay the user's call.
 
 Project skills: `.claude/skills/ui-ux-pro-max/` (UI UX Pro Max v2.15.0) plus its 6 helper skills from the same repo (nextlevelbuilder/ui-ux-pro-max-skill @ 6ae86f6, copied as-is): `banner-design`, `brand`, `design`, `design-system`, `slides`, `ui-styling`; plus `.claude/skills/design-taste-frontend/` (tasteskill v2, Leonxlnx/taste-skill, pinned in `skills-lock.json`; its scripts write to `.taste-skill/`, which is git-ignored and ESLint also ignores). Search scripts run with `python .claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --domain <ux|style|color|...>`; on this machine `python3` is the Windows Store stub, so the SKILL.md files (and `design/references/*.md`) use `python`. Re-apply that edit if the skills are ever updated. The `design` logo/icon/CIP generators call Gemini, Atlas Cloud or MuAPI with keys from their own `.env` or `~/.claude/.env`; none are set, and they never read the project's env files. `.claude/skills/**` is vendored third-party code: ESLint ignores it, never lint-fix or refactor it. Treat all their output as suggestions: this file's conventions (tokens, brand palette, `components/ui` primitives, lucide icons, Turkish copy) win over their defaults, and `ui-styling`'s shadcn/Tailwind-config scripts must not overwrite our components or add a `tailwind.config.ts`.
 
@@ -79,7 +79,7 @@ Feature briefs often use generic names. They map to existing pieces:
 | `db push` | a migration file (`/db-sync`) |
 | `/student/courses/[slug]/player` | `/courses/[slug]?lesson=<id>` |
 | `/expert/grading` | `/instructor/assignments/[assignmentId]` (grading desk) |
-| `/mentors/booking` | `/mentors` (modal) and `/mentors/[mentorId]`, `slot-picker.tsx` |
+| `/mentors/booking` | admin-only: `/admin/mentors` (`MentorDirectory` modal + `slot-picker.tsx`, booking for a team); students see `/mentors` cards, `/mentors/[mentorId]` redirects there |
 | course builder | `/instructor/courses/[courseId]` "Müfredat" tab (`curriculum-builder.tsx`) |
 | `src/actions/...` | `src/modules/<context>/application/*.actions.ts` |
 | `updateLessonProgress` | `saveLessonProgressAction` / `markLessonCompleteAction` → `completeLesson()`; % via `lessonCompletion()` |
@@ -146,5 +146,6 @@ Routes by role:
 - Client components stay small leaves; pass Lucide icons to client components as elements, not component references.
 - Hydration: give `DndContext` a stable `id` (`useId`); header widgets that render Radix overlays mount after hydration (`command-palette.tsx`, `user-menu.tsx`), otherwise their ids drift and React reports a mismatch.
 - ESLint (`@next/next`) rejects variables named `module`; use `courseModule`.
+- Commits: English Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`), summary line then what and why, ending with the `Co-Authored-By` trailer; commits before 6 Dec 2026 partly use plain summaries. Add a short dated entry to `CHANGELOG.md` (newest first) with every user-visible change.
 - Git: there is no global identity on this machine; commit with `git -c user.name="HedeflerBir" -c user.email="info@gamedev.ist" commit ...`. The `gh` CLI is not installed; check GitHub with `git ls-remote` or unauthenticated `curl`.
 - Editing on Windows: prefer the Edit/Write tools. Python run from a Git Bash heredoc can mangle `\uXXXX` escapes and backslashes in the text it writes; put multi-line edit scripts in a file instead.
