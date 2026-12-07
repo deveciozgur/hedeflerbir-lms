@@ -19,7 +19,7 @@ npm run dev                   # http://localhost:3003 (3000 is used by other loc
 Use the TCP address from its output as `DATABASE_URL` and `DIRECT_URL`, and append `&connection_limit=1&pgbouncer=true` to `DATABASE_URL`
 (PGlite accepts a single connection and doesn't support prepared statements).
 
-If `RESEND_API_KEY` is empty, no e-mails are sent; their plain-text version (links included) is written to the server console.
+If neither `SMTP_HOST` nor `RESEND_API_KEY` is set, no e-mails are sent; their plain-text version (links included) is written to the server console.
 
 The demo accounts below use the password from `SEED_PASSWORD`, or `HedeflerBir2026!` if it isn't set. Every seed run resets these accounts' passwords. In development, the "Demo ... Doldur" ("Fill in demo ...") buttons on the login pages fill in the form; in production they appear only with `DEMO_LOGIN_ENABLED=true`. Names are the seeded Turkish display names.
 
@@ -60,12 +60,12 @@ src/
 ## Deployment
 
 **Required:** `DATABASE_URL` (PostgreSQL, app queries), `DIRECT_URL` (migration connection; locally the same as `DATABASE_URL`), `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST=true`.
-**Optional (empty or `disabled` ⇒ safe fallback):** Resend (`RESEND_API_KEY`, `EMAIL_FROM`) and S3/R2 (`S3_*`).
+**Optional (empty or `disabled` ⇒ safe fallback):** e-mail through your own mail server (`SMTP_HOST`, `SMTP_PORT` (default 465), `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_SECURE=false` only for STARTTLS on 587) or Resend (`RESEND_API_KEY`), both with `EMAIL_FROM`; SMTP wins when both are set. For a Hostinger mailbox: `smtp.hostinger.com`, port 465, the mailbox address and its password, and `EMAIL_FROM` set to that address. S3/R2 (`S3_*`).
 The build succeeds without any environment variables; external services kick in only at runtime, when given real values.
 
 | Service missing | Behavior |
 | --- | --- |
-| Resend | E-mails are skipped; the log shows only the recipient and subject (reset links are not logged). The "Şifremi unuttum" (forgot password) form says e-mail is unavailable and to ask an admin, who can set a temporary password with "Şifre sıfırla" (reset password) on `/admin/users`. |
+| E-mail (SMTP or Resend) | E-mails are skipped; the log shows only the recipient and subject (reset links are not logged). The "Şifremi unuttum" (forgot password) form says e-mail is unavailable and to ask an admin, who can set a temporary password with "Şifre sıfırla" (reset password) on `/admin/users`. |
 | S3/R2 | Uploads are written to the local disk (`UPLOADS_DIR`, default `.uploads`); a warning is logged on first use. |
 | Invalid `AUTH_URL` | `https://app.hedeflerbir.com` is used and a warning is logged. |
 

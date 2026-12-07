@@ -77,8 +77,8 @@ export async function requestPasswordResetAction(input: unknown): Promise<Action
   const { email } = parsed.data;
   if (emailDeliverySkipped()) {
     // No provider configured: a link would never arrive. Say so instead of promising an e-mail.
-    console.error(`[password-reset] RESEND_API_KEY is not set; reset for ${maskEmail(email)} cannot be e-mailed`);
-    await recordAudit({ action: "auth.password_reset_email_failed", actorEmail: maskEmail(email), metadata: { reason: "RESEND_API_KEY is not set" } });
+    console.error(`[password-reset] no e-mail provider (SMTP_HOST or RESEND_API_KEY) is set; reset for ${maskEmail(email)} cannot be e-mailed`);
+    await recordAudit({ action: "auth.password_reset_email_failed", actorEmail: maskEmail(email), metadata: { reason: "no e-mail provider configured" } });
     return fail(RESET_EMAIL_UNAVAILABLE_MESSAGE);
   }
   after(() => issueResetToken(email).catch((error: unknown) => console.error("[password-reset] request failed", error)));
