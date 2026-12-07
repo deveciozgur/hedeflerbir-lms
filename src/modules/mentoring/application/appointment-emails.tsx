@@ -1,7 +1,7 @@
 import "server-only";
 import { appUrl, sendEmail } from "@/server/email";
 import { TransactionalEmail } from "@/server/email/templates/transactional-email";
-import { formatDateTime, formatTime } from "@/lib/format";
+import { formatDateTime, formatDateTimeRange } from "@/lib/format";
 
 interface Party {
   name: string;
@@ -18,7 +18,7 @@ export interface AppointmentEmailContext {
   notes?: string | null;
 }
 
-const when = (ctx: AppointmentEmailContext) => `${formatDateTime(ctx.startTime)} - ${formatTime(ctx.endTime)}`;
+const when = (ctx: AppointmentEmailContext) => formatDateTimeRange(ctx.startTime, ctx.endTime);
 
 const fullName = (p: Party) => `${p.name} ${p.surname}`;
 

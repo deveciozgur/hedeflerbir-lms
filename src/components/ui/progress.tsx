@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { Progress as ProgressPrimitive } from "radix-ui";
 import { cn, clamp } from "@/lib/utils";
 
-export function Progress({ className, value, ...props }: ComponentProps<typeof ProgressPrimitive.Root>) {
+export function Progress({ className, indicatorClassName, value, ...props }: ComponentProps<typeof ProgressPrimitive.Root> & { indicatorClassName?: string }) {
   const pct = clamp(value ?? 0);
   return (
     <ProgressPrimitive.Root
@@ -12,7 +12,7 @@ export function Progress({ className, value, ...props }: ComponentProps<typeof P
       {...props}
     >
       <ProgressPrimitive.Indicator
-        className="h-full w-full flex-1 rounded-full bg-brand transition-transform duration-700 ease-out"
+        className={cn("h-full w-full flex-1 rounded-full bg-brand transition-transform duration-700 ease-out", indicatorClassName)}
         style={{ transform: `translateX(-${100 - pct}%)` }}
       />
     </ProgressPrimitive.Root>

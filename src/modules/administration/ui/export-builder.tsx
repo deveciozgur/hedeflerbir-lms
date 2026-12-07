@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { FileSpreadsheet, FileText, Sheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, surfaceClass } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -43,7 +43,8 @@ export function ExportBuilder({ courses }: { courses: Array<{ id: string; title:
             <label
               key={id}
               className={cn(
-                "flex cursor-pointer gap-3 rounded-xl border bg-card p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
+                surfaceClass,
+                "flex cursor-pointer gap-3 p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
                 checked ? "border-brand bg-brand/5" : "hover:bg-accent/50",
               )}
             >

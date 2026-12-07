@@ -60,7 +60,7 @@ export function ThreadList({ threads, basePath, activeId, query = "" }: ThreadLi
                     {thread.preview}
                   </span>
                   {thread.unread > 0 ? (
-                    <span className="ml-auto grid min-w-5 shrink-0 place-items-center rounded-full bg-brand px-1.5 text-[10px] font-semibold text-brand-foreground tabular-nums">
+                    <span className="ml-auto grid min-w-5 shrink-0 place-items-center rounded-full bg-brand px-1.5 text-[10px] font-semibold text-brand-foreground font-mono tabular-nums">
                       {thread.unread}
                       <span className="sr-only"> okunmamış</span>
                     </span>

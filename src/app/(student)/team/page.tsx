@@ -67,7 +67,7 @@ export default async function MyTeamPage() {
       </div>
 
       <section aria-labelledby="members-heading" className="flex flex-col gap-4">
-        <h2 id="members-heading" className="text-lg font-semibold tracking-tight">
+        <h2 id="members-heading" className="text-sm font-semibold tracking-tight">
           Ekip üyeleri <span className="font-mono text-sm font-normal text-subtle tabular-nums">{team.members.length}</span>
         </h2>
         <PersonCardGrid people={team.members} viewerId={viewer.id} canMessage emptyTitle="Ekibinde henüz kimse yok" />

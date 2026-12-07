@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatTile } from "@/components/ui/stat-tile";
 import { formatDateTime } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { cn, subtleLinkClass } from "@/lib/utils";
 import { ConfirmActionButton } from "@/components/ui/confirm-action-button";
 import { getProgramOverview } from "@/modules/administration/application/program-overview.queries";
 import { setUserActiveAction } from "@/modules/administration/application/user-admin.actions";
@@ -27,7 +27,6 @@ export const metadata: Metadata = { title: "Ana Sayfa" };
 /** "+3 bu hafta" pill; nothing new reads as neutral, not as a fake zero growth badge. */
 const weekTrend = (n: number) => ({ label: n > 0 ? `+${n} bu hafta` : "bu hafta yok", tone: n > 0 ? ("good" as const) : ("neutral" as const) });
 
-const linkClass = "inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
 const rowClass =
   "flex items-center gap-3 rounded-lg px-2 py-2 outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
@@ -98,7 +97,7 @@ export default async function AdminHomePage() {
               <CardTitle>
                 Aksiyon bekleyenler <span className="font-mono text-xs font-normal text-subtle tabular-nums">{actionCount}</span>
               </CardTitle>
-              <Link href="/admin/mentors" className={linkClass}>
+              <Link href="/admin/mentors" className={subtleLinkClass}>
                 Seanslar <ArrowRight className="size-3" aria-hidden />
               </Link>
             </CardHeader>
@@ -180,7 +179,7 @@ export default async function AdminHomePage() {
           <Card className="gap-3 py-5">
             <CardHeader>
               <CardTitle>Son kurulan ekipler</CardTitle>
-              <Link href="/admin/teams" className={linkClass}>
+              <Link href="/admin/teams" className={subtleLinkClass}>
                 Ekipler <ArrowRight className="size-3" aria-hidden />
               </Link>
             </CardHeader>

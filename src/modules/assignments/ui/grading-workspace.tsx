@@ -103,7 +103,7 @@ export function GradingWorkspace({ maxScore, roster }: GradingWorkspaceProps) {
                     <SubmissionStatusBadge status={submission?.status ?? null} />
                   </span>
                   {submission?.status === "GRADED" && submission.grade !== null ? (
-                    <span className="text-sm font-semibold tabular-nums">{submission.grade}</span>
+                    <span className="text-sm font-semibold font-mono tabular-nums">{submission.grade}</span>
                   ) : null}
                 </button>
               </li>

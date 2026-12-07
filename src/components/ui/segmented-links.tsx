@@ -47,7 +47,7 @@ export function SegmentedLinks({ label, value, options, layoutId = "activeTab" }
               {option.icon ? <span className="[&_svg]:size-3.5" aria-hidden>{option.icon}</span> : null}
               {option.label}
               {option.count !== undefined ? (
-                <span className={cn("tabular-nums", active ? "text-muted-foreground" : "text-subtle")}>{option.count}</span>
+                <span className={cn("font-mono tabular-nums", active ? "text-muted-foreground" : "text-subtle")}>{option.count}</span>
               ) : null}
             </span>
           </Link>

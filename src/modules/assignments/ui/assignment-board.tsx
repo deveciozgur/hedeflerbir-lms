@@ -20,7 +20,7 @@ function AssignmentCardLink({ item }: { item: StudentAssignmentCard }) {
         {item.status === "RETURNED" ? <SubmissionStatusBadge status={item.status} /> : null}
         <DeadlineBadge dueDate={item.dueDate} status={item.status} />
         {item.status === "GRADED" && item.grade !== null ? (
-          <span className="text-sm font-semibold tabular-nums">
+          <span className="text-sm font-semibold font-mono tabular-nums">
             {item.grade}
             <span className="font-normal text-muted-foreground">/{item.maxScore}</span>
           </span>
@@ -28,7 +28,7 @@ function AssignmentCardLink({ item }: { item: StudentAssignmentCard }) {
       </div>
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <CalendarDays className="size-3.5" aria-hidden />
-        <time dateTime={item.dueDate.toISOString()}>{formatDateTime(item.dueDate)}</time>
+        <time className="font-mono tabular-nums" dateTime={item.dueDate.toISOString()}>{formatDateTime(item.dueDate)}</time>
       </p>
     </Link>
   );
@@ -47,7 +47,7 @@ export function AssignmentBoard({ items }: { items: StudentAssignmentCard[] }) {
           >
             <h2 id={`column-${column.id}`} className="flex items-center justify-between px-1 text-sm font-medium">
               {column.label}
-              <span className="rounded-md bg-background px-1.5 py-0.5 text-xs tabular-nums text-muted-foreground shadow-xs">
+              <span className="rounded-md bg-background px-1.5 py-0.5 text-xs font-mono tabular-nums text-muted-foreground shadow-xs">
                 {cards.length}
               </span>
             </h2>

@@ -4,6 +4,7 @@ import { AutoRefresh } from "@/components/layout/auto-refresh";
 import { Badge } from "@/components/ui/badge";
 import { SegmentedLinks } from "@/components/ui/segmented-links";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { surfaceClass } from "@/components/ui/card";
 import { cn, fullName } from "@/lib/utils";
 import type { Viewer } from "@/modules/identity/application/viewer.queries";
 import { ROLE_LABELS } from "@/modules/identity/domain/role";
@@ -41,7 +42,7 @@ export async function MessagesScreen({ viewer, threadId, scope = "mine" }: Messa
     <div className="flex flex-col gap-4">
       <AutoRefresh />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Mesajlar</h1>
+        <h1 className="text-lg font-semibold tracking-tight">Mesajlar</h1>
         <div className="flex items-center gap-2">
           {viewer.role === "ADMIN" ? (
             <SegmentedLinks
@@ -57,7 +58,7 @@ export async function MessagesScreen({ viewer, threadId, scope = "mine" }: Messa
         </div>
       </div>
 
-      <div className="grid h-[calc(100dvh-12rem)] min-h-[28rem] overflow-hidden rounded-xl border bg-card shadow-xs lg:grid-cols-[22rem_1fr]">
+      <div className={cn(surfaceClass, "grid h-[calc(100dvh-12rem)] min-h-[28rem] overflow-hidden hover:border-border lg:grid-cols-[22rem_1fr]")}>
         <section
           aria-label="Konuşma listesi"
           className={cn("min-h-0 overflow-y-auto border-r", thread ? "hidden lg:block" : "block")}

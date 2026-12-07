@@ -111,7 +111,7 @@ export function SlotPicker({ mentorName, slots, booking }: SlotPickerProps) {
               )}
             >
               <span className="text-xs text-muted-foreground">{formatWeekday(day.date)}</span>
-              <span className="text-lg font-semibold tabular-nums">{formatDayNumber(day.date)}</span>
+              <span className="text-lg font-semibold font-mono tabular-nums">{formatDayNumber(day.date)}</span>
               <span className={cn("font-mono text-[11px] tabular-nums", open > 0 ? "text-muted-foreground" : "text-subtle")}>
                 {open > 0 ? `${open} boş` : "dolu"}
               </span>

@@ -3,6 +3,7 @@ import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-p
 import type { ExportTable } from "@/modules/administration/domain/export-datasets";
 import { formatCell } from "./cell-format";
 import "./pdf-fonts";
+import { formatFullDateTime } from "@/lib/format";
 
 const c = { text: "#18181b", muted: "#71717a", border: "#e4e4e7", header: "#f4f4f5", brand: "#008374" };
 
@@ -64,7 +65,7 @@ function ReportDocument({ table, generatedAt }: { table: ExportTable; generatedA
 }
 
 export async function writePdf(table: ExportTable): Promise<Uint8Array> {
-  const generatedAt = new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", dateStyle: "long", timeStyle: "short" }).format(new Date());
+  const generatedAt = formatFullDateTime(new Date());
   const buffer = await renderToBuffer(<ReportDocument table={table} generatedAt={generatedAt} />);
   return new Uint8Array(buffer);
 }

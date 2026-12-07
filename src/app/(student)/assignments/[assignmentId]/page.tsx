@@ -32,11 +32,11 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
         </Link>
         <header className="flex flex-col gap-3">
           <p className="text-sm text-muted-foreground">{assignment.courseTitle}</p>
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">{assignment.title}</h1>
+          <h1 className="text-lg font-semibold tracking-tight text-balance">{assignment.title}</h1>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="size-4" aria-hidden />
-              Teslim: <time dateTime={assignment.dueDate.toISOString()}>{formatDateTime(assignment.dueDate)}</time>
+              Teslim: <time className="font-mono tabular-nums" dateTime={assignment.dueDate.toISOString()}>{formatDateTime(assignment.dueDate)}</time>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Trophy className="size-4" aria-hidden /> {assignment.maxScore} puan

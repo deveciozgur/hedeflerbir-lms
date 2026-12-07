@@ -7,8 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { EmptyState } from "@/components/ui/empty-state";
 import { SnapRail } from "@/components/ui/snap-rail";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { formatCountdown, formatDate, formatDateTime, formatRelative, formatTime, formatTimeRange, relativeDayLabel } from "@/lib/format";
-import { cn, fullName } from "@/lib/utils";
+import { formatCountdown, formatDate, formatDateTimeRange, formatRelative, formatTime, formatTimeRange, relativeDayLabel } from "@/lib/format";
+import { cn, fullName, subtleLinkClass } from "@/lib/utils";
 import type { StudentAssignmentCard } from "@/modules/assignments/application/student-assignments.queries";
 import type { StudentAppointment } from "@/modules/mentoring/application/mentor-directory.queries";
 import type { MyTeam } from "@/modules/people/application/people.queries";
@@ -19,7 +19,6 @@ import { trainingTiming } from "../domain/trainings";
 const rowLink =
   "rounded-lg outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-const linkClass = "inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
 const endOf = (t: Pick<StudentTrainingCard, "scheduleDate" | "durationMinutes">) => new Date(t.scheduleDate.getTime() + t.durationMinutes * 60_000);
 
@@ -120,7 +119,7 @@ export function TimelineWidget({ trainings, sessions, currentId }: { trainings: 
             </span>
           </CardDescription>
         </div>
-        <Link href="/trainings" className={linkClass}>
+        <Link href="/trainings" className={subtleLinkClass}>
           Takvim <ArrowRight className="size-3" aria-hidden />
         </Link>
       </CardHeader>
@@ -188,7 +187,7 @@ export function TeamMentoringCard({ team, session }: { team: MyTeam | null; sess
     <Card className="h-full gap-4">
       <CardHeader>
         <CardTitle>Ekip ve mentorluk</CardTitle>
-        <Link href="/team" className={linkClass}>
+        <Link href="/team" className={subtleLinkClass}>
           Ekibim <ArrowRight className="size-3" aria-hidden />
         </Link>
       </CardHeader>
@@ -230,7 +229,7 @@ export function TeamMentoringCard({ team, session }: { team: MyTeam | null; sess
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-xs tabular-nums">
-                {formatDateTime(session.startTime)} - {formatTime(session.endTime)}
+                {formatDateTimeRange(session.startTime, session.endTime)}
               </span>
               <Badge variant="warning" className="font-mono tabular-nums">
                 {formatCountdown(session.startTime)}
@@ -279,7 +278,7 @@ export function AssignmentChecklist({ assignments }: { assignments: StudentAssig
         <CardTitle>
           Görevler ve ödevler <span className="font-mono text-xs font-normal text-subtle tabular-nums">{open.length} açık</span>
         </CardTitle>
-        <Link href="/assignments" className={linkClass}>
+        <Link href="/assignments" className={subtleLinkClass}>
           Tümü <ArrowRight className="size-3" aria-hidden />
         </Link>
       </CardHeader>

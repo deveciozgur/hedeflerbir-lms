@@ -39,7 +39,7 @@ function AssignmentPanel({ assignment }: { assignment: NonNullable<ActiveLesson[
           <ClipboardCheck className="size-5 text-muted-foreground" />
         </span>
         <div className="flex min-w-0 flex-col gap-1.5">
-          <h2 className="text-base font-semibold">{assignment.title}</h2>
+          <h2 className="text-sm font-semibold">{assignment.title}</h2>
           <p className="text-sm text-muted-foreground">
             Son teslim <time className="font-mono tabular-nums" dateTime={assignment.dueDate.toISOString()}>{formatDateTime(assignment.dueDate)}</time> · {assignment.maxScore} puan
           </p>
@@ -113,7 +113,7 @@ export function LessonStage({ course, lesson }: { course: CoursePlayer; lesson: 
           {lesson.durationMinutes ? <span className="font-mono tabular-nums">· {lesson.durationMinutes} dk</span> : null}
         </p>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <h2 className="text-xl font-semibold tracking-tight text-balance">{lesson.title}</h2>
+          <h2 className="text-base font-semibold tracking-tight text-balance">{lesson.title}</h2>
           {upcomingSession ? (
             <AddToCalendar
               event={sessionCalendarEvent({ ...upcomingSession, courseTitle: course.title })}

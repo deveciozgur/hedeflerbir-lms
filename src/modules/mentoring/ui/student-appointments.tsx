@@ -5,7 +5,7 @@ import { AddToCalendar } from "@/components/ui/add-to-calendar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { formatDateTime, formatTime } from "@/lib/format";
+import { formatDateTimeRange } from "@/lib/format";
 import { fullName } from "@/lib/utils";
 import type { StudentAppointment } from "../application/mentor-directory.queries";
 import { appointmentCalendarEvent, appointmentIcsHref } from "../domain/calendar-event";
@@ -25,8 +25,8 @@ export function StudentAppointments({ appointments }: { appointments: StudentApp
                   <UserAvatar user={a.mentor} />
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium">{fullName(a.mentor)}</span>
-                    <time dateTime={a.startTime.toISOString()} className="block text-xs tabular-nums text-muted-foreground">
-                      {formatDateTime(a.startTime)} - {formatTime(a.endTime)}
+                    <time dateTime={a.startTime.toISOString()} className="block text-xs font-mono tabular-nums text-muted-foreground">
+                      {formatDateTimeRange(a.startTime, a.endTime)}
                     </time>
                   </span>
                 </div>

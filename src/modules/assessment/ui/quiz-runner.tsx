@@ -66,7 +66,7 @@ export function QuizRunner({ quiz }: { quiz: StudentQuiz }) {
           <ListChecks className="size-5 text-muted-foreground" />
         </span>
         <div className="flex flex-col gap-1">
-          <h2 className="text-base font-semibold">Quiz</h2>
+          <h2 className="text-sm font-semibold">Quiz</h2>
           <p className="text-sm text-muted-foreground">
             Geçmek için en az <span className="font-medium text-foreground">%{quiz.passingScore}</span> gerekiyor.
           </p>

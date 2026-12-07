@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { dayKey, formatLongDay, formatTime } from "@/lib/format";
+import { dayKey, formatLongDay, formatTime, formatTimeRange } from "@/lib/format";
 import { removeSlotAction } from "../application/mentoring.actions";
 import type { MentorSlotRow } from "../application/mentor-portal.queries";
 import { groupByDay } from "../domain/availability";
@@ -56,8 +56,8 @@ export function MentorSchedule({ slots }: { slots: MentorSlotRow[] }) {
                 <ul className="flex flex-col divide-y rounded-lg border">
                   {day.items.map((slot) => (
                     <li key={slot.id} className="flex items-center gap-3 px-3 py-2">
-                      <span className="w-28 shrink-0 text-sm tabular-nums">
-                        {formatTime(slot.startTime)} - {formatTime(slot.endTime)}
+                      <span className="w-28 shrink-0 text-sm font-mono tabular-nums">
+                        {formatTimeRange(slot.startTime, slot.endTime)}
                       </span>
                       <span className="min-w-0 flex-1 truncate">
                         <SlotState slot={slot} />

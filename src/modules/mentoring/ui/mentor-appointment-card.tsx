@@ -6,7 +6,7 @@ import { AddToCalendar } from "@/components/ui/add-to-calendar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { formatDateTime, formatTime } from "@/lib/format";
+import { formatDateTimeRange } from "@/lib/format";
 import { RelativeTime } from "@/components/ui/relative-time";
 import type { ActionResult } from "@/lib/action-result";
 import { fullName } from "@/lib/utils";
@@ -37,9 +37,9 @@ export function MentorAppointmentCard({ appointment: a, showActions = true }: { 
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">{title}</p>
-            <p className="text-xs tabular-nums text-muted-foreground">
+            <p className="text-xs font-mono tabular-nums text-muted-foreground">
               <time dateTime={a.startTime.toISOString()}>
-                {formatDateTime(a.startTime)} - {formatTime(a.endTime)}
+                {formatDateTimeRange(a.startTime, a.endTime)}
               </time>
               {a.status === "CONFIRMED" ? (
                 <>

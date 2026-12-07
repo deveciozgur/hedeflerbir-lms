@@ -37,10 +37,10 @@ export function CurriculumList({ slug, sessions, activeId }: { slug: string; ses
                 <Icon className={cn("mt-0.5 size-4 shrink-0", className)} aria-hidden />
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="text-sm font-medium text-pretty">
-                    <span className="text-muted-foreground tabular-nums">{session.order}.</span> {session.title}
+                    <span className="text-muted-foreground font-mono tabular-nums">{session.order}.</span> {session.title}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {SESSION_STATE_LABELS[session.state]} · {formatDateTime(session.scheduleDate)}
+                    {SESSION_STATE_LABELS[session.state]} · <span className="font-mono tabular-nums">{formatDateTime(session.scheduleDate)}</span>
                   </span>
                 </span>
               </Link>

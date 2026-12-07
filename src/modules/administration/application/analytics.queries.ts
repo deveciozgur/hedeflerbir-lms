@@ -12,12 +12,12 @@ import {
   trailingWeeks,
   type ActivityEvent,
 } from "../domain/analytics";
+import { formatShortDate } from "@/lib/format";
 
 const WEEKS = 8;
 const RETENTION_WINDOW_DAYS = 14;
 const DAY = 86_400_000;
 
-const weekLabel = new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "short" });
 
 export interface AdminAnalytics {
   totals: { students: number; instructors: number; mentors: number; courses: number };
@@ -152,8 +152,8 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
     mentoringCompletion: mentoringCompletionRate(mentoringTotals),
     courseCompletion: percentage(lessonEnrollments.filter((e) => e.status === "COMPLETED").length, lessonEnrollments.length),
     watchHoursThisWeek: weeklyWatchHours.at(-1) ?? 0,
-    weeklyWatchHours: weeklyWatchHours.map((value, i) => ({ label: weekLabel.format(buckets[i]!.end), value })),
-    weeklyActive: activeUsersPerWeek(events, buckets).map((value, i) => ({ label: weekLabel.format(buckets[i]!.end), value })),
+    weeklyWatchHours: weeklyWatchHours.map((value, i) => ({ label: formatShortDate(buckets[i]!.end), value })),
+    weeklyActive: activeUsersPerWeek(events, buckets).map((value, i) => ({ label: formatShortDate(buckets[i]!.end), value })),
     scoreBands: scoreDistribution(gradedPercentages),
     mentors: mentorRows.map((m) => ({
       id: m.id,

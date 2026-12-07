@@ -78,7 +78,7 @@ export function ColumnChart({ data, title, unit, height = 176 }: ColumnChartProp
             {data.map((d) => (
               <tr key={d.label}>
                 <td className="py-1.5">{d.label}</td>
-                <td className="py-1.5 text-right tabular-nums">
+                <td className="py-1.5 text-right font-mono tabular-nums">
                   {d.value} {unit}
                 </td>
               </tr>
@@ -88,7 +88,7 @@ export function ColumnChart({ data, title, unit, height = 176 }: ColumnChartProp
       ) : (
         <div className="flex gap-2">
           {/* Y axis */}
-          <div className="relative w-7 shrink-0 text-right text-[11px] text-muted-foreground tabular-nums" style={{ height }} aria-hidden>
+          <div className="relative w-7 shrink-0 text-right text-[11px] text-muted-foreground font-mono tabular-nums" style={{ height }} aria-hidden>
             {ticks.map((t, i) => (
               <span key={t} className="absolute right-0 -translate-y-1/2" style={{ top: `${(i / (ticks.length - 1)) * 100}%` }}>
                 {t}
@@ -127,7 +127,7 @@ export function ColumnChart({ data, title, unit, height = 176 }: ColumnChartProp
                       {labelled.has(i) && d.value > 0 ? (
                         <span
                           aria-hidden
-                          className="absolute text-[11px] font-medium text-foreground tabular-nums"
+                          className="absolute text-[11px] font-medium text-foreground font-mono tabular-nums"
                           style={{ bottom: `calc(${pct}% + 4px)` }}
                         >
                           {d.value}
@@ -147,7 +147,7 @@ export function ColumnChart({ data, title, unit, height = 176 }: ColumnChartProp
                           className="pointer-events-none absolute z-10 flex -translate-y-2 flex-col items-center rounded-md border bg-popover px-2.5 py-1.5 whitespace-nowrap shadow-md"
                           style={{ bottom: `${pct}%` }}
                         >
-                          <span className="text-sm font-semibold tabular-nums">
+                          <span className="text-sm font-semibold font-mono tabular-nums">
                             {d.value} <span className="text-xs font-normal text-muted-foreground">{unit}</span>
                           </span>
                           <span className="text-[11px] text-muted-foreground">{d.label}</span>

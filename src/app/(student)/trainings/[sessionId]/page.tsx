@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { formatDateTime, formatTime } from "@/lib/format";
+import { formatDateTime, formatDateTimeRange } from "@/lib/format";
 import { canSubmit } from "@/modules/assignments/domain/submission-status";
 import { FeedbackCard } from "@/modules/assignments/ui/feedback-card";
 import { DeadlineBadge } from "@/modules/assignments/ui/status-badges";
@@ -45,7 +45,7 @@ export default async function TrainingDetailPage({ params }: { params: Promise<{
               </Badge>
             ) : null}
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">{training.title}</h1>
+          <h1 className="text-lg font-semibold tracking-tight text-balance">{training.title}</h1>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-2">
               <UserAvatar user={training.instructor} className="size-6" /> {training.instructorName}
@@ -53,7 +53,7 @@ export default async function TrainingDetailPage({ params }: { params: Promise<{
             <span className="inline-flex items-center gap-1.5">
               <CalendarClock className="size-4" aria-hidden />
               <time className="font-mono tabular-nums" dateTime={training.scheduleDate.toISOString()}>
-                {formatDateTime(training.scheduleDate)} - {formatTime(end)}
+                {formatDateTimeRange(training.scheduleDate, end)}
               </time>
             </span>
             <span className="inline-flex items-center gap-1.5">

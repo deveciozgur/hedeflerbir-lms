@@ -5,6 +5,7 @@ import { APPOINTMENT_STATUS_LABELS } from "@/modules/mentoring/domain/appointmen
 import { attendanceRate } from "@/modules/learning/domain/attendance";
 import { percentage } from "../domain/analytics";
 import { DATASETS, type DatasetId, type ExportFilters, type ExportTable } from "../domain/export-datasets";
+import { formatFullDate } from "@/lib/format";
 
 type Rows = ExportTable["rows"];
 
@@ -162,7 +163,6 @@ const BUILDERS: Record<DatasetId, (f: ExportFilters) => Promise<Rows>> = {
   mentoring: mentoringRows,
 };
 
-const dayFormatter = new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric" });
 
 export async function buildExportTable(dataset: DatasetId, filters: ExportFilters): Promise<ExportTable> {
   const definition = DATASETS[dataset];
@@ -173,8 +173,8 @@ export async function buildExportTable(dataset: DatasetId, filters: ExportFilter
 
   const scope = [
     course ? `Eğitim: ${course.title}` : "Tüm eğitimler",
-    definition.usesDateRange && filters.from ? `Başlangıç: ${dayFormatter.format(filters.from)}` : null,
-    definition.usesDateRange && filters.until ? `Bitiş: ${dayFormatter.format(new Date(filters.until.getTime() - 1))}` : null,
+    definition.usesDateRange && filters.from ? `Başlangıç: ${formatFullDate(filters.from)}` : null,
+    definition.usesDateRange && filters.until ? `Bitiş: ${formatFullDate(new Date(filters.until.getTime() - 1))}` : null,
     `${rows.length} kayıt`,
   ].filter(Boolean);
 

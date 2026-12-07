@@ -38,7 +38,7 @@ export function FeedbackCard({ instructorName, status, grade, maxScore, feedback
       <CardContent className="flex flex-col gap-5">
         {!returned && grade !== null ? (
           <div className="flex flex-col gap-2">
-            <p className="text-3xl font-semibold tabular-nums tracking-tight">
+            <p className="text-3xl font-semibold font-mono tabular-nums tracking-tight">
               {grade}
               <span className="text-base font-normal text-muted-foreground"> / {maxScore}</span>
             </p>

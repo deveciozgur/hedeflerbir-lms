@@ -59,7 +59,7 @@ export function CoursePlayerScreen({ course }: { course: CoursePlayer }) {
         </Link>
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-balance">{course.title}</h1>
+            <h1 className="text-lg font-semibold tracking-tight text-balance">{course.title}</h1>
             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <UserAvatar user={course.instructor} className="size-6" />
               {fullName(course.instructor)}
@@ -72,7 +72,7 @@ export function CoursePlayerScreen({ course }: { course: CoursePlayer }) {
           <div className="flex w-full flex-col gap-1.5 sm:w-56">
             <div className="flex justify-between text-xs">
               <span className="text-muted-foreground">İlerleme</span>
-              <span className="tabular-nums">%{course.completion}</span>
+              <span className="font-mono tabular-nums">%{course.completion}</span>
             </div>
             <Progress value={course.completion} aria-label="Eğitim ilerlemesi" />
           </div>

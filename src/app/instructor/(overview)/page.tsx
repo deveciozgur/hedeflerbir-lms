@@ -13,6 +13,7 @@ import { GradingDrawer } from "@/modules/assignments/ui/grading-drawer";
 import { AttendanceDialog } from "@/modules/learning/ui/attendance-dialog";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { getInstructorOverview } from "@/modules/learning/application/instructor-overview.queries";
+import { subtleLinkClass } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Genel Bakış" };
 
@@ -23,7 +24,6 @@ const formatHours = (minutes: number) => {
   return m ? `${h} sa ${m} dk` : `${h} sa`;
 };
 
-const linkClass = "inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
 export default async function InstructorOverviewPage() {
   const viewer = await getViewer("INSTRUCTOR");
@@ -69,7 +69,7 @@ export default async function InstructorOverviewPage() {
                 <CardTitle>Notlandırma ve inceleme masası</CardTitle>
                 <CardDescription>Bir teslime tıkla; dosya, not ve geri bildirim sağdan açılır.</CardDescription>
               </div>
-              <Link href="/instructor/assignments" className={linkClass}>
+              <Link href="/instructor/assignments" className={subtleLinkClass}>
                 Tüm ödevler <ArrowRight className="size-3" aria-hidden />
               </Link>
             </CardHeader>

@@ -1,7 +1,7 @@
 import { CalendarClock, Clapperboard, Radio, Video } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatDateTime, formatRelative, formatTime } from "@/lib/format";
+import { formatDateTimeRange, formatRelative } from "@/lib/format";
 import type { CurriculumSession } from "../application/student-courses.queries";
 import { SESSION_STATE_LABELS, sessionEnd } from "../domain/curriculum";
 import { parseRecordingSource } from "../domain/recording";
@@ -29,7 +29,7 @@ export function SessionStage({ session, startAt }: { session: CurriculumSession;
         <div className="flex flex-col items-center gap-2">
           <Badge variant={live ? "destructive" : "brand"}>{live ? "Canlı" : formatRelative(session.scheduleDate)}</Badge>
           <p className="text-sm font-medium">
-            <time dateTime={session.scheduleDate.toISOString()}>{formatDateTime(session.scheduleDate)}</time> - {formatTime(end)}
+            <time className="font-mono tabular-nums" dateTime={session.scheduleDate.toISOString()}>{formatDateTimeRange(session.scheduleDate, end)}</time>
           </p>
           <p className="max-w-sm text-sm text-muted-foreground">
             {live ? "Ders şu an devam ediyor." : "Canlı ders bağlantısı ders saatinde aktif olur. Kayıt, dersten sonra burada yayınlanır."}

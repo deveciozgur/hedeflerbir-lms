@@ -60,11 +60,11 @@ export default async function InstructorAssignmentsPage() {
                     <span className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
                       {a.courseTitle} ·
                       <CalendarDays className="size-3.5" aria-hidden />
-                      <time dateTime={a.dueDate.toISOString()}>{formatDateTime(a.dueDate)}</time>
+                      <time className="font-mono tabular-nums" dateTime={a.dueDate.toISOString()}>{formatDateTime(a.dueDate)}</time>
                     </span>
                   </div>
                   <div className="flex w-full flex-col gap-1.5 sm:w-44">
-                    <span className="text-xs text-muted-foreground tabular-nums">
+                    <span className="text-xs text-muted-foreground font-mono tabular-nums">
                       {a.submitted}/{a.enrolled} teslim · {a.graded} puanlandı
                     </span>
                     <Progress value={a.enrolled ? (a.submitted / a.enrolled) * 100 : 0} aria-label="Teslim oranı" />

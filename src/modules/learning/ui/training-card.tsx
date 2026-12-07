@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Award, CalendarClock, CheckCircle2, CircleDashed, Clock, Radio } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { surfaceClass } from "@/components/ui/card";
-import { formatDateTime, formatTime } from "@/lib/format";
+import { formatDateTimeRange } from "@/lib/format";
 import { cn, fullName } from "@/lib/utils";
 import type { TrainingCard as TrainingCardModel } from "../application/trainings.queries";
 import { trainingTiming } from "../domain/trainings";
@@ -44,7 +44,7 @@ export function TrainingCard({ training, href, completed, footer }: TrainingCard
     <>
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 className="text-base font-semibold tracking-tight text-balance">{training.title}</h3>
+          <h3 className="text-sm font-semibold tracking-tight text-balance">{training.title}</h3>
           <p className="truncate text-sm text-muted-foreground">{fullName(training.instructor)}</p>
         </div>
         {completed !== undefined ? <TrainingStatusBadge completed={completed} start={training.scheduleDate} durationMinutes={training.durationMinutes} /> : null}
@@ -64,7 +64,7 @@ export function TrainingCard({ training, href, completed, footer }: TrainingCard
         <span className="inline-flex items-center gap-1.5">
           <CalendarClock className="size-3.5" aria-hidden />
           <time className="font-mono tabular-nums" dateTime={training.scheduleDate.toISOString()}>
-            {formatDateTime(training.scheduleDate)} - {formatTime(end)}
+            {formatDateTimeRange(training.scheduleDate, end)}
           </time>
         </span>
         <span className="inline-flex items-center gap-1.5">

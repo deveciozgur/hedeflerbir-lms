@@ -48,7 +48,7 @@ export default async function InstructorCoursePage({ params, searchParams }: Pag
         </Link>
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-1.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-balance">{course.title}</h1>
+            <h1 className="text-lg font-semibold tracking-tight text-balance">{course.title}</h1>
             <p className="max-w-2xl text-sm text-muted-foreground">{course.description}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -91,17 +91,17 @@ export default async function InstructorCoursePage({ params, searchParams }: Pag
                   <li key={session.id} className="flex flex-col gap-3 px-5 py-4 md:flex-row md:items-center">
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="text-sm font-medium">
-                        <span className="text-muted-foreground tabular-nums">{session.order}.</span> {session.title}
+                        <span className="text-muted-foreground font-mono tabular-nums">{session.order}.</span> {session.title}
                       </span>
                       <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1.5">
                           <CalendarDays className="size-3.5" aria-hidden />
-                          <time dateTime={session.scheduleDate.toISOString()}>{formatDateTime(session.scheduleDate)}</time>
+                          <time className="font-mono tabular-nums" dateTime={session.scheduleDate.toISOString()}>{formatDateTime(session.scheduleDate)}</time>
                         </span>
                         <span>{session.resources.length} kaynak</span>
                         {session.recordingUrl ? (
                           <span>
-                            {session.watchedCount}/{course.roster.length} izledi
+                            <span className="font-mono tabular-nums">{session.watchedCount}/{course.roster.length}</span> izledi
                           </span>
                         ) : null}
                         {started ? (

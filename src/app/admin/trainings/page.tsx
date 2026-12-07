@@ -108,7 +108,7 @@ export default async function AdminTrainingsPage() {
       )}
 
       <section aria-labelledby="instructors-heading" className="flex flex-col gap-4">
-        <h2 id="instructors-heading" className="text-lg font-semibold tracking-tight">
+        <h2 id="instructors-heading" className="text-sm font-semibold tracking-tight">
           Eğitmenler
         </h2>
         <PersonCardGrid

@@ -43,7 +43,7 @@ export default async function AdminMentorsPage({ searchParams }: { searchParams:
       />
 
       <section aria-labelledby="pending-heading" className="flex flex-col gap-4">
-        <h2 id="pending-heading" className="text-lg font-semibold tracking-tight">
+        <h2 id="pending-heading" className="text-sm font-semibold tracking-tight">
           Onay bekleyen seanslar <span className="font-mono text-sm font-normal text-subtle tabular-nums">{pending.length}</span>
         </h2>
         {pending.length === 0 ? (
@@ -55,7 +55,7 @@ export default async function AdminMentorsPage({ searchParams }: { searchParams:
 
       <section aria-labelledby="sessions-heading" className="flex flex-col gap-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 id="sessions-heading" className="text-lg font-semibold tracking-tight">
+          <h2 id="sessions-heading" className="text-sm font-semibold tracking-tight">
             Onaylı seanslar
             {completed !== null ? (
               <span className="ml-2 font-mono text-sm font-normal text-subtle tabular-nums">
@@ -81,13 +81,13 @@ export default async function AdminMentorsPage({ searchParams }: { searchParams:
       </section>
 
       <section aria-labelledby="mentor-list" className="flex flex-col gap-4">
-        <h2 id="mentor-list" className="text-lg font-semibold tracking-tight">
+        <h2 id="mentor-list" className="text-sm font-semibold tracking-tight">
           Mentorlar ve müsaitlikleri
         </h2>
         {mentors.length === 0 ? (
           <EmptyState icon={CalendarClock} title="Henüz mentor yok" description="Kullanıcılar sayfasından mentor hesabı oluşturabilirsin." />
         ) : (
-          <MentorDirectory mentors={mentors} booking={{ teams: teamOptions }} profileHref={null} />
+          <MentorDirectory mentors={mentors} booking={{ teams: teamOptions }} />
         )}
       </section>
     </div>

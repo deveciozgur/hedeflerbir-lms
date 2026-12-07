@@ -73,8 +73,8 @@ export default async function AdminReportsPage() {
                     <tr key={t.id}>
                       <td className="max-w-56 truncate px-5 py-2.5 font-medium">{t.title}</td>
                       <td className="px-3 py-2.5 text-right whitespace-nowrap text-muted-foreground">{formatDate(t.date)}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">{t.counted ? `${t.present}/${t.counted}` : "Yoklama yok"}</td>
-                      <td className="px-5 py-2.5 text-right tabular-nums">{pct(t.rate)}</td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums">{t.counted ? `${t.present}/${t.counted}` : "Yoklama yok"}</td>
+                      <td className="px-5 py-2.5 text-right font-mono tabular-nums">{pct(t.rate)}</td>
                     </tr>
                   ))
                 )}
@@ -111,9 +111,9 @@ export default async function AdminReportsPage() {
                   r.mentoring.byTeam.map((t) => (
                     <tr key={t.team}>
                       <td className="max-w-56 truncate px-5 py-2.5 font-medium">{t.team}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">{t.completed}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">{t.upcoming}</td>
-                      <td className="px-5 py-2.5 text-right tabular-nums">{t.cancelled}</td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums">{t.completed}</td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums">{t.upcoming}</td>
+                      <td className="px-5 py-2.5 text-right font-mono tabular-nums">{t.cancelled}</td>
                     </tr>
                   ))
                 )}
@@ -216,11 +216,11 @@ export default async function AdminReportsPage() {
                   a.courses.map((c) => (
                     <tr key={c.id}>
                       <td className="max-w-56 truncate px-5 py-2.5 font-medium">{c.title}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">{c.enrolled}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">{pct(c.lessonCompletion)}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">{pct(c.attendance)}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">{pct(c.submissionRate)}</td>
-                      <td className="px-5 py-2.5 text-right tabular-nums">{pct(c.averageScore)}</td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums">{c.enrolled}</td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums">{pct(c.lessonCompletion)}</td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums">{pct(c.attendance)}</td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums">{pct(c.submissionRate)}</td>
+                      <td className="px-5 py-2.5 text-right font-mono tabular-nums">{pct(c.averageScore)}</td>
                     </tr>
                   ))
                 )}
@@ -254,10 +254,10 @@ export default async function AdminReportsPage() {
                   a.mentors.map((m) => (
                     <tr key={m.id}>
                       <td className="max-w-56 truncate px-5 py-2.5 font-medium">{m.name}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">{m.completed}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">{m.cancelled}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">{m.upcoming}</td>
-                      <td className="px-5 py-2.5 text-right tabular-nums">{pct(m.completion)}</td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums">{m.completed}</td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums">{m.cancelled}</td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums">{m.upcoming}</td>
+                      <td className="px-5 py-2.5 text-right font-mono tabular-nums">{pct(m.completion)}</td>
                     </tr>
                   ))
                 )}
@@ -267,7 +267,7 @@ export default async function AdminReportsPage() {
         </Card>
       </section>
       <section aria-labelledby="export-heading" className="flex flex-col gap-4">
-        <h2 id="export-heading" className="text-lg font-semibold tracking-tight">
+        <h2 id="export-heading" className="text-sm font-semibold tracking-tight">
           Verileri dışa aktar
         </h2>
         <ExportBuilder courses={courses} />

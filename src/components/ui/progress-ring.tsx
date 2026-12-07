@@ -60,7 +60,7 @@ export function ProgressRing({ value, size = 128, strokeWidth = 8, label }: Prog
           style={{ strokeDashoffset: dashOffset }}
         />
       </svg>
-      <span className="absolute flex items-baseline font-semibold tracking-tight tabular-nums" aria-hidden>
+      <span className="absolute flex items-baseline font-semibold tracking-tight font-mono tabular-nums" aria-hidden>
         <motion.span className="text-3xl">{display}</motion.span>
         <span className="text-sm text-muted-foreground">%</span>
       </span>

@@ -3,6 +3,16 @@ const TIME_ZONE = "Europe/Istanbul";
 
 const dateFormatter = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, day: "numeric", month: "long" });
 const fullDateFormatter = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, day: "numeric", month: "long", year: "numeric" });
+const shortDateFormatter = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, day: "numeric", month: "short" });
+const fullDateTimeFormatter = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, dateStyle: "long", timeStyle: "short" });
+const numericDateTimeFormatter = new Intl.DateTimeFormat(LOCALE, {
+  timeZone: TIME_ZONE,
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
 const dateTimeFormatter = new Intl.DateTimeFormat(LOCALE, {
   timeZone: TIME_ZONE,
   day: "numeric",
@@ -39,7 +49,15 @@ export const formatDate = (date: Date) => dateFormatter.format(date);
 /** "31 Ekim 2026" — for documents that outlive the current year (certificates). */
 export const formatFullDate = (date: Date) => fullDateFormatter.format(date);
 export const formatDateTime = (date: Date) => dateTimeFormatter.format(date);
+/** "8 Ara": chart axis labels. */
+export const formatShortDate = (date: Date) => shortDateFormatter.format(date);
+/** "7 Aralık 2026 14:30": report footers. */
+export const formatFullDateTime = (date: Date) => fullDateTimeFormatter.format(date);
+/** "07.12.2026 14:30": spreadsheet-style export cells. */
+export const formatNumericDateTime = (date: Date) => numericDateTimeFormatter.format(date);
 export const formatTime = (date: Date) => timeFormatter.format(date);
+/** "8 Ara Sal 14:00 - 14:45": a start date-time and the end time (sessions never span midnight). */
+export const formatDateTimeRange = (start: Date, end: Date) => `${formatDateTime(start)} - ${formatTime(end)}`;
 
 const UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
   ["day", 86_400_000],

@@ -181,7 +181,7 @@ export function TeamManager({ teams, candidates }: { teams: TeamRow[]; candidate
   return (
     <section aria-labelledby="teams-heading" className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
-        <h2 id="teams-heading" className="text-lg font-semibold tracking-tight">
+        <h2 id="teams-heading" className="text-sm font-semibold tracking-tight">
           Ekipler <span className="font-mono text-sm font-normal text-subtle tabular-nums">{teams.length}</span>
         </h2>
         <TeamDialog
