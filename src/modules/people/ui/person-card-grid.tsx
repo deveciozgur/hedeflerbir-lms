@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate } from "@/lib/format";
-import { cn, fullName, initials, splitTags } from "@/lib/utils";
+import { cn, focusRing, fullName, initials, splitTags } from "@/lib/utils";
 import { ATTENDANCE_LABELS } from "@/modules/learning/domain/attendance";
 import { ROLE_LABELS } from "@/modules/identity/domain/role";
 import { startThreadAction } from "@/modules/messaging/application/messaging.actions";
@@ -256,7 +256,7 @@ export function PersonCardGrid({ people, canMessage = false, viewerId, details =
               aria-haspopup="dialog"
               className={cn(
                 surfaceClass,
-                "flex h-full w-full items-center gap-3 px-4 py-3.5 text-left outline-none transition-[border-color,background-color,scale] duration-150 hover:border-brand/50 hover:bg-brand/[0.03] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98]",
+                "flex h-full w-full items-center gap-3 px-4 py-3.5 text-left transition-[border-color,background-color,scale] duration-150 hover:border-brand/50 hover:bg-brand/[0.03] active:scale-[0.98]", focusRing,
               )}
             >
               <PersonAvatar person={person} className="size-10" />

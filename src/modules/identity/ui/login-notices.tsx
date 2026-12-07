@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
+import { cn, focusRing } from "@/lib/utils";
 
 /** Success banner shown after a password reset redirects to a login page. */
 export function ResetSuccessNotice({ show }: { show: boolean }) {
@@ -17,7 +18,7 @@ export function ForgotPasswordLink({ portal = "student" }: { portal?: "student" 
   return (
     <Link
       href={portal === "expert" ? "/forgot-password?portal=expert" : "/forgot-password"}
-      className="w-fit rounded-md text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className={cn("w-fit rounded-md text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline", focusRing)}
     >
       Şifremi unuttum
     </Link>

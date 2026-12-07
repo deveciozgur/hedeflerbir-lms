@@ -18,6 +18,7 @@ import { sessionCalendarEvent, sessionIcsHref } from "@/modules/learning/domain/
 import { trainingTiming } from "@/modules/learning/domain/trainings";
 import { ResourceList } from "@/modules/learning/ui/resource-list";
 import { TrainingStatusBadge } from "@/modules/learning/ui/training-card";
+import { cn, focusRing } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Eğitim" };
 
@@ -32,7 +33,7 @@ export default async function TrainingDetailPage({ params }: { params: Promise<{
       <div className="flex flex-col gap-4">
         <Link
           href="/trainings"
-          className="inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className={cn("inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground", focusRing)}
         >
           <ArrowLeft className="size-4" aria-hidden /> Eğitimler
         </Link>

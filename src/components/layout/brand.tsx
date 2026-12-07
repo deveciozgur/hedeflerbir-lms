@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { cn, focusRing } from "@/lib/utils";
 
 /**
  * public/logo.png is 1356x417 (trimmed, transparent, 3.25:1). width/height here are the rendered
@@ -14,7 +14,7 @@ export function Brand({ href = "/", subtitle, compact = false, className }: { hr
     <Link
       href={href}
       className={cn(
-        "flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "flex items-center gap-2.5 rounded-md", focusRing,
         className,
       )}
     >

@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PersonHeader } from "@/components/ui/person-header";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { getInstructorForStudent } from "@/modules/learning/application/instructor-directory.queries";
+import { cn, focusRing } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Eğitmen" };
 
@@ -19,7 +20,7 @@ export default async function InstructorDetailPage({ params }: { params: Promise
     <div className="flex flex-col gap-8">
       <Link
         href="/instructors"
-        className="inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className={cn("inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground", focusRing)}
       >
         <ArrowLeft className="size-4" aria-hidden /> Eğitmenler
       </Link>

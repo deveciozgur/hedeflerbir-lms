@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Progress } from "@/components/ui/progress";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { fullName } from "@/lib/utils";
+import { cn, focusRing, fullName } from "@/lib/utils";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { courseHasLessons, getCoursePlayer } from "@/modules/learning/application/course-player.queries";
 import { getStudentCourse } from "@/modules/learning/application/student-courses.queries";
@@ -45,7 +45,7 @@ export default async function CourseDetailPage({ params, searchParams }: CourseP
       <div className="flex flex-col gap-4">
         <Link
           href="/courses"
-          className="inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className={cn("inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground", focusRing)}
         >
           <ArrowLeft className="size-4" aria-hidden /> Eğitimler
         </Link>

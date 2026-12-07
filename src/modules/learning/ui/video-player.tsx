@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { cn } from "@/lib/utils";
+import { cn, focusRing } from "@/lib/utils";
 import { PROGRESS_SAVE_INTERVAL_MS, type RecordingSource } from "../domain/recording";
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2] as const;
@@ -138,7 +138,7 @@ export function TrackedVideo({ src, title, startAt, onProgress, endedOverlay }: 
             aria-pressed={speed === value}
             onClick={() => changeSpeed(value)}
             className={cn(
-              "h-7 rounded-md px-2 font-mono text-xs tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              "h-7 rounded-md px-2 font-mono text-xs tabular-nums transition-colors", focusRing,
               speed === value ? "bg-chip-active text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >

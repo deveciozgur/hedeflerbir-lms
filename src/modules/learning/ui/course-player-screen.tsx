@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Progress } from "@/components/ui/progress";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { formatDate, formatDuration } from "@/lib/format";
-import { cn, fullName } from "@/lib/utils";
+import { cn, focusRing, fullName } from "@/lib/utils";
 import type { CoursePlayer } from "../application/course-player.queries";
 import { flattenLessons, totalDurationMinutes } from "../domain/lessons";
 import { LessonOutline } from "./lesson-outline";
@@ -53,7 +53,7 @@ export function CoursePlayerScreen({ course }: { course: CoursePlayer }) {
       <div className="flex flex-col gap-4">
         <Link
           href="/courses"
-          className="inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className={cn("inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground", focusRing)}
         >
           <ArrowLeft className="size-4" aria-hidden /> Eğitimler
         </Link>

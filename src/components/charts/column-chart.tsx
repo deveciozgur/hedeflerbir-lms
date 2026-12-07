@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { BarChart3, Table2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, focusRing, focusRingInset } from "@/lib/utils";
 
 export interface ColumnDatum {
   label: string;
@@ -54,7 +54,7 @@ export function ColumnChart({ data, title, unit, height = 176 }: ColumnChartProp
               aria-pressed={view === mode}
               onClick={() => setView(mode)}
               className={cn(
-                "inline-flex h-6 items-center gap-1 rounded px-2 text-2xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                "inline-flex h-6 items-center gap-1 rounded px-2 text-2xs font-medium", focusRing,
                 view === mode ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -121,7 +121,7 @@ export function ColumnChart({ data, title, unit, height = 176 }: ColumnChartProp
                       onPointerLeave={() => setActive((cur) => (cur === i ? null : cur))}
                       onFocus={() => setActive(i)}
                       onBlur={() => setActive((cur) => (cur === i ? null : cur))}
-                      className="group relative flex h-full flex-1 cursor-default items-end justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                      className={cn("group relative flex h-full flex-1 cursor-default items-end justify-center rounded-sm", focusRingInset)}
                     >
                       {/* Cap label: peak and latest only */}
                       {labelled.has(i) && d.value > 0 ? (

@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SegmentedLinks } from "@/components/ui/segmented-links";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { formatDateTime } from "@/lib/format";
-import { fullName } from "@/lib/utils";
+import { cn, focusRing, fullName } from "@/lib/utils";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { getInstructorCourse } from "@/modules/learning/application/instructor-courses.queries";
 import { getCurriculumEditor } from "@/modules/learning/application/instructor-curriculum.queries";
@@ -42,7 +42,7 @@ export default async function InstructorCoursePage({ params, searchParams }: Pag
       <div className="flex flex-col gap-4">
         <Link
           href="/instructor/courses"
-          className="inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className={cn("inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground", focusRing)}
         >
           <ArrowLeft className="size-4" aria-hidden /> Eğitimlerim
         </Link>
@@ -152,7 +152,7 @@ export default async function InstructorCoursePage({ params, searchParams }: Pag
                     <span className="block truncate font-medium">{fullName(student)}</span>
                     <a
                       href={`mailto:${student.email}`}
-                      className="block truncate rounded-sm text-xs text-muted-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      className={cn("block truncate rounded-sm text-xs text-muted-foreground hover:underline", focusRing)}
                     >
                       {student.email}
                     </a>

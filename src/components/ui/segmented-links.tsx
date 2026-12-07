@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { cn } from "@/lib/utils";
+import { cn, focusRing } from "@/lib/utils";
 
 interface SegmentedLinksProps {
   label: string;
@@ -31,7 +31,7 @@ export function SegmentedLinks({ label, value, options, layoutId = "activeTab" }
             scroll={false}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative inline-flex h-8 shrink-0 items-center gap-2 rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              "relative inline-flex h-8 shrink-0 items-center gap-2 rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors", focusRing,
               active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >

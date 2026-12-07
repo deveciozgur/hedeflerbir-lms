@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CheckCircle2, CircleDashed, CirclePlay, Clapperboard, Radio, CalendarClock, type LucideIcon } from "lucide-react";
 import { formatDateTime } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { cn, focusRing } from "@/lib/utils";
 import type { CurriculumSession } from "../application/student-courses.queries";
 import { SESSION_STATE_LABELS, type SessionState } from "../domain/curriculum";
 
@@ -30,7 +30,7 @@ export function CurriculumList({ slug, sessions, activeId }: { slug: string; ses
                 scroll={false}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  "flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors", focusRing,
                   active ? "bg-accent" : "hover:bg-accent/50",
                 )}
               >

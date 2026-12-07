@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import type { PersonSummary } from "@/modules/people/domain/person";
 import { PersonCardGrid } from "@/modules/people/ui/person-card-grid";
 import type { InstructorDetail } from "../application/instructor-directory.queries";
+import { cn, focusRingPopover } from "@/lib/utils";
 
 /** Instructors as the shared person cards; the right-side sheet adds the courses they teach and a message form. */
 export function InstructorDirectory({ instructors }: { instructors: InstructorDetail[] }) {
@@ -45,7 +46,7 @@ export function InstructorDirectory({ instructors }: { instructors: InstructorDe
                   {course.enrolled ? (
                     <Link
                       href={`/courses/${course.slug}`}
-                      className="inline-flex items-center gap-1 rounded-sm text-xs font-medium text-brand-soft outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover"
+                      className={cn("inline-flex items-center gap-1 rounded-sm text-xs font-medium text-brand-soft hover:underline", focusRingPopover)}
                     >
                       Eğitime git <ArrowRight className="size-3.5" aria-hidden />
                     </Link>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ChevronDown, Circle } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, focusRing } from "@/lib/utils";
 import { LESSON_TYPE_LABELS, type OutlineModule } from "../domain/lessons";
 import { LESSON_TYPE_ICON } from "./lesson-type-icon";
 
@@ -52,7 +52,7 @@ export function LessonOutline({ slug, modules, activeId, onNavigate }: LessonOut
               aria-expanded={open}
               aria-controls={panelId}
               onClick={() => toggle(module.id)}
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-left outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className={cn("flex items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-accent/50", focusRing)}
             >
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-xs text-subtle">Bölüm {moduleIndex + 1}</span>
@@ -76,7 +76,7 @@ export function LessonOutline({ slug, modules, activeId, onNavigate }: LessonOut
                         onClick={onNavigate}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex items-start gap-3 rounded-lg px-3 py-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                          "flex items-start gap-3 rounded-lg px-3 py-2 transition-colors", focusRing,
                           active ? "bg-accent" : "hover:bg-accent/50",
                         )}
                       >

@@ -15,7 +15,7 @@ import {
 import { SupportDialog } from "@/modules/administration/ui/support-dialog";
 import { signOutAction } from "@/modules/identity/application/auth.actions";
 import { ROLE_LABELS, type Role } from "@/modules/identity/domain/role";
-import { initials } from "@/lib/utils";
+import { cn, focusRing, initials } from "@/lib/utils";
 
 export interface UserMenuProps {
   name: string;
@@ -27,7 +27,7 @@ export interface UserMenuProps {
 }
 
 const triggerClass =
-  "flex items-center gap-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  cn("flex items-center gap-2 rounded-full", focusRing);
 
 export function UserMenu({ name, surname, email, role, avatarUrl, profileHref }: UserMenuProps) {
   const [supportOpen, setSupportOpen] = useState(false);

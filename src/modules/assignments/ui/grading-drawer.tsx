@@ -10,7 +10,7 @@ import { Dialog, DialogDescription, DialogTitle, SheetContent } from "@/componen
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { formatDateTime } from "@/lib/format";
 import { RelativeTime } from "@/components/ui/relative-time";
-import { fullName } from "@/lib/utils";
+import { cn, focusRingInset, fullName } from "@/lib/utils";
 import type { InstructorSubmission } from "@/modules/learning/application/instructor-overview.queries";
 import { gradeSubmissionAction } from "../application/assignment.actions";
 import { GradingForm, type GradingFormSubmit } from "./grading-form";
@@ -55,7 +55,7 @@ export function GradingDrawer({ submissions }: { submissions: InstructorSubmissi
               }}
               aria-haspopup="dialog"
               aria-label={`${fullName(s.student)}: ${s.assignmentTitle} teslimini notlandır`}
-              className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-6 py-2.5 text-left text-sm transition-colors duration-150 outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              className={cn("group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-6 py-2.5 text-left text-sm transition-colors duration-150 hover:bg-accent/60", focusRingInset)}
             >
               <UserAvatar user={s.student} className="size-8" />
               <span className="min-w-0">

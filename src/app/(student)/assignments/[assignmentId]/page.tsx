@@ -10,6 +10,7 @@ import { canSubmit } from "@/modules/assignments/domain/submission-status";
 import { FeedbackCard, ReviewHistory } from "@/modules/assignments/ui/feedback-card";
 import { DeadlineBadge } from "@/modules/assignments/ui/status-badges";
 import { SubmissionPanel } from "@/modules/assignments/ui/submission-panel";
+import { cn, focusRing } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Ödev" };
 
@@ -26,7 +27,7 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
       <div className="flex flex-col gap-4">
         <Link
           href="/assignments"
-          className="inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className={cn("inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground", focusRing)}
         >
           <ArrowLeft className="size-4" aria-hidden /> Ödevler
         </Link>

@@ -5,6 +5,7 @@ import { formatDateTime } from "@/lib/format";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { getGradingWorkspace } from "@/modules/assignments/application/instructor-assignments.queries";
 import { GradingWorkspace } from "@/modules/assignments/ui/grading-workspace";
+import { cn, focusRing } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Puanlama" };
 
@@ -18,7 +19,7 @@ export default async function GradingPage({ params }: { params: Promise<{ assign
       <div className="flex flex-col gap-4">
         <Link
           href="/instructor/assignments"
-          className="inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className={cn("inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground", focusRing)}
         >
           <ArrowLeft className="size-4" aria-hidden /> Ödevler
         </Link>

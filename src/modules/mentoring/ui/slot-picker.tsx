@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { dayKey, formatDayNumber, formatLongDay, formatTimeRange, formatWeekday } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { cn, focusRingPopover } from "@/lib/utils";
 import { bookForTeamAction } from "../application/mentoring.actions";
 import type { BookableSlot } from "../application/mentor-directory.queries";
 import { groupByDay } from "../domain/availability";
@@ -23,7 +23,7 @@ interface SlotPickerProps {
 }
 
 const choiceClass =
-  "outline-none transition-[background-color,border-color,color,transform] duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover";
+  cn("transition-[background-color,border-color,color,transform] duration-150", focusRingPopover);
 
 /**
  * Day pills (horizontal, scroll-snapped) → that day's times. Participants see availability only;

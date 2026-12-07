@@ -6,7 +6,7 @@ import { surfaceClass } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { formatDateTime } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { cn, focusRing } from "@/lib/utils";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { getInstructorCourseSummaries } from "@/modules/learning/application/instructor-courses.queries";
 
@@ -31,7 +31,7 @@ export default async function InstructorCoursesPage() {
             <li key={course.id}>
               <Link
                 href={`/instructor/courses/${course.id}`}
-                className={cn(surfaceClass, "flex h-full flex-col gap-4 p-5 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background")}
+                className={cn(surfaceClass, "flex h-full flex-col gap-4 p-5 hover:bg-accent", focusRing)}
               >
                 <div className="flex flex-col gap-1.5">
                   <h2 className="text-sm font-semibold tracking-tight">{course.title}</h2>

@@ -15,7 +15,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { cn, fullName } from "@/lib/utils";
+import { cn, focusRing, fullName } from "@/lib/utils";
 import { saveAttendanceAction } from "../application/learning.actions";
 import { ATTENDANCE_LABELS, type AttendanceStatus } from "../domain/attendance";
 
@@ -86,7 +86,7 @@ export function AttendanceDialog({ session, roster }: { session: RollSession; ro
                       aria-checked={checked}
                       onClick={() => setRecords((prev) => ({ ...prev, [student.id]: status }))}
                       className={cn(
-                        "h-7 rounded px-2 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                        "h-7 rounded px-2 text-xs font-medium transition-colors", focusRing,
                         checked
                           ? status === "ABSENT"
                             ? "bg-destructive/10 text-destructive"

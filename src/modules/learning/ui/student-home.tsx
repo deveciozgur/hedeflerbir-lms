@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SnapRail } from "@/components/ui/snap-rail";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { formatCountdown, formatDate, formatDateTimeRange, formatRelative, formatTime, formatTimeRange, relativeDayLabel } from "@/lib/format";
-import { cn, fullName, subtleLinkClass } from "@/lib/utils";
+import { cn, focusRing, fullName, subtleLinkClass } from "@/lib/utils";
 import type { StudentAssignmentCard } from "@/modules/assignments/application/student-assignments.queries";
 import type { StudentAppointment } from "@/modules/mentoring/application/mentor-directory.queries";
 import type { MyTeam } from "@/modules/people/application/people.queries";
@@ -17,7 +17,7 @@ import { sessionCalendarEvent, sessionIcsHref } from "../domain/calendar-event";
 import { trainingTiming } from "../domain/trainings";
 
 const rowLink =
-  "rounded-lg outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  cn("rounded-lg transition-colors hover:bg-accent", focusRing);
 
 
 const endOf = (t: Pick<StudentTrainingCard, "scheduleDate" | "durationMinutes">) => new Date(t.scheduleDate.getTime() + t.durationMinutes * 60_000);

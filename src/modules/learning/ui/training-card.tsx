@@ -3,7 +3,7 @@ import { Award, CalendarClock, CheckCircle2, CircleDashed, Clock, Radio } from "
 import { Badge } from "@/components/ui/badge";
 import { surfaceClass } from "@/components/ui/card";
 import { formatDateTimeRange } from "@/lib/format";
-import { cn, fullName } from "@/lib/utils";
+import { cn, focusRing, fullName } from "@/lib/utils";
 import type { TrainingCard as TrainingCardModel } from "../application/trainings.queries";
 import { trainingTiming } from "../domain/trainings";
 
@@ -87,7 +87,7 @@ export function TrainingCard({ training, href, completed, footer }: TrainingCard
       href={href}
       className={cn(
         className,
-        "outline-none transition-[border-color,background-color] duration-150 hover:border-border-hover hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "transition-[border-color,background-color] duration-150 hover:border-border-hover hover:bg-accent/40", focusRing,
       )}
     >
       {body}

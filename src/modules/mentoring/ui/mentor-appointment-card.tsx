@@ -9,7 +9,7 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { formatDateTimeRange } from "@/lib/format";
 import { RelativeTime } from "@/components/ui/relative-time";
 import type { ActionResult } from "@/lib/action-result";
-import { fullName } from "@/lib/utils";
+import { cn, focusRing, fullName } from "@/lib/utils";
 import { approveAppointmentAction, cancelAppointmentAction, completeAppointmentAction } from "../application/mentoring.actions";
 import type { MentorAppointmentRow } from "../application/mentor-portal.queries";
 import { APPOINTMENT_STATUS_LABELS, canApprove, canCancel, canComplete } from "../domain/appointment-policy";
@@ -121,7 +121,7 @@ export function MentorAppointmentCard({
           <>
             {sessionDetails}
             <details className="group rounded-lg border border-border">
-              <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
+              <summary className={cn("flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden", focusRing)}>
                 <Users className="size-3.5" aria-hidden /> Ekip özeti
                 <span className="font-mono tabular-nums">({team.members.length} üye)</span>
                 <ChevronDown className="ml-auto size-4 transition-transform duration-150 group-open:rotate-180" aria-hidden />

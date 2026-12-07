@@ -22,7 +22,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
+import { cn, focusRingPopover } from "@/lib/utils";
 import { createAssignmentAction } from "../application/assignment.actions";
 import type { InstructorCourseOption } from "../application/instructor-assignments.queries";
 import { FILE_TYPE_OPTIONS } from "../domain/file-policy";
@@ -145,7 +145,7 @@ export function CreateAssignmentDialog({ courses }: { courses: InstructorCourseO
                         aria-pressed={selected}
                         onClick={() => field.onChange(selected ? field.value.filter((t) => t !== type) : [...field.value, type])}
                         className={cn(
-                          "h-7 rounded-full border px-2.5 font-mono text-xs uppercase outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover",
+                          "h-7 rounded-full border px-2.5 font-mono text-xs uppercase transition-colors", focusRingPopover,
                           selected ? "border-brand/60 bg-brand/10 text-foreground" : "border-border text-muted-foreground hover:bg-accent",
                         )}
                       >

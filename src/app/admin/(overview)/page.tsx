@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatTile } from "@/components/ui/stat-tile";
 import { formatDateTime } from "@/lib/format";
-import { cn, subtleLinkClass } from "@/lib/utils";
+import { cn, focusRing, subtleLinkClass } from "@/lib/utils";
 import { ConfirmActionButton } from "@/components/ui/confirm-action-button";
 import { getProgramOverview } from "@/modules/administration/application/program-overview.queries";
 import { setUserActiveAction } from "@/modules/administration/application/user-admin.actions";
@@ -28,7 +28,7 @@ export const metadata: Metadata = { title: "Ana Sayfa" };
 const weekTrend = (n: number) => ({ label: n > 0 ? `+${n} bu hafta` : "bu hafta yok", tone: n > 0 ? ("good" as const) : ("neutral" as const) });
 
 const rowClass =
-  "flex items-center gap-3 rounded-lg px-2 py-2 outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  cn("flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-accent", focusRing);
 
 export default async function AdminHomePage() {
   const viewer = await getViewer("ADMIN");

@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format";
 import type { StudentAssignmentCard } from "../application/student-assignments.queries";
 import { DeadlineBadge, SubmissionStatusBadge } from "./status-badges";
+import { cn, focusRingInset } from "@/lib/utils";
 
 export function AssignmentList({ items }: { items: StudentAssignmentCard[] }) {
   return (
@@ -13,7 +14,7 @@ export function AssignmentList({ items }: { items: StudentAssignmentCard[] }) {
           <li key={item.id}>
             <Link
               href={item.href}
-              className="group flex items-center gap-4 px-6 py-4 transition-colors duration-150 outline-none hover:bg-accent/70 focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              className={cn("group flex items-center gap-4 px-6 py-4 transition-colors duration-150 hover:bg-accent/70 focus-visible:bg-accent", focusRingInset)}
             >
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="truncate text-sm font-medium">{item.title}</span>

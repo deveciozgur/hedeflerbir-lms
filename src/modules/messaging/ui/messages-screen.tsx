@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { SegmentedLinks } from "@/components/ui/segmented-links";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { surfaceClass } from "@/components/ui/card";
-import { cn, fullName } from "@/lib/utils";
+import { cn, focusRing, fullName } from "@/lib/utils";
 import type { Viewer } from "@/modules/identity/application/viewer.queries";
 import { ROLE_LABELS } from "@/modules/identity/domain/role";
 import { getThread, listAllThreads, listContacts, listThreads } from "../application/messaging.queries";
@@ -72,7 +72,7 @@ export async function MessagesScreen({ viewer, threadId, scope = "mine" }: Messa
               <header className="flex items-center gap-3 border-b px-4 py-3 sm:px-6">
                 <Link
                   href={`${basePath}${query}`}
-                  className="-ml-1 rounded-md p-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:hidden"
+                  className={cn("-ml-1 rounded-md p-1 text-muted-foreground hover:text-foreground lg:hidden", focusRing)}
                   aria-label="Konuşma listesine dön"
                 >
                   <ArrowLeft className="size-5" />

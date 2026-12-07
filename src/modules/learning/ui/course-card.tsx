@@ -3,14 +3,14 @@ import { CalendarClock, Layers } from "lucide-react";
 import { surfaceClass } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { formatDateTime } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { cn, focusRing } from "@/lib/utils";
 import type { StudentCourseCard } from "../application/student-courses.queries";
 
 export function CourseCard({ course }: { course: StudentCourseCard }) {
   return (
     <Link
       href={`/courses/${course.slug}`}
-      className={cn(surfaceClass, "group flex h-full flex-col gap-4 p-5 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background")}
+      className={cn(surfaceClass, "group flex h-full flex-col gap-4 p-5 hover:bg-accent", focusRing)}
     >
       <div className="flex flex-col gap-1.5">
         <p className="text-xs text-muted-foreground">{course.instructorName}</p>

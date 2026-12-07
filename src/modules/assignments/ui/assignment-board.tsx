@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { formatDateTime } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { cn, focusRing } from "@/lib/utils";
 import type { StudentAssignmentCard } from "../application/student-assignments.queries";
 import { BOARD_COLUMNS } from "../domain/submission-status";
 import { DeadlineBadge, SubmissionStatusBadge } from "./status-badges";
@@ -10,7 +10,7 @@ function AssignmentCardLink({ item }: { item: StudentAssignmentCard }) {
   return (
     <Link
       href={item.href}
-      className="group flex flex-col gap-3 rounded-lg border border-border bg-card p-4 transition-[border-color,background-color] duration-150 outline-none hover:border-border-strong hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className={cn("group flex flex-col gap-3 rounded-lg border border-border bg-card p-4 transition-[border-color,background-color] duration-150 hover:border-border-strong hover:bg-accent", focusRing)}
     >
       <div className="flex flex-col gap-1">
         <span className="text-xs text-muted-foreground">{item.courseTitle}</span>

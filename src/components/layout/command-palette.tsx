@@ -25,7 +25,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { NAVIGATION, PROFILE_HREF, type ShellVariant } from "@/config/navigation";
-import { cn } from "@/lib/utils";
+import { cn, focusRing } from "@/lib/utils";
 import { searchAction, type SearchGroup, type SearchResult } from "@/modules/search/application/search.actions";
 
 const GROUP_ICON: Record<SearchGroup, LucideIcon> = {
@@ -111,7 +111,7 @@ export function CommandPalette({ variant }: { variant: ShellVariant }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-9 items-center gap-2 rounded-md border border-border bg-surface-raised px-2.5 text-sm text-muted-foreground outline-none transition-colors hover:border-border-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-56"
+        className={cn("flex h-9 items-center gap-2 rounded-md border border-border bg-surface-raised px-2.5 text-sm text-muted-foreground transition-colors hover:border-border-hover hover:text-foreground sm:w-56", focusRing)}
         aria-label="Ara"
       >
         <Search className="size-4 shrink-0" aria-hidden />

@@ -4,6 +4,7 @@ import { GraduationCap, Sparkles } from "lucide-react";
 import { demoCredentialsFor } from "@/modules/identity/application/demo-login";
 import { LoginForm } from "@/modules/identity/ui/login-form";
 import { ForgotPasswordLink, ResetSuccessNotice } from "@/modules/identity/ui/login-notices";
+import { cn, focusRing } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Uzman Girişi" };
 
@@ -29,7 +30,7 @@ export default async function ExpertLoginPage({ searchParams }: { searchParams: 
       </div>
       <p className="text-sm text-muted-foreground">
         Katılımcı mısın?{" "}
-        <Link href="/login" className="rounded-sm font-medium text-foreground underline-offset-4 hover:underline outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+        <Link href="/login" className={cn("rounded-sm font-medium text-foreground underline-offset-4 hover:underline", focusRing)}>
           Katılımcı girişi
         </Link>
       </p>

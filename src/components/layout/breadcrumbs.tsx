@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { matchesNavItem, NAVIGATION, SHELL_LABEL, type ShellVariant } from "@/config/navigation";
+import { cn, focusRing } from "@/lib/utils";
 
 /**
  * Header breadcrumb: panel › section › (detail). Section titles come from the navigation config, so a
@@ -25,7 +26,7 @@ export function Breadcrumbs({ variant }: { variant: ShellVariant }) {
         <>
           <ChevronRight className="size-3.5 shrink-0 text-subtle" aria-hidden />
           {isDetail ? (
-            <Link href={section.href} className="truncate rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+            <Link href={section.href} className={cn("truncate rounded-sm text-muted-foreground hover:text-foreground", focusRing)}>
               {section.title}
             </Link>
           ) : (
