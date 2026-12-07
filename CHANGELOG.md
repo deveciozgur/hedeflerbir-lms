@@ -4,6 +4,7 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-07
 
+- fix: PDF downloads (certificates and PDF report exports) work on the live site again: the deployed build was missing the PDF library's built-in font files, so every PDF render failed.
 - feat: e-mails (password reset, invites, session notices) can be sent through your own mail server over SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`), for example a Hostinger mailbox, instead of Resend. Once set in hPanel, "Şifremi unuttum" (forgot password) sends reset links again. Mail goes out as HTML plus plain text; the password is never sent unencrypted and never logged.
 - fix: cancelling a session an admin scheduled at a custom time ("Yeni seans" (new session)) no longer turns that time into open mentor availability; only times the mentor published reopen. Sessions scheduled before this release are not marked and still reopen.
 - fix: mentoring badges and the exported session counts no longer depend on a participant's current team: each completed session is recorded for the members of the team at the time, so moving to another team keeps earned progress (and doesn't inherit the new team's sessions). Existing completed sessions were backfilled from today's team membership.
