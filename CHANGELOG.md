@@ -4,6 +4,7 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-07
 
+- fix(security): `glob` forced to 14.x via `overrides` (CVE-2026-144291, moderate, reported by Hostinger's scanner for `glob@7.2.3` under `exceljs`). The vulnerable code path was never used; XLSX exports verified. `npm audit` reports 0 vulnerabilities.
 - fix(auth): password reset e-mails no longer fail silently. Every request is audited ("Şifre sıfırlama bağlantısı istendi" (reset link requested)); a provider rejection (for example an unverified sender domain) is logged with a masked address and audited as "Sıfırlama e-postası gönderilemedi" (reset e-mail could not be sent). In production without `RESEND_API_KEY`, the "Şifremi unuttum" (forgot password) form now says that e-mail is unavailable and to contact an admin, instead of promising a link that never arrives.
 - fix(auth): the reset lookup ignores letter case in stored addresses, and "Girişe dön" (back to login) on the forgot-password page returns instructors and mentors to `/expert-login`.
 - feat(admin): "Şifre sıfırla" (reset password) on `/admin/users`, in the participant drawer on `/admin/participants` and in the instructor drawer on `/admin/trainings`. The admin types a temporary password or uses "Rastgele oluştur" (generate) and copies the result. The user's sessions are signed out, pending reset links stop working, and the first-login reminder asks them to change it. Audited as "Yönetici geçici şifre atadı" (admin set a temporary password).
