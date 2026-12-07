@@ -63,7 +63,7 @@ export function MentorAppointmentCard({ appointment: a, showActions = true }: { 
             {a.notes ? (
               <div className="mt-2 rounded-lg bg-muted/60 p-3">
                 <p className="mb-1 text-xs font-medium text-muted-foreground">Seans notu</p>
-                <p className="text-sm whitespace-pre-wrap">{a.notes}</p>
+                <p className="text-sm whitespace-pre-wrap break-words">{a.notes}</p>
               </div>
             ) : null}
             {a.adminNotes ? (
@@ -71,7 +71,7 @@ export function MentorAppointmentCard({ appointment: a, showActions = true }: { 
                 <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                   <NotebookPen className="size-3.5" aria-hidden /> Yönetici notu (yalnızca yöneticiler görür)
                 </p>
-                <p className="text-sm whitespace-pre-wrap">{a.adminNotes}</p>
+                <p className="text-sm whitespace-pre-wrap break-words">{a.adminNotes}</p>
               </div>
             ) : null}
             {a.status === "PENDING" || a.status === "CONFIRMED" ? (

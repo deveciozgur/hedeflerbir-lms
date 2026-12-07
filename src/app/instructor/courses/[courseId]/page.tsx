@@ -135,40 +135,48 @@ export default async function InstructorCoursePage({ params, searchParams }: Pag
       ) : course.roster.length === 0 ? (
         <EmptyState icon={Users} title="Kayıtlı katılımcı yok" description="Bu eğitime katılımcı kaydedildiğinde burada listelenecek." />
       ) : (
-        <Card className="gap-0 overflow-x-auto py-0">
-          <table className="w-full min-w-[36rem] text-sm">
-            <caption className="sr-only">Katılımcı ilerleme tablosu</caption>
-            <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
-              <tr>
-                <th scope="col" className="px-5 py-3 font-medium">Katılımcı</th>
-                <th scope="col" className="px-3 py-3 text-right font-medium">İzlenen kayıt</th>
-                <th scope="col" className="px-3 py-3 text-right font-medium">Devam</th>
-                <th scope="col" className="px-5 py-3 text-right font-medium">Ödev ort.</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {course.roster.map((student) => (
-                <tr key={student.id}>
-                  <td className="px-5 py-3">
-                    <span className="flex items-center gap-3">
-                      <UserAvatar user={student} />
-                      <span className="min-w-0">
-                        <span className="block truncate font-medium">{fullName(student)}</span>
-                        <a href={`mailto:${student.email}`} className="block truncate text-xs text-muted-foreground hover:underline">
-                          {student.email}
-                        </a>
-                      </span>
-                    </span>
-                  </td>
-                  <td className="px-3 py-3 text-right tabular-nums">
-                    {student.watched}/{course.recordedCount}
-                  </td>
-                  <td className="px-3 py-3 text-right tabular-nums">{percent(student.attendanceRate)}</td>
-                  <td className="px-5 py-3 text-right tabular-nums">{percent(student.averageScore)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <Card className="gap-0 py-0">
+          {/* Stacked rows instead of a sideways-scrolling table: on phones the three stats wrap under the name. */}
+          <div aria-hidden className="hidden grid-cols-[minmax(0,1fr)_7rem_5rem_5rem] gap-3 border-b bg-muted/40 px-5 py-3 text-xs font-medium text-muted-foreground sm:grid">
+            <span>Katılımcı</span>
+            <span className="text-right">İzlenen kayıt</span>
+            <span className="text-right">Devam</span>
+            <span className="text-right">Ödev ort.</span>
+          </div>
+          <ul className="divide-y" aria-label="Katılımcı ilerlemesi">
+            {course.roster.map((student) => (
+              <li key={student.id} className="grid gap-2 px-5 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_7rem_5rem_5rem] sm:items-center sm:gap-3">
+                <span className="flex min-w-0 items-center gap-3">
+                  <UserAvatar user={student} />
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{fullName(student)}</span>
+                    <a
+                      href={`mailto:${student.email}`}
+                      className="block truncate rounded-sm text-xs text-muted-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {student.email}
+                    </a>
+                  </span>
+                </span>
+                <dl className="flex flex-wrap gap-x-4 gap-y-1 pl-12 font-mono text-xs tabular-nums sm:contents sm:pl-0 sm:text-sm">
+                  <div className="flex gap-1 sm:justify-end">
+                    <dt className="font-sans text-muted-foreground sm:sr-only">İzlenen</dt>
+                    <dd>
+                      {student.watched}/{course.recordedCount}
+                    </dd>
+                  </div>
+                  <div className="flex gap-1 sm:justify-end">
+                    <dt className="font-sans text-muted-foreground sm:sr-only">Devam</dt>
+                    <dd>{percent(student.attendanceRate)}</dd>
+                  </div>
+                  <div className="flex gap-1 sm:justify-end">
+                    <dt className="font-sans text-muted-foreground sm:sr-only">Ödev ort.</dt>
+                    <dd>{percent(student.averageScore)}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
         </Card>
       )}
     </div>

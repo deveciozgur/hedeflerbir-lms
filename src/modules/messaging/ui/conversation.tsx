@@ -30,7 +30,7 @@ export function Conversation({ threadId, viewerId, messages, hasUnread, names, r
     ...current,
     message,
   ]);
-  const endRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
     if (hasUnread && !readOnly) void markThreadReadAction(threadId);
@@ -91,7 +91,7 @@ export function Conversation({ threadId, viewerId, messages, hasUnread, names, r
             </li>
           );
         })}
-        <div ref={endRef} />
+        <li ref={endRef} aria-hidden="true" />
       </ol>
 
       {readOnly ? (

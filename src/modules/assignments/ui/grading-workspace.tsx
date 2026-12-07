@@ -137,7 +137,7 @@ export function GradingWorkspace({ maxScore, roster }: GradingWorkspaceProps) {
                   {selected.submission.note ? (
                     <div className="rounded-lg bg-muted/60 p-3">
                       <p className="mb-1 text-xs font-medium text-muted-foreground">Katılımcının notu</p>
-                      <p className="text-sm whitespace-pre-wrap">{selected.submission.note}</p>
+                      <p className="text-sm whitespace-pre-wrap break-words">{selected.submission.note}</p>
                     </div>
                   ) : null}
                 </div>

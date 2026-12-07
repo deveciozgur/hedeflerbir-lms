@@ -117,7 +117,7 @@ export default async function InstructorOverviewPage() {
                   {next.notes ? (
                     <div className="rounded-lg bg-muted/50 p-3">
                       <p className="mb-1 text-xs font-medium text-subtle">Sunum notları</p>
-                      <p className="line-clamp-4 text-sm whitespace-pre-wrap">{next.notes}</p>
+                      <p className="line-clamp-4 text-sm whitespace-pre-wrap break-words">{next.notes}</p>
                     </div>
                   ) : null}
                   <div className="flex flex-wrap gap-2">

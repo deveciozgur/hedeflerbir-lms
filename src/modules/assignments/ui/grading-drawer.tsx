@@ -17,7 +17,7 @@ import { GradingForm, type GradingFormSubmit } from "./grading-form";
 import { SubmissionPreview } from "./grading-workspace";
 
 /**
- * Dashboard grading desk: recent submissions as a table; a row slides a drawer in from the right with the
+ * Dashboard grading desk: recent submissions as a list; a row slides a drawer in from the right with the
  * file preview (PDF / image), the student's note and the grade (0-max) + Markdown feedback form. The full desk stays one link away.
  */
 export function GradingDrawer({ submissions }: { submissions: InstructorSubmission[] }) {
@@ -42,68 +42,40 @@ export function GradingDrawer({ submissions }: { submissions: InstructorSubmissi
 
   return (
     <>
-      <div className="-mx-6 overflow-x-auto">
-        <table className="w-full min-w-[34rem] text-sm">
-          <caption className="sr-only">Notlandırılmayı bekleyen teslimler</caption>
-          <thead className="border-y border-border bg-muted/40 text-left text-xs text-muted-foreground">
-            <tr>
-              <th scope="col" className="px-6 py-2 font-medium">Katılımcı</th>
-              <th scope="col" className="px-3 py-2 font-medium">Ödev · eğitim</th>
-              <th scope="col" className="px-3 py-2 font-medium">Dosya</th>
-              <th scope="col" className="px-3 py-2 text-right font-medium">Teslim</th>
-              <th scope="col" className="px-6 py-2">
-                <span className="sr-only">İşlem</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {submissions.map((s) => {
-              const openRow = () => {
+      {/* A list, not a table: next to the class-prep column the card is too narrow for five columns, and a
+          whole-row button gives mouse, keyboard and screen readers the same single target. */}
+      <ul className="-mx-6 divide-y divide-border border-y border-border" aria-label="Notlandırılmayı bekleyen teslimler">
+        {submissions.map((s) => (
+          <li key={s.id}>
+            <button
+              type="button"
+              onClick={() => {
                 setShownId(s.id);
                 setOpen(true);
-              };
-              return (
-                <tr key={s.id} onClick={openRow} className="group cursor-pointer transition-colors duration-150 hover:bg-accent/60">
-                  <td className="px-6 py-2.5">
-                    <span className="flex items-center gap-2.5">
-                      <UserAvatar user={s.student} className="size-7" />
-                      <span className="truncate font-medium">{fullName(s.student)}</span>
-                    </span>
-                  </td>
-                  <td className="max-w-56 px-3 py-2.5">
-                    <span className="block truncate">{s.assignmentTitle}</span>
-                    {s.trainingTitle ? <span className="block truncate text-xs text-subtle">{s.trainingTitle}</span> : null}
-                  </td>
-                  <td className="max-w-40 px-3 py-2.5">
-                    <span className="flex items-center gap-1.5 text-muted-foreground">
-                      <FileText className="size-3.5 shrink-0" aria-hidden />
-                      <span className="truncate">{s.fileName ?? "Dosya"}</span>
-                    </span>
-                  </td>
-                  <td className="px-3 py-2.5 text-right whitespace-nowrap">
-                    <RelativeTime date={s.submittedAt} className="font-mono text-xs text-muted-foreground tabular-nums" />
-                  </td>
-                  <td className="px-6 py-2.5 text-right">
-                    {/* The row is clickable for the mouse; this button is the keyboard and screen-reader path. */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openRow();
-                      }}
-                      aria-haspopup="dialog"
-                      aria-label={`${fullName(s.student)} teslimini notlandır`}
-                      className="inline-flex items-center gap-0.5 rounded-sm text-xs font-medium text-brand-soft outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      Notlandır <ChevronRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+              }}
+              aria-haspopup="dialog"
+              aria-label={`${fullName(s.student)}: ${s.assignmentTitle} teslimini notlandır`}
+              className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-6 py-2.5 text-left text-sm transition-colors duration-150 outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            >
+              <UserAvatar user={s.student} className="size-8" />
+              <span className="min-w-0">
+                <span className="block truncate font-medium">{fullName(s.student)}</span>
+                <span className="block truncate text-muted-foreground">{s.assignmentTitle}</span>
+                <span className="flex items-center gap-1.5 text-xs text-subtle">
+                  <FileText className="size-3.5 shrink-0" aria-hidden />
+                  <span className="truncate">{[s.trainingTitle, s.fileName ?? "Dosya"].filter(Boolean).join(" · ")}</span>
+                </span>
+              </span>
+              <span className="flex flex-col items-end gap-0.5">
+                <RelativeTime date={s.submittedAt} className="font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums" />
+                <span className="inline-flex items-center gap-0.5 text-xs font-medium text-brand-soft" aria-hidden>
+                  Notlandır <ChevronRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                </span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
 
       <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
         {active ? (
@@ -144,7 +116,7 @@ export function GradingDrawer({ submissions }: { submissions: InstructorSubmissi
             {active.note ? (
               <section aria-label="Katılımcının notu" className="rounded-lg bg-muted/50 p-3">
                 <p className="mb-1 text-xs font-medium text-subtle">Katılımcının notu</p>
-                <p className="text-sm whitespace-pre-wrap">{active.note}</p>
+                <p className="text-sm whitespace-pre-wrap break-words">{active.note}</p>
               </section>
             ) : null}
 

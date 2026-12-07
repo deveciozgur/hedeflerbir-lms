@@ -108,7 +108,7 @@ export function CoursePlayerScreen({ course }: { course: CoursePlayer }) {
                             {badge ? <Badge variant={badge.variant}>{badge.label}</Badge> : null}
                             <span className="ml-auto text-xs text-subtle">{formatDate(a.publishedAt)}</span>
                           </div>
-                          <p className="text-sm whitespace-pre-wrap text-muted-foreground">{a.content}</p>
+                          <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{a.content}</p>
                         </li>
                       );
                     })}

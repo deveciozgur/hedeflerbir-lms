@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, Layers } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { surfaceClass } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogTitle, SheetContent } from "@/components/ui/dialog";
 import { PersonHeader } from "@/components/ui/person-header";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn, fullName, splitTags } from "@/lib/utils";
@@ -13,7 +13,7 @@ import type { InstructorDetail } from "../application/instructor-directory.queri
 
 const MAX_CARD_TAGS = 3;
 
-/** Instructor grid; a card opens bio, expertise and taught courses in a modal. */
+/** Instructor grid; a card slides bio, expertise and taught courses in from the right. */
 export function InstructorDirectory({ instructors }: { instructors: InstructorDetail[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const active = instructors.find((i) => i.id === openId) ?? null;
@@ -63,7 +63,7 @@ export function InstructorDirectory({ instructors }: { instructors: InstructorDe
 
       <Dialog open={active !== null} onOpenChange={(open) => !open && setOpenId(null)}>
         {active ? (
-          <DialogContent className="max-w-2xl gap-8">
+          <SheetContent className="max-w-xl gap-8">
             <PersonHeader
               person={active}
               titleAs={(name) => <DialogTitle className="truncate text-lg">{name}</DialogTitle>}
@@ -102,7 +102,7 @@ export function InstructorDirectory({ instructors }: { instructors: InstructorDe
                 </ul>
               )}
             </section>
-          </DialogContent>
+          </SheetContent>
         ) : null}
       </Dialog>
     </>

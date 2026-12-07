@@ -56,7 +56,7 @@ export function QuizResultsDialog({ lessonId, lessonTitle, attemptCount }: { les
                   {row.openAnswers.map((a, i) => (
                     <div key={i} className="rounded-lg bg-surface-sunken px-3 py-2">
                       <p className="text-xs text-muted-foreground">{a.prompt}</p>
-                      <p className="mt-1 text-sm whitespace-pre-wrap">{a.answer}</p>
+                      <p className="mt-1 text-sm whitespace-pre-wrap break-words">{a.answer}</p>
                     </div>
                   ))}
                 </li>

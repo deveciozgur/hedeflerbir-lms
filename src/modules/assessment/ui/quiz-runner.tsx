@@ -328,7 +328,7 @@ function QuizResult({
                 )}
               </div>
               {q.type === "OPEN_ENDED" ? (
-                <p className="rounded-lg bg-surface-sunken px-3 py-2 text-sm whitespace-pre-wrap text-muted-foreground">
+                <p className="rounded-lg bg-surface-sunken px-3 py-2 text-sm whitespace-pre-wrap break-words text-muted-foreground">
                   {typeof chosen === "string" && chosen.trim() ? chosen : "Boş bırakıldı"}
                 </p>
               ) : (

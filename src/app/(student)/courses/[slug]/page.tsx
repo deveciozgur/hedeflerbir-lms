@@ -78,7 +78,7 @@ export default async function CourseDetailPage({ params, searchParams }: CourseP
                 {active.title}
               </h2>
               {active.description ? (
-                <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">{active.description}</p>
+                <p className="text-sm leading-relaxed whitespace-pre-wrap break-words text-muted-foreground">{active.description}</p>
               ) : null}
             </section>
             <Card>

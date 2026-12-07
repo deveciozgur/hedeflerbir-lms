@@ -121,7 +121,7 @@ export function ColumnChart({ data, title, unit, height = 176 }: ColumnChartProp
                       onPointerLeave={() => setActive((cur) => (cur === i ? null : cur))}
                       onFocus={() => setActive(i)}
                       onBlur={() => setActive((cur) => (cur === i ? null : cur))}
-                      className="group relative flex h-full flex-1 cursor-default items-end justify-center outline-none"
+                      className="group relative flex h-full flex-1 cursor-default items-end justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                     >
                       {/* Cap label: peak and latest only */}
                       {labelled.has(i) && d.value > 0 ? (
@@ -136,7 +136,7 @@ export function ColumnChart({ data, title, unit, height = 176 }: ColumnChartProp
                       <span
                         aria-hidden
                         className={cn(
-                          "w-full max-w-6 rounded-t-[4px] bg-brand transition-[filter] group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background",
+                          "w-full max-w-6 rounded-t-[4px] bg-brand transition-[filter]",
                           isActive && "brightness-110",
                         )}
                         style={{ height: `${pct}%`, minHeight: d.value > 0 ? 2 : 0 }}

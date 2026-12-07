@@ -45,10 +45,10 @@ export function retentionRate(events: readonly ActivityEvent[], totalStudents: n
 }
 
 export const SCORE_BANDS = [
-  { label: "0–49", min: 0, max: 49 },
-  { label: "50–69", min: 50, max: 69 },
-  { label: "70–84", min: 70, max: 84 },
-  { label: "85–100", min: 85, max: 100 },
+  { label: "0-49", min: 0, max: 49 },
+  { label: "50-69", min: 50, max: 69 },
+  { label: "70-84", min: 70, max: 84 },
+  { label: "85-100", min: 85, max: 100 },
 ] as const;
 
 /** Histogram of graded submissions by score percentage. */

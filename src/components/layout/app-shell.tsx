@@ -39,7 +39,7 @@ export async function AppShell({ variant, viewer, children }: AppShellProps) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background/75 px-4 backdrop-blur-md sm:px-6 lg:px-12">
           <MobileNav variant={variant} />
-          <Brand subtitle={SHELL_LABEL[variant]} className="lg:hidden" />
+          <Brand subtitle={SHELL_LABEL[variant]} compact className="lg:hidden" />
           <Breadcrumbs variant={variant} />
           {program ? (
             <span className="ml-2 hidden items-center gap-1.5 rounded-md border border-border bg-surface-raised px-2 py-1 text-xs text-muted-foreground xl:inline-flex" title="Aktif program">

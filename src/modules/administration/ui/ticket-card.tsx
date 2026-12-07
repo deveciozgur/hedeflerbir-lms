@@ -79,7 +79,7 @@ export function TicketCard({ ticket }: { ticket: TicketRow }) {
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <p className="text-sm leading-relaxed whitespace-pre-wrap text-pretty">{ticket.content}</p>
+        <p className="text-sm leading-relaxed whitespace-pre-wrap break-words text-pretty">{ticket.content}</p>
         {replying ? (
           <form
             className="flex flex-col gap-2"

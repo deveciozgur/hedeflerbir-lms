@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, CalendarClock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { surfaceClass } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogTitle, SheetContent } from "@/components/ui/dialog";
 import { PersonHeader } from "@/components/ui/person-header";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { formatDateTime } from "@/lib/format";
@@ -64,7 +64,7 @@ function MentorCard({ mentor, onOpen }: { mentor: MentorProfileModel; onOpen: ()
   );
 }
 
-/** Mentor grid; a card opens its profile and slot picker in a modal, no navigation needed. */
+/** Mentor grid; a card slides its profile and slot picker in from the right, no navigation needed. */
 export function MentorDirectory({
   mentors,
   booking,
@@ -90,7 +90,7 @@ export function MentorDirectory({
 
       <Dialog open={active !== null} onOpenChange={(open) => !open && setOpenId(null)}>
         {active ? (
-          <DialogContent className="max-w-2xl gap-8">
+          <SheetContent className="max-w-xl gap-8">
             <PersonHeader person={active} titleAs={(name) => <DialogTitle className="truncate text-lg">{name}</DialogTitle>} className="pr-8" />
             <DialogDescription className="sr-only">Mentor profili ve müsait saatleri</DialogDescription>
             <section aria-label={booking ? "Seans planla" : "Müsaitlik"} className="flex flex-col gap-4">
@@ -107,7 +107,7 @@ export function MentorDirectory({
               </div>
               <SlotPicker key={active.id} mentorName={fullName(active)} slots={active.slots} booking={booking} />
             </section>
-          </DialogContent>
+          </SheetContent>
         ) : null}
       </Dialog>
     </>

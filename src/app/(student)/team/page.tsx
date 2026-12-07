@@ -37,7 +37,7 @@ export default async function MyTeamPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">{team.focusArea || "Henüz eklenmedi."}</p>
+            <p className="text-sm leading-relaxed whitespace-pre-wrap break-words text-muted-foreground">{team.focusArea || "Henüz eklenmedi."}</p>
           </CardContent>
         </Card>
 

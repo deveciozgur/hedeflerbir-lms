@@ -52,7 +52,7 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
             <CardTitle>Ödev açıklaması</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm leading-relaxed whitespace-pre-wrap text-pretty">{assignment.description}</p>
+            <p className="text-sm leading-relaxed whitespace-pre-wrap break-words text-pretty">{assignment.description}</p>
           </CardContent>
         </Card>
 

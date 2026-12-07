@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils";
  */
 const LOGO = { src: "/logo.png", width: 78, height: 24 } as const;
 
-export function Brand({ href = "/", subtitle, className }: { href?: string; subtitle?: string; className?: string }) {
+/** `compact` (the shell header) drops the logo squares and the subtitle below `sm`, where the header icons need the room. */
+export function Brand({ href = "/", subtitle, compact = false, className }: { href?: string; subtitle?: string; compact?: boolean; className?: string }) {
   return (
     <Link
       href={href}
@@ -18,10 +19,10 @@ export function Brand({ href = "/", subtitle, className }: { href?: string; subt
       )}
     >
       {/* Decorative next to the wordmark: the link's accessible name comes from the text, not repeated by alt. */}
-      <Image src={LOGO.src} width={LOGO.width} height={LOGO.height} alt="" priority className="h-6 w-auto shrink-0 object-contain" />
+      <Image src={LOGO.src} width={LOGO.width} height={LOGO.height} alt="" priority className={cn("h-6 w-auto shrink-0 object-contain", compact && "max-sm:hidden")} />
       <span className="flex flex-col leading-none">
         <span className="text-sm font-semibold tracking-tight">HedeflerBir</span>
-        {subtitle ? <span className="mt-1 text-xs text-subtle">{subtitle}</span> : null}
+        {subtitle ? <span className={cn("mt-1 text-xs text-subtle", compact && "max-sm:hidden")}>{subtitle}</span> : null}
       </span>
     </Link>
   );

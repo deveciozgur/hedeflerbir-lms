@@ -105,7 +105,7 @@ export default async function TrainingDetailPage({ params }: { params: Promise<{
               ) : (
                 <p className="text-sm text-muted-foreground">Konu başlıkları henüz eklenmedi.</p>
               )}
-              {training.description ? <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">{training.description}</p> : null}
+              {training.description ? <p className="text-sm leading-relaxed whitespace-pre-wrap break-words text-muted-foreground">{training.description}</p> : null}
             </CardContent>
           </Card>
           {training.resources.length > 0 ? (
@@ -137,7 +137,7 @@ export default async function TrainingDetailPage({ params }: { params: Promise<{
                       Son teslim <span className="font-mono tabular-nums">{formatDateTime(assignment.dueDate)}</span> · {assignment.maxScore} puan
                     </p>
                     <DeadlineBadge dueDate={assignment.dueDate} status={status} />
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">{assignment.description}</p>
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap break-words text-muted-foreground">{assignment.description}</p>
                   </div>
                   {assignment.submission && (assignment.submission.status === "GRADED" || assignment.submission.status === "RETURNED") ? (
                     <FeedbackCard

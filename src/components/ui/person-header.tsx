@@ -43,7 +43,7 @@ export function PersonHeader({ person, titleAs, className }: PersonHeaderProps) 
           ))}
         </ul>
       ) : null}
-      {person.bio ? <p className="max-w-[65ch] text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">{person.bio}</p> : null}
+      {person.bio ? <p className="max-w-[65ch] text-sm leading-relaxed whitespace-pre-wrap break-words text-muted-foreground">{person.bio}</p> : null}
       <div className="flex flex-wrap gap-2">
         <Button asChild variant="outline" size="sm">
           <a href={`mailto:${person.email}`}>
