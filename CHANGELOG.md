@@ -2,6 +2,14 @@
 
 All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entries before 6 Dec 2026 are summarized from the git history by week; see `git log` for every commit.
 
+## 2026-12-07
+
+- fix(auth): password reset e-mails no longer fail silently. Every request is audited ("Şifre sıfırlama bağlantısı istendi" (reset link requested)); a provider rejection (for example an unverified sender domain) is logged with a masked address and audited as "Sıfırlama e-postası gönderilemedi" (reset e-mail could not be sent). In production without `RESEND_API_KEY`, the "Şifremi unuttum" (forgot password) form now says that e-mail is unavailable and to contact an admin, instead of promising a link that never arrives.
+- fix(auth): the reset lookup ignores letter case in stored addresses, and "Girişe dön" (back to login) on the forgot-password page returns instructors and mentors to `/expert-login`.
+- feat(admin): "Şifre sıfırla" (reset password) on `/admin/users`, in the participant drawer on `/admin/participants` and in the instructor drawer on `/admin/trainings`. The admin types a temporary password or uses "Rastgele oluştur" (generate) and copies the result. The user's sessions are signed out, pending reset links stop working, and the first-login reminder asks them to change it. Audited as "Yönetici geçici şifre atadı" (admin set a temporary password).
+- fix: generated temporary passwords always contain upper case, lower case and a digit, so they also pass the password rules.
+- fix: opening a person's drawer on the admin participants page no longer triggers a React duplicate-key warning.
+
 ## 2026-12-06
 
 - fix(security): failed logins are throttled (10 per e-mail, 30 per IP within 15 minutes), with the message "Çok fazla başarısız giriş denemesi..." (too many failed login attempts) and an `auth.login_locked` audit event ("Giriş geçici olarak kilitlendi" (login temporarily locked)). Login logs mask e-mail addresses.

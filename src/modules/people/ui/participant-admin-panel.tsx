@@ -6,11 +6,19 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { BADGES } from "@/modules/engagement/domain/badges";
 import { setUserActiveAction } from "@/modules/administration/application/user-admin.actions";
+import { AdminPasswordResetDialog } from "@/modules/administration/ui/admin-password-reset-dialog";
 import { ConfirmActionButton } from "@/components/ui/confirm-action-button";
 import { setBadgeAction } from "../application/teams.actions";
 
-/** Admin control inside a participant's detail modal: manual badge awards (teams are managed on /admin/teams). */
-export function ParticipantAdminPanel({ userId, badgeCodes }: { userId: string; badgeCodes: string[] }) {
+interface ParticipantAdminPanelProps {
+  userId: string;
+  userName: string;
+  email: string;
+  badgeCodes: string[];
+}
+
+/** Admin controls inside a participant's detail modal: password reset, suspension, manual badge awards (teams are managed on /admin/teams). */
+export function ParticipantAdminPanel({ userId, userName, email, badgeCodes }: ParticipantAdminPanelProps) {
   const [pending, startTransition] = useTransition();
   const [held, toggleOptimistic] = useOptimistic(new Set(badgeCodes), (current: Set<string>, code: string) => {
     const next = new Set(current);
@@ -33,16 +41,19 @@ export function ParticipantAdminPanel({ userId, badgeCodes }: { userId: string; 
         <p className="text-sm">
           <span className="font-medium">Hesap</span> <span className="text-muted-foreground">· aktif</span>
         </p>
-        <ConfirmActionButton
-          variant="outline"
-          label="Askıya al"
-          title="Katılımcı askıya alınsın mı?"
-          description="Hesap girişe kapanır ve açık oturumlar kapatılır. Ana sayfadaki Askıdaki hesaplar listesinden yeniden etkinleştirebilirsin."
-          confirmLabel="Askıya al"
-          successMessage="Hesap askıya alındı"
-          destructive
-          action={setUserActiveAction.bind(null, { userId, active: false })}
-        />
+        <span className="flex flex-wrap justify-end gap-2">
+          <AdminPasswordResetDialog userId={userId} userName={userName} email={email} role="STUDENT" variant="outline" />
+          <ConfirmActionButton
+            variant="outline"
+            label="Askıya al"
+            title="Katılımcı askıya alınsın mı?"
+            description="Hesap girişe kapanır ve açık oturumlar kapatılır. Ana sayfadaki Askıdaki hesaplar listesinden yeniden etkinleştirebilirsin."
+            confirmLabel="Askıya al"
+            successMessage="Hesap askıya alındı"
+            destructive
+            action={setUserActiveAction.bind(null, { userId, active: false })}
+          />
+        </span>
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 flex items-center gap-1.5 text-sm font-medium">

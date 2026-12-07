@@ -13,6 +13,7 @@ import { fullName } from "@/lib/utils";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { ROLE_LABELS, ROLES } from "@/modules/identity/domain/role";
 import { listUsers } from "@/modules/administration/application/user-admin.queries";
+import { AdminPasswordResetDialog } from "@/modules/administration/ui/admin-password-reset-dialog";
 import { CreateUserDialog } from "@/modules/administration/ui/create-user-dialog";
 import { ImportUsersDialog } from "@/modules/administration/ui/import-users-dialog";
 import { ActivationButton, RoleSelect } from "@/modules/administration/ui/user-row-controls";
@@ -61,7 +62,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
         <EmptyState icon={Users} title="Kullanıcı bulunamadı" description="Arama ölçütlerini değiştirip tekrar deneyin." />
       ) : (
         <Card className="gap-0 overflow-x-auto py-0">
-          <table className="w-full min-w-[44rem] text-sm">
+          <table className="w-full min-w-[50rem] text-sm">
             <caption className="sr-only">Kullanıcı listesi</caption>
             <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
               <tr>
@@ -96,8 +97,11 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
                       <Badge variant={user.isActive ? "success" : "outline"}>{user.isActive ? "Aktif" : "Askıda"}</Badge>
                     </td>
                     <td className="px-3 py-3 text-xs text-muted-foreground tabular-nums">{formatDate(user.createdAt)}</td>
-                    <td className="px-5 py-3 text-right">
-                      <ActivationButton userId={user.id} userName={fullName(user)} isActive={user.isActive} isSelf={isSelf} />
+                    <td className="px-5 py-3">
+                      <span className="flex items-center justify-end gap-1">
+                        {isSelf ? null : <AdminPasswordResetDialog userId={user.id} userName={fullName(user)} email={user.email} role={user.role} />}
+                        <ActivationButton userId={user.id} userName={fullName(user)} isActive={user.isActive} isSelf={isSelf} />
+                      </span>
                     </td>
                   </tr>
                 );

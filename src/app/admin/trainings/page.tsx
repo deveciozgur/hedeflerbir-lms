@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { ConfirmActionButton } from "@/components/ui/confirm-action-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { fullName } from "@/lib/utils";
+import { AdminPasswordResetDialog } from "@/modules/administration/ui/admin-password-reset-dialog";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { deleteTrainingAction } from "@/modules/learning/application/training-admin.actions";
 import { getAdminTrainings } from "@/modules/learning/application/trainings.queries";
@@ -109,7 +111,21 @@ export default async function AdminTrainingsPage() {
         <h2 id="instructors-heading" className="text-lg font-semibold tracking-tight">
           Eğitmenler
         </h2>
-        <PersonCardGrid people={instructors} canMessage emptyTitle="Henüz eğitmen yok" emptyDescription="Kullanıcılar sayfasından eğitmen hesabı oluşturabilirsin." />
+        <PersonCardGrid
+          people={instructors}
+          canMessage
+          emptyTitle="Henüz eğitmen yok"
+          emptyDescription="Kullanıcılar sayfasından eğitmen hesabı oluşturabilirsin."
+          details={Object.fromEntries(
+            instructors.map((i) => [
+              i.id,
+              <section key={i.id} aria-label="Yönetici işlemleri" className="flex items-center justify-between gap-3 border-t border-border pt-5">
+                <p className="text-sm text-muted-foreground">Giriş sorunu mu var?</p>
+                <AdminPasswordResetDialog userId={i.id} userName={fullName(i)} role="INSTRUCTOR" variant="outline" />
+              </section>,
+            ]),
+          )}
+        />
       </section>
     </div>
   );

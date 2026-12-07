@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { strongPassword } from "@/modules/identity/domain/password";
 import { ROLES, type Role } from "@/modules/identity/domain/role";
 
 export const createUserSchema = z.object({
@@ -11,6 +12,13 @@ export type CreateUserInput = z.infer<typeof createUserSchema>;
 
 export const roleChangeSchema = z.object({ userId: z.string().min(1), role: z.enum(ROLES) });
 export const activationSchema = z.object({ userId: z.string().min(1), active: z.boolean() });
+
+/** Admin-issued temporary password: the admin's own choice (same rules as any password) or, when empty, a generated one. */
+export const adminPasswordResetSchema = z.object({
+  userId: z.string().min(1),
+  password: z.union([z.literal(""), strongPassword]).optional(),
+});
+export type AdminPasswordResetInput = z.infer<typeof adminPasswordResetSchema>;
 
 export type Eligibility = { allowed: true } | { allowed: false; reason: string };
 
@@ -42,8 +50,22 @@ export function canSetActive(ctx: AdminGuardContext, active: boolean): Eligibili
 
 const PASSWORD_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
 
-/** Unambiguous 14-char temporary password from a CSPRNG (no 0/O, 1/l/I). */
+/** Upper case, lower case and a digit: also passes `strongPassword`, so the user can type it back on the change form. */
+const isStrongTemporary = (value: string) => /[A-Z]/.test(value) && /[a-z]/.test(value) && /\d/.test(value);
+
+/**
+ * Unambiguous 14-char temporary password from a CSPRNG (no 0/O, 1/l/I). Rejection-samples bytes so every
+ * character is equally likely, and redraws the rare result that lacks a character class.
+ */
 export function generateTemporaryPassword(length = 14): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(length));
-  return Array.from(bytes, (b) => PASSWORD_ALPHABET[b % PASSWORD_ALPHABET.length]).join("");
+  const limit = 256 - (256 % PASSWORD_ALPHABET.length);
+  for (;;) {
+    let out = "";
+    while (out.length < length) {
+      for (const byte of crypto.getRandomValues(new Uint8Array(length))) {
+        if (byte < limit && out.length < length) out += PASSWORD_ALPHABET[byte % PASSWORD_ALPHABET.length];
+      }
+    }
+    if (isStrongTemporary(out)) return out;
+  }
 }

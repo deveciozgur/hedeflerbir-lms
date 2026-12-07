@@ -65,7 +65,7 @@ The build succeeds without any environment variables; external services kick in 
 
 | Service missing | Behavior |
 | --- | --- |
-| Resend | E-mails are skipped; the log shows only the recipient and subject (reset links are not logged). |
+| Resend | E-mails are skipped; the log shows only the recipient and subject (reset links are not logged). The "Şifremi unuttum" (forgot password) form says e-mail is unavailable and to ask an admin, who can set a temporary password with "Şifre sıfırla" (reset password) on `/admin/users`. |
 | S3/R2 | Uploads are written to the local disk (`UPLOADS_DIR`, default `.uploads`); a warning is logged on first use. |
 | Invalid `AUTH_URL` | `https://app.hedeflerbir.com` is used and a warning is logged. |
 

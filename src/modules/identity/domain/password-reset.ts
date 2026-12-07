@@ -38,3 +38,7 @@ export const canRequestReset = (requestsInLastHour: number) => requestsInLastHou
 /** Identical response whether or not the account exists — prevents e-mail enumeration. */
 export const RESET_REQUESTED_MESSAGE =
   "Bu e-posta adresiyle kayıtlı bir hesap varsa, şifre sıfırlama bağlantısı birkaç dakika içinde gelen kutuna ulaşacak.";
+
+/** Shown when the platform cannot send e-mail at all (a global state, so it reveals nothing about the account). */
+export const RESET_EMAIL_UNAVAILABLE_MESSAGE =
+  "Şifre sıfırlama e-postaları şu anda gönderilemiyor. Şifreni sıfırlaması için platform yöneticisine başvur; yönetici sana geçici bir şifre verebilir.";

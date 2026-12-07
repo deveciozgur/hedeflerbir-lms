@@ -14,6 +14,7 @@ import { fail, ok, type ActionResult } from "@/lib/action-result";
 import type { Role } from "@/modules/identity/domain/role";
 import {
   activationSchema,
+  adminPasswordResetSchema,
   canChangeRole,
   canSetActive,
   createUserSchema,
@@ -105,6 +106,43 @@ export async function setUserActiveAction(input: unknown): Promise<ActionResult>
   await recordAudit({ action: parsed.data.active ? "user.activated" : "user.deactivated", actorId: admin.id, targetType: "user", targetId: target.id });
   revalidatePath("/admin", "layout");
   return ok(undefined);
+}
+
+/**
+ * Emergency reset when the e-mail link can't be used: sets a temporary password (the admin's or a generated one),
+ * reminds the user to change it on first login, signs out their sessions and voids pending reset links.
+ * The password is returned once to the admin and is never stored or logged in plain text.
+ */
+export async function resetUserPasswordAction(input: unknown): Promise<ActionResult<{ temporaryPassword: string }>> {
+  const admin = await requireRole("ADMIN");
+  const parsed = adminPasswordResetSchema.safeParse(input);
+  if (!parsed.success) return fail("Lütfen alanları kontrol edin.", z.flattenError(parsed.error).fieldErrors);
+
+  const target = await db.user.findUnique({ where: { id: parsed.data.userId }, select: { id: true, email: true } });
+  if (!target) return fail("Kullanıcı bulunamadı.");
+  if (target.id === admin.id) return fail("Kendi şifreni Profil sayfasından değiştirebilirsin.");
+
+  const generated = !parsed.data.password;
+  const temporaryPassword = parsed.data.password || generateTemporaryPassword();
+  const passwordHash = await bcrypt.hash(temporaryPassword, 12);
+  const now = new Date();
+  await db.$transaction([
+    db.user.update({
+      where: { id: target.id },
+      data: { passwordHash, mustChangePassword: true, sessionVersion: { increment: 1 } },
+    }),
+    db.passwordResetToken.updateMany({ where: { userId: target.id, usedAt: null }, data: { usedAt: now } }),
+  ]);
+  await recordAudit({
+    action: "user.password_reset_by_admin",
+    actorId: admin.id,
+    targetType: "user",
+    targetId: target.id,
+    metadata: { email: target.email, generated },
+  });
+
+  revalidatePath("/admin/users");
+  return ok({ temporaryPassword });
 }
 
 export interface ImportUsersResult {

@@ -7,38 +7,67 @@ import bcrypt from "bcryptjs";
 import { db } from "@/server/db";
 import { generateToken, hashToken } from "@/server/auth/tokens";
 import { recordAudit } from "@/server/audit";
+import { emailDeliverySkipped } from "@/server/email";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import {
   canRequestReset,
   requestResetSchema,
+  RESET_EMAIL_UNAVAILABLE_MESSAGE,
   RESET_REQUESTED_MESSAGE,
   RESET_TOKEN_TTL_MINUTES,
   resetPasswordSchema,
   tokenState,
   TOKEN_STATE_MESSAGES,
 } from "../domain/password-reset";
+import { maskEmail } from "../domain/login-throttle";
 import { PORTAL_LOGIN_PATH, portalFor } from "../domain/role";
 import { sendPasswordChangedEmail, sendPasswordResetEmail } from "./password-reset.emails";
 
 const HOUR = 3_600_000;
 
-/** Issues a token and e-mails it. Runs after the response so timing never reveals whether the account exists. */
+/**
+ * Issues a token and e-mails it. Runs after the response so timing never reveals whether the account exists;
+ * delivery failures therefore can't reach the form, so they go to the server log and the audit trail instead.
+ */
 async function issueResetToken(email: string): Promise<void> {
   const user = await db.user.findFirst({
-    where: { email, isActive: true },
+    // Case-insensitive: older or hand-edited rows may hold mixed-case addresses.
+    where: { email: { equals: email, mode: "insensitive" }, isActive: true },
     select: { id: true, name: true, email: true, _count: { select: { passwordResetTokens: { where: { createdAt: { gt: new Date(Date.now() - HOUR) } } } } } },
   });
-  if (!user || !canRequestReset(user._count.passwordResetTokens)) return;
+  if (!user) {
+    console.info(`[password-reset] no active account for ${maskEmail(email)}`);
+    return;
+  }
+  if (!canRequestReset(user._count.passwordResetTokens)) {
+    console.warn(`[password-reset] hourly limit reached for ${maskEmail(user.email)}`);
+    return;
+  }
 
   const { token, hash } = generateToken();
+  const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MINUTES * 60_000); // Date is an absolute instant; stored as UTC
   await db.$transaction([
     // Only the newest link works.
     db.passwordResetToken.updateMany({ where: { userId: user.id, usedAt: null }, data: { usedAt: new Date() } }),
-    db.passwordResetToken.create({
-      data: { userId: user.id, tokenHash: hash, expiresAt: new Date(Date.now() + RESET_TOKEN_TTL_MINUTES * 60_000) },
-    }),
+    db.passwordResetToken.create({ data: { userId: user.id, tokenHash: hash, expiresAt } }),
   ]);
-  await sendPasswordResetEmail(user, token);
+  await recordAudit({ action: "auth.password_reset_requested", actorId: user.id, actorEmail: user.email, targetType: "user", targetId: user.id });
+
+  try {
+    await sendPasswordResetEmail(user, token);
+    console.info(`[password-reset] e-mail handed to the provider for ${maskEmail(user.email)}`);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    console.error(`[password-reset] e-mail to ${maskEmail(user.email)} failed: ${reason}`);
+    await recordAudit({
+      action: "auth.password_reset_email_failed",
+      actorId: user.id,
+      actorEmail: user.email,
+      targetType: "user",
+      targetId: user.id,
+      metadata: { reason: reason.slice(0, 300) },
+    });
+  }
 }
 
 export async function requestPasswordResetAction(input: unknown): Promise<ActionResult<{ message: string }>> {
@@ -46,7 +75,13 @@ export async function requestPasswordResetAction(input: unknown): Promise<Action
   if (!parsed.success) return fail("Lütfen alanları kontrol edin.", z.flattenError(parsed.error).fieldErrors);
 
   const { email } = parsed.data;
-  after(() => issueResetToken(email).catch((error: unknown) => console.error("Password reset request failed", error)));
+  if (emailDeliverySkipped()) {
+    // No provider configured: a link would never arrive. Say so instead of promising an e-mail.
+    console.error(`[password-reset] RESEND_API_KEY is not set; reset for ${maskEmail(email)} cannot be e-mailed`);
+    await recordAudit({ action: "auth.password_reset_email_failed", actorEmail: maskEmail(email), metadata: { reason: "RESEND_API_KEY is not set" } });
+    return fail(RESET_EMAIL_UNAVAILABLE_MESSAGE);
+  }
+  after(() => issueResetToken(email).catch((error: unknown) => console.error("[password-reset] request failed", error)));
   return ok({ message: RESET_REQUESTED_MESSAGE });
 }
 

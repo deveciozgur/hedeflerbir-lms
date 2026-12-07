@@ -38,7 +38,8 @@ export async function sendEmail({ to, subject, react }: EmailMessage): Promise<v
   client ??= new Resend(apiKey);
   const from = configured(process.env.EMAIL_FROM) ? process.env.EMAIL_FROM : DEFAULT_FROM;
   const { error } = await client.emails.send({ from, to, subject, react });
-  if (error) throw new Error(`Resend: ${error.message}`);
+  // Typical causes: the sender domain (EMAIL_FROM) is not verified in Resend, or the key is restricted/revoked.
+  if (error) throw new Error(`Resend rejected the message from ${from.replace(/^.*</, "<")}: ${error.name}: ${error.message}`);
 }
 
 /** Absolute URL for links inside e-mails. */
@@ -46,3 +47,6 @@ export const appUrl = (path: string) => new URL(path, appBaseUrl()).toString();
 
 /** Whether e-mails actually leave the server (a real RESEND_API_KEY is set). */
 export const emailDeliveryConfigured = () => configured(process.env.RESEND_API_KEY);
+
+/** True where sendEmail() drops messages without a trace for the user: production without a Resend key. */
+export const emailDeliverySkipped = () => process.env.NODE_ENV === "production" && !emailDeliveryConfigured();

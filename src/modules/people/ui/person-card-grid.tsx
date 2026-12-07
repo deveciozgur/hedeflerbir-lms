@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import { Fragment, useState, useTransition, type ReactNode } from "react";
 import { Building2, GraduationCap, Link2, Loader2, Mail, MapPin, Send, Target, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -285,7 +285,8 @@ export function PersonCardGrid({ people, canMessage = false, viewerId, details =
 
             <PersonDetails person={active} />
 
-            {details[active.id] ?? null}
+            {/* Own key: the record's elements are keyed by person id, like the MessageForm sibling below. */}
+            <Fragment key="details">{details[active.id] ?? null}</Fragment>
 
             {canMessage && active.id !== viewerId ? <MessageForm key={active.id} person={active} onSent={() => setOpen(false)} /> : null}
           </SheetContent>

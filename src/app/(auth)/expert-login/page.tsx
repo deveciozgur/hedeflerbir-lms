@@ -25,7 +25,7 @@ export default async function ExpertLoginPage({ searchParams }: { searchParams: 
       <ResetSuccessNotice show={reset === "success"} />
       <div className="flex flex-col gap-3">
         <LoginForm portal="expert" callbackUrl={callbackUrl} demoAccounts={demoCredentialsFor("expert")} />
-        <ForgotPasswordLink />
+        <ForgotPasswordLink portal="expert" />
       </div>
       <p className="text-sm text-muted-foreground">
         Katılımcı mısın?{" "}

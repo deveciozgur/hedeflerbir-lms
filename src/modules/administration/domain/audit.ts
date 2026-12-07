@@ -4,11 +4,14 @@ export const AUDIT_ACTIONS = {
   "auth.login_failed": "Başarısız giriş",
   "auth.login_locked": "Giriş geçici olarak kilitlendi",
   "auth.password_reset": "Şifre sıfırlandı",
+  "auth.password_reset_requested": "Şifre sıfırlama bağlantısı istendi",
+  "auth.password_reset_email_failed": "Sıfırlama e-postası gönderilemedi",
   "user.created": "Kullanıcı oluşturuldu",
   "user.imported": "Toplu kullanıcı içe aktarımı",
   "user.role_changed": "Rol değiştirildi",
   "user.activated": "Hesap etkinleştirildi",
   "user.deactivated": "Hesap askıya alındı",
+  "user.password_reset_by_admin": "Yönetici geçici şifre atadı",
   "enrollment.removed": "Kayıt silindi",
   "curriculum.module_deleted": "Bölüm silindi",
   "curriculum.lesson_deleted": "Ders silindi",
@@ -35,8 +38,10 @@ export const DELETION_ACTIONS: AuditAction[] = ["enrollment.removed", "curriculu
 
 /** Severity drives the row badge colour. */
 export function auditTone(action: string): "destructive" | "warning" | "success" | "outline" {
-  if (action === "auth.login_failed" || action === "auth.login_locked") return "destructive";
-  if (DELETION_ACTIONS.includes(action as AuditAction) || action === "user.deactivated" || action === "user.role_changed") return "warning";
+  if (action === "auth.login_failed" || action === "auth.login_locked" || action === "auth.password_reset_email_failed") return "destructive";
+  if (DELETION_ACTIONS.includes(action as AuditAction) || action === "user.deactivated" || action === "user.role_changed" || action === "user.password_reset_by_admin") {
+    return "warning";
+  }
   if (action === "auth.login_success" || action === "user.activated") return "success";
   return "outline";
 }
