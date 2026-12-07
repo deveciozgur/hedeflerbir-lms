@@ -3,13 +3,10 @@ import { db } from "@/server/db";
 import { BADGES, badgeProgress, earnedBadgeCodes, type BadgeIcon, type StudentStats } from "../domain/badges";
 
 export async function computeStudentStats(studentId: string): Promise<StudentStats> {
-  const me = await db.user.findUnique({ where: { id: studentId }, select: { teamId: true } });
   const [attendances, mentorSessions] = await Promise.all([
     db.sessionAttendance.findMany({ where: { studentId }, select: { status: true, session: { select: { badgeCode: true } } } }),
-    // A team's mentoring session counts for every member of that team.
-    db.appointment.count({
-      where: { status: "COMPLETED", OR: [{ studentId }, ...(me?.teamId ? [{ teamId: me.teamId }] : [])] },
-    }),
+    // Sessions recorded for this student when they were completed (the team at that time), not the current team's.
+    db.appointmentAttendee.count({ where: { userId: studentId, appointment: { status: "COMPLETED" } } }),
   ]);
 
   const counted = attendances.filter((a) => a.status !== "EXCUSED");

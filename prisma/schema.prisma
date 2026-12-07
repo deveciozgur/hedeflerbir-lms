@@ -140,6 +140,7 @@ model User {
   mentorSlots           MentorSlot[]
   appointmentsAsStudent Appointment[]            @relation("AppointmentStudent")
   appointmentsAsMentor  Appointment[]            @relation("AppointmentMentor")
+  mentoringAttendances  AppointmentAttendee[]
   sentMessages          Message[]                @relation("MessageSender")
   receivedMessages      Message[]                @relation("MessageReceiver")
   notifications         Notification[]
@@ -577,6 +578,9 @@ model MentorSlot {
   isBooked  Boolean  @default(false)
   /// Created from the weekly MentorAvailability template (regenerated when the template changes).
   generated Boolean  @default(false)
+  /// Created by an admin for one session (scheduleSessionAction), not published by the mentor:
+  /// cancelling that session must not turn it into bookable availability.
+  adHoc     Boolean  @default(false)
   createdAt DateTime @default(now())
 
   mentor       User          @relation(fields: [mentorId], references: [id], onDelete: Cascade)
@@ -603,15 +607,30 @@ model Appointment {
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
 
-  slot    MentorSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
-  team    Team?      @relation(fields: [teamId], references: [id], onDelete: SetNull)
-  student User       @relation("AppointmentStudent", fields: [studentId], references: [id], onDelete: Cascade)
-  mentor  User       @relation("AppointmentMentor", fields: [mentorId], references: [id], onDelete: Cascade)
+  slot      MentorSlot            @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  team      Team?                 @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  student   User                  @relation("AppointmentStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  mentor    User                  @relation("AppointmentMentor", fields: [mentorId], references: [id], onDelete: Cascade)
+  attendees AppointmentAttendee[]
 
   @@index([slotId])
   @@index([studentId, status])
   @@index([mentorId, status])
   @@index([teamId])
+}
+
+/// Who a completed team session counted for: the team's active members when it was marked "Tamamlandı".
+/// Mentoring badges count these rows, so moving to another team keeps earned progress.
+model AppointmentAttendee {
+  appointmentId String
+  userId        String
+  createdAt     DateTime @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([appointmentId, userId])
+  @@index([userId])
 }
 
 // ─────────────────────────── Messaging ───────────────────────────

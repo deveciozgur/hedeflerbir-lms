@@ -512,11 +512,18 @@ async function seedProgram(instructorId: string, studentId: string, mentorId: st
     update: { isBooked: true },
     select: { id: true },
   });
-  if (!(await prisma.appointment.findFirst({ where: { slotId: pastSlot.id }, select: { id: true } }))) {
-    await prisma.appointment.create({
+  const pastSession =
+    (await prisma.appointment.findFirst({ where: { slotId: pastSlot.id }, select: { id: true } })) ??
+    (await prisma.appointment.create({
       data: { slotId: pastSlot.id, studentId, mentorId, teamId: atlas.id, status: "COMPLETED", notes: "Proje fikri ve hedef kitle doğrulaması." },
-    });
-  }
+      select: { id: true },
+    }));
+  // Who the completed session counted for (mentoring badges count these rows).
+  const atlasMembers = await prisma.user.findMany({ where: { teamId: atlas.id }, select: { id: true } });
+  await prisma.appointmentAttendee.createMany({
+    data: [...new Set([studentId, ...atlasMembers.map((m) => m.id)])].map((userId) => ({ appointmentId: pastSession.id, userId })),
+    skipDuplicates: true,
+  });
   // The upcoming session (seedMentoring) belongs to the team and is admin-approved.
   await prisma.appointment.updateMany({ where: { mentorId, studentId, teamId: null }, data: { teamId: atlas.id } });
   await prisma.appointment.updateMany({ where: { mentorId, teamId: atlas.id, status: "CONFIRMED", approvedAt: null }, data: { approvedAt: new Date() } });

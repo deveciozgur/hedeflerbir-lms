@@ -4,6 +4,8 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-07
 
+- fix: cancelling a session an admin scheduled at a custom time ("Yeni seans" (new session)) no longer turns that time into open mentor availability; only times the mentor published reopen. Sessions scheduled before this release are not marked and still reopen.
+- fix: mentoring badges and the exported session counts no longer depend on a participant's current team: each completed session is recorded for the members of the team at the time, so moving to another team keeps earned progress (and doesn't inherit the new team's sessions). Existing completed sessions were backfilled from today's team membership.
 - fix(security): the KVKK consent is now enforced on the server: a direct POST to the login endpoint without it is refused ("Devam etmek için KVKK metnini onaylamalısın." (you must accept the KVKK notice)). Login, user creation and CSV import treat e-mail addresses case-insensitively, so a stored `Ali@X.com` can log in and can't get a duplicate account.
 - fix(security): changing your password on the profile page signs out your other devices and keeps the current one signed in.
 - fix: a team with pending or approved mentoring sessions can no longer be deleted, and a training with a roll call or assignment submissions can no longer be deleted ("Eğitimler" (trainings) shows why); both used to wipe history silently.

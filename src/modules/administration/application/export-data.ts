@@ -32,7 +32,8 @@ async function participantRows(f: ExportFilters): Promise<Rows> {
       lessonViews: { where: { completed: true, ...sessionScope }, select: { sessionId: true } },
       submissions: { where: assignmentScope, select: { status: true, grade: true, assignment: { select: { maxScore: true } } } },
       projectProgress: { select: { completionPercentage: true } },
-      appointmentsAsStudent: { where: { status: "COMPLETED" }, select: { id: true } },
+      // Every completed team session the student took part in, not only those where they were the contact.
+      mentoringAttendances: { where: { appointment: { status: "COMPLETED" } }, select: { appointmentId: true } },
     },
   });
 
@@ -47,7 +48,7 @@ async function participantRows(f: ExportFilters): Promise<Rows> {
       s.submissions.filter((x) => x.status === "GRADED" && x.grade !== null).map((x) => ((x.grade ?? 0) / x.assignment.maxScore) * 100),
     ),
     projectProgress: average(s.projectProgress.map((p) => p.completionPercentage)),
-    mentorSessions: s.appointmentsAsStudent.length,
+    mentorSessions: s.mentoringAttendances.length,
   }));
 }
 

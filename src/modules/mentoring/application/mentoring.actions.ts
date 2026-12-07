@@ -227,7 +227,7 @@ export async function scheduleSessionAction(input: unknown): Promise<ActionResul
       const sameStart = await tx.mentorSlot.findUnique({ where: { mentorId_startTime: { mentorId: mentor.id, startTime: start } }, select: { id: true } });
       const slot = sameStart
         ? await tx.mentorSlot.update({ where: { id: sameStart.id }, data: { endTime: end, isBooked: true }, select: { id: true } })
-        : await tx.mentorSlot.create({ data: { mentorId: mentor.id, startTime: start, endTime: end, isBooked: true }, select: { id: true } });
+        : await tx.mentorSlot.create({ data: { mentorId: mentor.id, startTime: start, endTime: end, isBooked: true, adHoc: true }, select: { id: true } });
       await tx.mentorSlot.updateMany({ where: { mentorId: mentor.id, id: { not: slot.id }, isBooked: false, ...overlap }, data: { isBooked: true } });
       const appointment = await tx.appointment.create({
         data: {
@@ -327,7 +327,7 @@ export async function cancelAppointmentAction(appointmentId: unknown): Promise<A
       id: true,
       status: true,
       meetingLink: true,
-      slot: { select: { id: true, startTime: true, endTime: true } },
+      slot: { select: { id: true, startTime: true, endTime: true, adHoc: true } },
       student: { select: { id: true, ...partySelect } },
       mentor: { select: { id: true, ...partySelect } },
       team: { select: { members: { where: { isActive: true }, select: { id: true } } } },
@@ -348,8 +348,9 @@ export async function cancelAppointmentAction(appointmentId: unknown): Promise<A
     // Conditional on the status we read: an approval that lands in between must not be cancelled unannounced.
     const { count } = await tx.appointment.updateMany({ where: { id: appointment.id, status: appointment.status }, data: { status: "CANCELLED" } });
     if (count === 0) return false;
-    // A student/admin cancellation re-opens the slot; a mentor cancellation withdraws it.
-    await tx.mentorSlot.update({ where: { id: appointment.slot.id }, data: { isBooked: user.role === "MENTOR" } });
+    // A student/admin cancellation re-opens a slot the mentor published; a mentor cancellation withdraws it, and an
+    // admin's ad-hoc slot (scheduleSessionAction) was never availability, so it stays closed.
+    await tx.mentorSlot.update({ where: { id: appointment.slot.id }, data: { isBooked: user.role === "MENTOR" || appointment.slot.adHoc } });
     if (announced && recipients.size > 0) {
       await tx.notification.createMany({
         data: [...recipients].map((userId) => ({
@@ -390,16 +391,23 @@ export async function completeAppointmentAction(appointmentId: unknown): Promise
 
   const appointment = await db.appointment.findFirst({
     where: { id: id.data, ...(user.role === "MENTOR" ? { mentorId: user.id } : {}) },
-    select: { id: true, status: true, studentId: true, team: { select: { members: { select: { id: true } } } }, slot: { select: { startTime: true } } },
+    select: { id: true, status: true, studentId: true, team: { select: { members: { where: { isActive: true }, select: { id: true } } } }, slot: { select: { startTime: true } } },
   });
   if (!appointment) return fail("Randevu bulunamadı.");
 
   const eligibility = canComplete({ status: appointment.status, startTime: appointment.slot.startTime });
   if (!eligibility.allowed) return fail(eligibility.reason);
 
-  await db.appointment.update({ where: { id: appointment.id }, data: { status: "COMPLETED" } });
-  const attendees = new Set([appointment.studentId, ...(appointment.team?.members.map((m) => m.id) ?? [])]);
-  after(() => awardBadgesSafely([...attendees]));
+  // The team as it is now is who the session counted for; recorded so a later team change keeps the badge progress.
+  const attendees = [...new Set([appointment.studentId, ...(appointment.team?.members.map((m) => m.id) ?? [])])];
+  const completed = await db.$transaction(async (tx) => {
+    const { count } = await tx.appointment.updateMany({ where: { id: appointment.id, status: appointment.status }, data: { status: "COMPLETED" } });
+    if (count === 0) return false;
+    await tx.appointmentAttendee.createMany({ data: attendees.map((userId) => ({ appointmentId: appointment.id, userId })), skipDuplicates: true });
+    return true;
+  });
+  if (!completed) return fail("Seans az önce güncellendi; sayfayı yenileyin.");
+  after(() => awardBadgesSafely(attendees));
   revalidateMentoring();
   return ok(undefined);
 }
