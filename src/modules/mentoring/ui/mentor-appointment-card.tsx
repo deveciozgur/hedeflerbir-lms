@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, CheckCircle2, Mail, NotebookPen, Target, UserRoundCheck, Users } from "lucide-react";
+import { BadgeCheck, CheckCircle2, ChevronDown, Mail, NotebookPen, Target, UserRoundCheck, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { AddToCalendar } from "@/components/ui/add-to-calendar";
 import { Button } from "@/components/ui/button";
@@ -19,14 +19,77 @@ import { ConfirmActionButton } from "@/components/ui/confirm-action-button";
 
 const STATUS_VARIANT = { PENDING: "warning", CONFIRMED: "brand", COMPLETED: "success", CANCELLED: "outline" } as const;
 
-/** Session card with the requesting team's brief (members, departments, focus area). Sessions run on external links. */
-export function MentorAppointmentCard({ appointment: a, showActions = true }: { appointment: MentorAppointmentRow; showActions?: boolean }) {
+/**
+ * Session card with the requesting team's brief (members, departments, focus area). Sessions run on external links.
+ * `briefFolded`: the team already appeared higher in the list, so its brief sits behind a "Ekip özeti" disclosure.
+ */
+export function MentorAppointmentCard({
+  appointment: a,
+  showActions = true,
+  briefFolded = false,
+}: {
+  appointment: MentorAppointmentRow;
+  showActions?: boolean;
+  briefFolded?: boolean;
+}) {
   const { team } = a;
   const title = team.name ?? fullName(team.members[0] ?? { name: "Katılımcı", surname: "" });
   const cancellable = showActions && canCancel(a).allowed;
   const completable = showActions && canComplete(a).allowed;
   // Only admins load PENDING sessions, so the approve button appears on the admin page alone.
   const approvable = showActions && canApprove(a).allowed;
+
+  const focus = (
+    <div className="flex flex-col gap-2">
+      <h3 className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <Target className="size-3.5" aria-hidden /> Projede çözmek istedikleri sorun
+      </h3>
+      <p className="text-sm text-pretty break-words">{team.focusArea ?? "Ekip henüz eklemedi."}</p>
+    </div>
+  );
+  const sessionDetails = (
+    <>
+      {a.notes ? (
+        <div className="rounded-lg bg-muted/60 p-3">
+          <p className="mb-1 text-xs font-medium text-muted-foreground">Seans notu</p>
+          <p className="text-sm whitespace-pre-wrap break-words">{a.notes}</p>
+        </div>
+      ) : null}
+      {a.adminNotes ? (
+        <div className="rounded-lg border border-dashed border-border p-3">
+          <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <NotebookPen className="size-3.5" aria-hidden /> Yönetici notu (yalnızca yöneticiler görür)
+          </p>
+          <p className="text-sm whitespace-pre-wrap break-words">{a.adminNotes}</p>
+        </div>
+      ) : null}
+      {a.status === "PENDING" || a.status === "CONFIRMED" ? (
+        <MeetingLinkField appointmentId={a.id} link={a.meetingLink} editable={showActions && a.endTime > new Date()} />
+      ) : null}
+    </>
+  );
+  const members = (
+    <div className="flex flex-col gap-3">
+      {team.representative ? (
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <UserRoundCheck className="size-3.5" aria-hidden /> Ekip temsilcisi:
+          <span className="font-medium text-foreground">{fullName(team.representative)}</span>
+        </p>
+      ) : null}
+      <h3 className="text-xs font-medium text-muted-foreground">Ekip üyeleri ({team.members.length})</h3>
+      <ul className="flex flex-col gap-2">
+        {team.members.map((member) => (
+          <li key={member.id} className="flex items-center gap-2.5">
+            <UserAvatar user={member} className="size-7" />
+            <span className="min-w-0">
+              <span className="block truncate text-sm">{fullName(member)}</span>
+              {member.department ? <span className="block truncate text-xs text-muted-foreground">{member.department}</span> : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 
   return (
     <Card>
@@ -54,52 +117,30 @@ export function MentorAppointmentCard({ appointment: a, showActions = true }: { 
       </CardHeader>
 
       <CardContent className="flex flex-col gap-5">
-        <div className="grid gap-5 md:grid-cols-2">
-          <div className="flex flex-col gap-2">
-            <h3 className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-              <Target className="size-3.5" aria-hidden /> Projede çözmek istedikleri sorun
-            </h3>
-            <p className="text-sm text-pretty">{team.focusArea ?? "Ekip henüz eklemedi."}</p>
-            {a.notes ? (
-              <div className="mt-2 rounded-lg bg-muted/60 p-3">
-                <p className="mb-1 text-xs font-medium text-muted-foreground">Seans notu</p>
-                <p className="text-sm whitespace-pre-wrap break-words">{a.notes}</p>
+        {briefFolded ? (
+          <>
+            {sessionDetails}
+            <details className="group rounded-lg border border-border">
+              <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
+                <Users className="size-3.5" aria-hidden /> Ekip özeti
+                <span className="font-mono tabular-nums">({team.members.length} üye)</span>
+                <ChevronDown className="ml-auto size-4 transition-transform duration-150 group-open:rotate-180" aria-hidden />
+              </summary>
+              <div className="grid gap-5 border-t border-border p-3 md:grid-cols-2">
+                {focus}
+                {members}
               </div>
-            ) : null}
-            {a.adminNotes ? (
-              <div className="rounded-lg border border-dashed border-border p-3">
-                <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                  <NotebookPen className="size-3.5" aria-hidden /> Yönetici notu (yalnızca yöneticiler görür)
-                </p>
-                <p className="text-sm whitespace-pre-wrap break-words">{a.adminNotes}</p>
-              </div>
-            ) : null}
-            {a.status === "PENDING" || a.status === "CONFIRMED" ? (
-              <MeetingLinkField appointmentId={a.id} link={a.meetingLink} editable={showActions && a.endTime > new Date()} />
-            ) : null}
+            </details>
+          </>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2">
+            <div className="flex flex-col gap-4">
+              {focus}
+              {sessionDetails}
+            </div>
+            {members}
           </div>
-
-          <div className="flex flex-col gap-3">
-            {team.representative ? (
-              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <UserRoundCheck className="size-3.5" aria-hidden /> Ekip temsilcisi:
-                <span className="font-medium text-foreground">{fullName(team.representative)}</span>
-              </p>
-            ) : null}
-            <h3 className="text-xs font-medium text-muted-foreground">Ekip üyeleri ({team.members.length})</h3>
-            <ul className="flex flex-col gap-2">
-              {team.members.map((member) => (
-                <li key={member.id} className="flex items-center gap-2.5">
-                  <UserAvatar user={member} className="size-7" />
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm">{fullName(member)}</span>
-                    {member.department ? <span className="block truncate text-xs text-muted-foreground">{member.department}</span> : null}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        )}
 
         <div className="flex flex-wrap gap-2 border-t pt-4">
           {a.status === "CONFIRMED" && a.startTime > new Date() ? (

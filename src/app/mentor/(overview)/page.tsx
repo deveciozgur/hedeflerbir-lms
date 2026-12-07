@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarClock, CalendarPlus, ExternalLink } from "lucide-react";
+import { ArrowRight, CalendarCheck2, CalendarClock, CalendarPlus, CheckCircle2, Clock3, ExternalLink } from "lucide-react";
 import { BENTO_SPAN, BentoGrid } from "@/components/ui/bento";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { ProgressRing } from "@/components/ui/progress-ring";
+import { StatTile } from "@/components/ui/stat-tile";
+import { formatTime, relativeDayLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { getMentorOverview } from "@/modules/mentoring/application/mentor-portal.queries";
+import { repeatedBriefIds } from "@/modules/mentoring/domain/team-brief";
 import { MentorAppointmentCard } from "@/modules/mentoring/ui/mentor-appointment-card";
 
 export const metadata: Metadata = { title: "Genel Bakış" };
@@ -20,12 +23,12 @@ export default async function MentorOverviewPage() {
   const nextSession = o.next[0] ?? null;
   const all = o.completedTotal + o.upcomingCount;
   const completedPct = all === 0 ? 0 : (o.completedTotal / all) * 100;
+  // The ring is completed vs planned; the other counts live in the KPI strip.
   const legend = [
     { label: "Tamamlanan seans", value: o.completedTotal, dot: "bg-brand" },
-    { label: "Bekleyen (onaylı) seans", value: o.upcomingCount, dot: "bg-amber" },
-    { label: "Bu ay tamamlanan", value: o.completedThisMonth, dot: "bg-cyan" },
-    { label: "Açık seans saati", value: o.openSlotCount, dot: "bg-border-hover" },
+    { label: "Planlanan (onaylı) seans", value: o.upcomingCount, dot: "bg-amber" },
   ];
+  const folded = repeatedBriefIds(o.next);
 
   return (
     <div className="flex flex-col gap-8">
@@ -42,6 +45,40 @@ export default async function MentorOverviewPage() {
       />
 
       <BentoGrid>
+        <section aria-label="Göstergeler" className="contents">
+          <div className={BENTO_SPAN.kpi}>
+            <StatTile
+              icon={Clock3}
+              tone="amber"
+              label="Sıradaki seans"
+              value={nextSession ? formatTime(nextSession.startTime) : "-"}
+              hint={nextSession ? `${relativeDayLabel(nextSession.startTime)} · ${nextSession.team.name ?? "Bireysel seans"}` : "Onaylı seans yok"}
+            />
+          </div>
+          <div className={BENTO_SPAN.kpi}>
+            <StatTile icon={CalendarCheck2} tone="brand" label="Yaklaşan seans" value={String(o.upcomingCount)} hint="Onaylanmış ve planlanmış" />
+          </div>
+          <div className={BENTO_SPAN.kpi}>
+            <StatTile
+              icon={CheckCircle2}
+              tone="cyan"
+              label="Tamamlanan seans"
+              value={String(o.completedTotal)}
+              trend={o.completedThisMonth > 0 ? { label: `+${o.completedThisMonth} bu ay`, tone: "good" } : undefined}
+              hint="Program başından beri"
+            />
+          </div>
+          <div className={BENTO_SPAN.kpi}>
+            <StatTile
+              icon={CalendarPlus}
+              tone={o.openSlotCount === 0 ? "magenta" : "neutral"}
+              label="Açık seans saati"
+              value={String(o.openSlotCount)}
+              hint={o.openSlotCount === 0 ? "Müsaitlik eklemen gerekiyor" : "Ekiplere açık boş saatler"}
+            />
+          </div>
+        </section>
+
         <section aria-labelledby="next-sessions" className={cn(BENTO_SPAN.main, "flex flex-col gap-4")}>
           <div className="flex items-center justify-between">
             <h2 id="next-sessions" className="text-sm font-semibold">
@@ -65,7 +102,7 @@ export default async function MentorOverviewPage() {
             <ul className="flex flex-col gap-4">
               {o.next.map((appointment) => (
                 <li key={appointment.id}>
-                  <MentorAppointmentCard appointment={appointment} />
+                  <MentorAppointmentCard appointment={appointment} briefFolded={folded.has(appointment.id)} />
                 </li>
               ))}
             </ul>

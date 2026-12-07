@@ -3,6 +3,7 @@ import { db } from "@/server/db";
 import type { AppointmentStatus } from "../domain/appointment-policy";
 
 const SCHEDULE_HORIZON_DAYS = 60;
+const ISTANBUL_OFFSET_MS = 3 * 3_600_000;
 
 export interface MentorSlotRow {
   id: string;
@@ -142,7 +143,9 @@ export interface MentorOverview {
 
 export async function getMentorOverview(mentorId: string): Promise<MentorOverview> {
   const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  // First day of the current month in Istanbul (fixed UTC+3), not in the server's time zone.
+  const local = new Date(now.getTime() + ISTANBUL_OFFSET_MS);
+  const monthStart = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1) - ISTANBUL_OFFSET_MS);
   const [upcoming, openSlotCount, completedThisMonth, completedTotal] = await Promise.all([
     getMentorAppointments(mentorId, "upcoming"),
     db.mentorSlot.count({ where: { mentorId, isBooked: false, startTime: { gt: now } } }),
