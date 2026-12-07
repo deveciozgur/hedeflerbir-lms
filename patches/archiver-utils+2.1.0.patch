@@ -1,0 +1,24 @@
+diff --git a/node_modules/archiver-utils/file.js b/node_modules/archiver-utils/file.js
+index 9849688..7a78d8d 100644
+--- a/node_modules/archiver-utils/file.js
++++ b/node_modules/archiver-utils/file.js
+@@ -13,7 +13,9 @@ var difference = require('lodash.difference');
+ var union = require('lodash.union');
+ var isPlainObject = require('lodash.isplainobject');
+ 
+-var glob = require('glob');
++// Loaded on first use (patched): exceljs never calls expand(), so a glob that fails to load must not break zip writing.
++var glob = null;
++var getGlob = function() { return glob || (glob = require('glob')); };
+ 
+ var file = module.exports = {};
+ 
+@@ -62,7 +64,7 @@ file.expand = function(...args) {
+   // Return all matching filepaths.
+   var matches = processPatterns(patterns, function(pattern) {
+     // Find all matching files for this pattern.
+-    return glob.sync(pattern, options);
++    return getGlob().sync(pattern, options);
+   });
+   // Filter result set?
+   if (options.filter) {

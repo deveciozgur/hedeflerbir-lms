@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev --turbopack -p 3003",
-    "build": "prisma generate && next build",
+    "build": "patch-package && prisma generate && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

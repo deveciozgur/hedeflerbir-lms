@@ -4,6 +4,7 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-07
 
+- fix: report exports ("Rapor indir" (download report)) failed on the live site after the `glob` upgrade: `/api/admin/exports` answered every request with a server error. archiver-utils (under exceljs) now loads `glob` only when it is actually used (never, for our exports), the build applies the patches itself, and each export format loads separately with errors logged.
 - fix(security): `glob` forced to 14.x via `overrides` (CVE-2026-144291, moderate, reported by Hostinger's scanner for `glob@7.2.3` under `exceljs`). The vulnerable code path was never used; XLSX exports verified. `npm audit` reports 0 vulnerabilities.
 - fix(auth): password reset e-mails no longer fail silently. Every request is audited ("Şifre sıfırlama bağlantısı istendi" (reset link requested)); a provider rejection (for example an unverified sender domain) is logged with a masked address and audited as "Sıfırlama e-postası gönderilemedi" (reset e-mail could not be sent). In production without `RESEND_API_KEY`, the "Şifremi unuttum" (forgot password) form now says that e-mail is unavailable and to contact an admin, instead of promising a link that never arrives.
 - fix(auth): the reset lookup ignores letter case in stored addresses, and "Girişe dön" (back to login) on the forgot-password page returns instructors and mentors to `/expert-login`.
