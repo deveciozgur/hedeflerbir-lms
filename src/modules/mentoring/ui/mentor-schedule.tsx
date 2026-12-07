@@ -29,7 +29,7 @@ export function MentorSchedule({ slots }: { slots: MentorSlotRow[] }) {
     startTransition(async () => {
       removeOptimistic(slot.id);
       const result = await removeSlotAction(slot.id);
-      if (result.ok) toast.success(`${formatTime(slot.startTime)} slotu kaldırıldı`);
+      if (result.ok) toast.success(`${formatTime(slot.startTime)} saati kaldırıldı`);
       else toast.error(result.error);
     });
 
@@ -43,7 +43,7 @@ export function MentorSchedule({ slots }: { slots: MentorSlotRow[] }) {
           <EmptyState
             icon={CalendarDays}
             title="Henüz müsaitlik eklemedin"
-            description="Slot eklediğinde katılımcılar seninle randevu oluşturabilecek."
+            description="Müsait saat eklediğinde katılımcılar seninle randevu oluşturabilecek."
             className="py-8"
           />
         ) : (
@@ -68,7 +68,7 @@ export function MentorSchedule({ slots }: { slots: MentorSlotRow[] }) {
                           size="icon"
                           className="size-8 text-muted-foreground hover:text-destructive"
                           onClick={() => remove(slot)}
-                          aria-label={`${formatLongDay(slot.startTime)} ${formatTime(slot.startTime)} slotunu kaldır`}
+                          aria-label={`${formatLongDay(slot.startTime)} ${formatTime(slot.startTime)} saatini kaldır`}
                         >
                           <Trash2 />
                         </Button>

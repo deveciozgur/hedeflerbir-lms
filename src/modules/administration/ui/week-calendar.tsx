@@ -59,7 +59,7 @@ export function WeekCalendar({ week }: { week: WeekDay[] }) {
                               item.kind === "training" ? "border-brand bg-brand/5" : "border-amber bg-amber/10",
                             )}
                           >
-                            <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] whitespace-nowrap text-muted-foreground tabular-nums">
+                            <span className="flex shrink-0 items-center gap-1 font-mono text-2xs whitespace-nowrap text-muted-foreground tabular-nums">
                               <Icon className="size-3" aria-hidden /> {formatTimeRange(item.start, item.end)}
                             </span>
                             <span className="min-w-0 font-medium text-pretty">{item.title}</span>

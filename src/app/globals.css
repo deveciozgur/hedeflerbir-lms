@@ -123,6 +123,8 @@
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* 11px micro labels (chart axes, counters, kbd hints); the only size below text-xs. */
+  --text-2xs: 0.6875rem;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

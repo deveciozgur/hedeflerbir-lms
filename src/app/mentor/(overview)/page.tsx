@@ -24,7 +24,7 @@ export default async function MentorOverviewPage() {
     { label: "Tamamlanan seans", value: o.completedTotal, dot: "bg-brand" },
     { label: "Bekleyen (onaylı) seans", value: o.upcomingCount, dot: "bg-amber" },
     { label: "Bu ay tamamlanan", value: o.completedThisMonth, dot: "bg-cyan" },
-    { label: "Açık müsaitlik slotu", value: o.openSlotCount, dot: "bg-border-hover" },
+    { label: "Açık seans saati", value: o.openSlotCount, dot: "bg-border-hover" },
   ];
 
   return (

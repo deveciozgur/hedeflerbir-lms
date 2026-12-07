@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import { NAVIGATION, SHELL_LABEL, type ShellVariant } from "@/config/navigation";
+import { matchesNavItem, NAVIGATION, SHELL_LABEL, type ShellVariant } from "@/config/navigation";
 
 /**
  * Header breadcrumb: panel › section › (detail). Section titles come from the navigation config, so a
@@ -14,7 +14,7 @@ export function Breadcrumbs({ variant }: { variant: ShellVariant }) {
   const items = NAVIGATION[variant].flatMap((section) => section.items);
   // Longest matching href wins (e.g. /admin/teams over /admin).
   const section = items
-    .filter((item) => (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`)))
+    .filter((item) => matchesNavItem(pathname, item))
     .sort((a, b) => b.href.length - a.href.length)[0];
   const isDetail = section ? pathname !== section.href : false;
 
@@ -25,7 +25,7 @@ export function Breadcrumbs({ variant }: { variant: ShellVariant }) {
         <>
           <ChevronRight className="size-3.5 shrink-0 text-subtle" aria-hidden />
           {isDetail ? (
-            <Link href={section.href} className="truncate rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+            <Link href={section.href} className="truncate rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
               {section.title}
             </Link>
           ) : (

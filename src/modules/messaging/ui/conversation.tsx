@@ -78,7 +78,7 @@ export function Conversation({ threadId, viewerId, messages, hasUnread, names, r
               >
                 {message.content}
               </div>
-              <span className="flex items-center gap-1 px-1 text-[11px] text-muted-foreground">
+              <span className="flex items-center gap-1 px-1 text-2xs text-muted-foreground">
                 <time className="font-mono tabular-nums" dateTime={message.createdAt.toISOString()}>{formatDateTime(message.createdAt)}</time>
                 {mine && !message.pending ? (
                   message.readAt ? (

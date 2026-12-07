@@ -2,11 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAVIGATION, type NavItem, type ShellVariant } from "@/config/navigation";
+import { matchesNavItem, NAVIGATION, type ShellVariant } from "@/config/navigation";
 import { cn } from "@/lib/utils";
-
-const isActive = (pathname: string, item: NavItem) =>
-  item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
 /** `collapsed`: icon-only rail (labels stay for screen readers and as tooltips). */
 export function SidebarNav({ variant, onNavigate, collapsed = false }: { variant: ShellVariant; onNavigate?: () => void; collapsed?: boolean }) {
@@ -22,7 +19,7 @@ export function SidebarNav({ variant, onNavigate, collapsed = false }: { variant
             </p>
           ) : null}
           {section.items.map((item) => {
-            const active = isActive(pathname, item);
+            const active = matchesNavItem(pathname, item);
             return (
               <Link
                 key={item.href}

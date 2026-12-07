@@ -96,7 +96,7 @@ const ROLE_DOT = { STUDENT: "bg-brand", INSTRUCTOR: "bg-cyan", MENTOR: "bg-amber
 /** Micro role tag: a brand-coloured dot and the role name. */
 function RoleTag({ role }: { role: PersonSummary["role"] }) {
   return (
-    <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border px-2 py-px text-[11px] text-muted-foreground">
+    <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border px-2 py-px text-2xs text-muted-foreground">
       <span className={cn("size-1.5 rounded-full", ROLE_DOT[role])} aria-hidden />
       {ROLE_LABELS[role]}
     </span>

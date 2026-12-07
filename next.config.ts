@@ -46,6 +46,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // Retired routes; old links and bookmarks keep working (permanent: false so they can come back).
+  async redirects() {
+    return [
+      // "Programlar" was removed: the bootcamp is one programme and trainings are managed directly.
+      { source: "/admin/courses/:path*", destination: "/admin/trainings", permanent: false },
+      // "Veri Dışa Aktarma" became part of Raporlar.
+      { source: "/admin/exports", destination: "/admin/reports", permanent: false },
+      // Mentor calendars are admin-only; old links land on the mentor cards.
+      { source: "/mentors/:mentorId", destination: "/mentors", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

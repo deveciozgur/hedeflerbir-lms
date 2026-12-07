@@ -48,8 +48,8 @@ export function AddAvailabilityForm() {
         return;
       }
       const { created, skipped } = result.data;
-      toast.success(`${created} slot eklendi`, {
-        description: skipped > 0 ? `${skipped} slot mevcut saatlerle çakıştığı için atlandı.` : undefined,
+      toast.success(`${created} seans saati eklendi`, {
+        description: skipped > 0 ? `${skipped} saat mevcut saatlerle çakıştığı için atlandı.` : undefined,
       });
     });
   };
@@ -59,7 +59,7 @@ export function AddAvailabilityForm() {
       <CardHeader>
         <div>
           <CardTitle>Tek seferlik müsaitlik</CardTitle>
-          <CardDescription>Çalışma aralığını seç; seans süresine göre slotlara bölünür.</CardDescription>
+          <CardDescription>Çalışma aralığını seç; seans süresine göre saatlere bölünür.</CardDescription>
         </div>
       </CardHeader>
       <CardContent>
@@ -74,7 +74,7 @@ export function AddAvailabilityForm() {
           <FormField id="slot-date" label="Tarih">
             <Input id="slot-date" type="date" min={todayInput()} value={date} onChange={(e) => setDate(e.target.value)} />
           </FormField>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <FormField id="slot-start" label="Başlangıç">
               <Input id="slot-start" type="time" step={900} value={startTime} onChange={(e) => setStartTime(e.target.value)} />
             </FormField>
@@ -82,7 +82,7 @@ export function AddAvailabilityForm() {
               <Input id="slot-end" type="time" step={900} value={endTime} onChange={(e) => setEndTime(e.target.value)} />
             </FormField>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <FormField id="slot-length" label="Seans süresi">
               <NativeSelect id="slot-length" value={slotMinutes} onChange={(e) => setSlotMinutes(Number(e.target.value) as SlotLength)}>
                 {SLOT_LENGTHS.map((length) => (
@@ -104,11 +104,11 @@ export function AddAvailabilityForm() {
             </FormField>
           </div>
           <p role="status" className={problem ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
-            {problem ?? `${slotCount} slot oluşturulacak.`}
+            {problem ?? `${slotCount} seans saati oluşturulacak.`}
           </p>
           <Button type="submit" disabled={pending || Boolean(problem)}>
             {pending ? <Loader2 className="animate-spin" aria-hidden /> : <CalendarPlus aria-hidden />}
-            Slotları ekle
+            Saatleri ekle
           </Button>
         </form>
       </CardContent>

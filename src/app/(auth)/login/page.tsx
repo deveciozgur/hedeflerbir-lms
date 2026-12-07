@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       </div>
       <p className="text-sm text-muted-foreground">
         Eğitmen veya mentor musun?{" "}
-        <Link href="/expert-login" className="font-medium text-foreground underline-offset-4 hover:underline">
+        <Link href="/expert-login" className="rounded-sm font-medium text-foreground underline-offset-4 hover:underline outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
           Uzman girişi
         </Link>
       </p>

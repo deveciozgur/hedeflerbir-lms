@@ -137,7 +137,7 @@ export function TimelineWidget({ trainings, sessions, currentId }: { trainings: 
                       href="/mentors"
                       className="flex h-full flex-col gap-2 rounded-lg border border-amber/40 bg-amber/5 p-3 outline-none transition-colors duration-150 hover:border-amber focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <time dateTime={session.startTime.toISOString()} className="font-mono text-[11px] text-subtle tabular-nums">
+                      <time dateTime={session.startTime.toISOString()} className="font-mono text-2xs text-subtle tabular-nums">
                         {formatDate(session.startTime)} · {formatTimeRange(session.startTime, session.endTime)}
                       </time>
                       <span className="line-clamp-2 text-sm font-medium">Mentorluk · {fullName(session.mentor)}</span>
@@ -161,7 +161,7 @@ export function TimelineWidget({ trainings, sessions, currentId }: { trainings: 
                       isCurrent ? "border-brand/50 bg-brand/5" : "border-border",
                     )}
                   >
-                    <time dateTime={training.scheduleDate.toISOString()} className="font-mono text-[11px] text-subtle tabular-nums">
+                    <time dateTime={training.scheduleDate.toISOString()} className="font-mono text-2xs text-subtle tabular-nums">
                       {formatDate(training.scheduleDate)} · {formatTime(training.scheduleDate)} · {training.durationMinutes} dk
                     </time>
                     <span className="line-clamp-2 text-sm font-medium">{training.title}</span>

@@ -64,13 +64,13 @@ export function BadgeGrid({ badges, compact = false }: { badges: BadgeGridItem[]
             </span>
             {compact ? null : <span className="text-xs text-pretty text-muted-foreground">{badge.description}</span>}
             {compact ? null : earned && badge.awardedAt ? (
-              <time dateTime={badge.awardedAt.toISOString()} className="mt-auto font-mono text-[11px] text-muted-foreground tabular-nums">
+              <time dateTime={badge.awardedAt.toISOString()} className="mt-auto font-mono text-2xs text-muted-foreground tabular-nums">
                 {formatDate(badge.awardedAt)}
               </time>
             ) : (
               <span className="mt-auto flex w-full flex-col gap-1">
                 <Progress value={pct} aria-label={`${badge.name} ilerlemesi`} className="h-1" indicatorClassName="bg-muted-foreground/40" />
-                <span className="text-[11px] text-muted-foreground font-mono tabular-nums">%{pct}</span>
+                <span className="text-2xs text-muted-foreground font-mono tabular-nums">%{pct}</span>
               </span>
             )}
           </li>

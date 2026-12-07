@@ -25,6 +25,16 @@ export interface NavItem {
   icon: LucideIcon;
   /** Match only the exact path (for area roots such as /admin). */
   exact?: boolean;
+  /** Other path prefixes that belong to this item (e.g. /courses under "Eğitimler"): active state and breadcrumb. */
+  also?: string[];
+}
+
+const underPrefix = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
+
+/** Whether `pathname` belongs to this nav item (sidebar active state, breadcrumb section). */
+export function matchesNavItem(pathname: string, item: NavItem): boolean {
+  if (item.exact) return pathname === item.href;
+  return underPrefix(pathname, item.href) || (item.also ?? []).some((prefix) => underPrefix(pathname, prefix));
 }
 
 export interface NavSection {
@@ -37,7 +47,7 @@ export const NAVIGATION: Record<ShellVariant, NavSection[]> = {
     {
       items: [
         { title: "Ana Sayfa", href: "/dashboard", icon: LayoutDashboard },
-        { title: "Eğitimler", href: "/trainings", icon: CalendarDays },
+        { title: "Eğitimler", href: "/trainings", icon: CalendarDays, also: ["/courses"] },
         { title: "Ödevler", href: "/assignments", icon: ClipboardCheck },
       ],
     },

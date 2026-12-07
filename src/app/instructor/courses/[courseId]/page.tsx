@@ -152,7 +152,7 @@ export default async function InstructorCoursePage({ params, searchParams }: Pag
                     <span className="block truncate font-medium">{fullName(student)}</span>
                     <a
                       href={`mailto:${student.email}`}
-                      className="block truncate rounded-sm text-xs text-muted-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                      className="block truncate rounded-sm text-xs text-muted-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                       {student.email}
                     </a>

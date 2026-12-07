@@ -15,7 +15,7 @@ export default async function AvailabilityPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Müsaitlik" description="Çalışma saatlerini belirle, slot ekle veya kaldır. Saatler Türkiye saatiyle gösterilir." />
+      <PageHeader title="Müsaitlik" description="Çalışma saatlerini belirle, seans saati ekle veya kaldır. Saatler Türkiye saatiyle gösterilir." />
       <WeeklyPlanner ranges={template.ranges} slotMinutes={template.slotMinutes} />
       <div className="grid gap-4 lg:grid-cols-[22rem_1fr]">
         <div className="lg:sticky lg:top-20 lg:self-start">

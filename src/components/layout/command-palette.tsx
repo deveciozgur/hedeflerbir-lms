@@ -116,7 +116,7 @@ export function CommandPalette({ variant }: { variant: ShellVariant }) {
       >
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="hidden flex-1 text-left sm:inline">Ara…</span>
-        <kbd className="hidden rounded border border-border bg-surface-sunken px-1.5 font-mono text-[11px] sm:inline">{isMac ? "⌘K" : "Ctrl K"}</kbd>
+        <kbd className="hidden rounded border border-border bg-surface-sunken px-1.5 font-mono text-2xs sm:inline">{isMac ? "⌘K" : "Ctrl K"}</kbd>
       </button>
 
       {mounted ? (
@@ -141,7 +141,7 @@ export function CommandPalette({ variant }: { variant: ShellVariant }) {
                     placeholder="Sayfa, eğitim, ekip, ödev veya kişi ara…"
                     className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-subtle"
                   />
-                  <kbd className="rounded border border-border bg-surface-sunken px-1.5 font-mono text-[11px] text-muted-foreground">Esc</kbd>
+                  <kbd className="rounded border border-border bg-surface-sunken px-1.5 font-mono text-2xs text-muted-foreground">Esc</kbd>
                 </div>
                 <Command.List className="max-h-[min(60dvh,26rem)] overflow-y-auto p-2">
                   <Command.Empty className="px-3 py-8 text-center text-sm text-muted-foreground">

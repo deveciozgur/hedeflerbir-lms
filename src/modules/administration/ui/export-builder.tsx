@@ -78,7 +78,7 @@ export function ExportBuilder({ courses }: { courses: Array<{ id: string; title:
             </NativeSelect>
           </FormField>
           {definition.usesDateRange ? (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <FormField id="export-from" label="Başlangıç">
                 <Input id="export-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
               </FormField>

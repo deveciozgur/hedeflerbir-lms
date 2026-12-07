@@ -54,7 +54,7 @@ export function ColumnChart({ data, title, unit, height = 176 }: ColumnChartProp
               aria-pressed={view === mode}
               onClick={() => setView(mode)}
               className={cn(
-                "inline-flex h-6 items-center gap-1 rounded px-2 text-[11px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                "inline-flex h-6 items-center gap-1 rounded px-2 text-2xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 view === mode ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -88,7 +88,7 @@ export function ColumnChart({ data, title, unit, height = 176 }: ColumnChartProp
       ) : (
         <div className="flex gap-2">
           {/* Y axis */}
-          <div className="relative w-7 shrink-0 text-right text-[11px] text-muted-foreground font-mono tabular-nums" style={{ height }} aria-hidden>
+          <div className="relative w-7 shrink-0 text-right text-2xs text-muted-foreground font-mono tabular-nums" style={{ height }} aria-hidden>
             {ticks.map((t, i) => (
               <span key={t} className="absolute right-0 -translate-y-1/2" style={{ top: `${(i / (ticks.length - 1)) * 100}%` }}>
                 {t}
@@ -127,7 +127,7 @@ export function ColumnChart({ data, title, unit, height = 176 }: ColumnChartProp
                       {labelled.has(i) && d.value > 0 ? (
                         <span
                           aria-hidden
-                          className="absolute text-[11px] font-medium text-foreground font-mono tabular-nums"
+                          className="absolute text-2xs font-medium text-foreground font-mono tabular-nums"
                           style={{ bottom: `calc(${pct}% + 4px)` }}
                         >
                           {d.value}
@@ -150,7 +150,7 @@ export function ColumnChart({ data, title, unit, height = 176 }: ColumnChartProp
                           <span className="text-sm font-semibold font-mono tabular-nums">
                             {d.value} <span className="text-xs font-normal text-muted-foreground">{unit}</span>
                           </span>
-                          <span className="text-[11px] text-muted-foreground">{d.label}</span>
+                          <span className="text-2xs text-muted-foreground">{d.label}</span>
                         </span>
                       ) : null}
                     </li>
@@ -158,7 +158,7 @@ export function ColumnChart({ data, title, unit, height = 176 }: ColumnChartProp
                 })}
               </ul>
             </div>
-            <div className="flex text-[11px] text-muted-foreground" aria-hidden>
+            <div className="flex text-2xs text-muted-foreground" aria-hidden>
               {data.map((d) => (
                 <span key={d.label} className="flex-1 truncate text-center">
                   {d.label}

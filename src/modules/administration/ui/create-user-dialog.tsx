@@ -111,7 +111,7 @@ export function CreateUserDialog() {
               <DialogDescription>Hesap geçici bir şifreyle oluşturulur.</DialogDescription>
             </DialogHeader>
             <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <FormField id="name" label="Ad" error={errors.name?.message}>
                   <Input id="name" autoComplete="off" {...a11y("name")} {...register("name")} />
                 </FormField>

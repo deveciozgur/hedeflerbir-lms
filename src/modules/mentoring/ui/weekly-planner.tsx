@@ -65,7 +65,7 @@ export function WeeklyPlanner({ ranges, slotMinutes }: { ranges: WeeklyRange[]; 
         return;
       }
       toast.success("Haftalık plan kaydedildi", {
-        description: `${result.data.created} yeni slot oluşturuldu${result.data.removed ? `, ${result.data.removed} slot kaldırıldı` : ""}.`,
+        description: `${result.data.created} yeni seans saati oluşturuldu${result.data.removed ? `, ${result.data.removed} saat kaldırıldı` : ""}.`,
       });
     });
 
@@ -115,7 +115,7 @@ export function WeeklyPlanner({ ranges, slotMinutes }: { ranges: WeeklyRange[]; 
             <tbody>
               {TEMPLATE_HOURS.map((hour) => (
                 <tr key={hour}>
-                  <th scope="row" className="pr-1 text-right font-mono text-[11px] font-normal text-subtle tabular-nums">
+                  <th scope="row" className="pr-1 text-right font-mono text-2xs font-normal text-subtle tabular-nums">
                     {hourLabel(hour)}
                   </th>
                   {WEEKDAYS.map((day) => {

@@ -23,7 +23,7 @@ const components: Components = {
   ol: (props) => <ol className="mt-4 ml-5 list-decimal space-y-1.5 marker:text-subtle" {...omitNode(props)} />,
   li: (props) => <li className="pl-1 leading-7 text-foreground/90" {...omitNode(props)} />,
   a: (props) => (
-    <a className="font-medium text-brand-soft underline underline-offset-4 hover:text-foreground" target="_blank" rel="noopener noreferrer" {...omitNode(props)} />
+    <a className="rounded-sm font-medium text-brand-soft underline underline-offset-4 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" target="_blank" rel="noopener noreferrer" {...omitNode(props)} />
   ),
   blockquote: (props) => <blockquote className="mt-4 border-l-2 border-border-strong pl-4 text-muted-foreground" {...omitNode(props)} />,
   hr: () => <hr className="my-8 border-border" />,

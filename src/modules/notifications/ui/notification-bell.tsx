@@ -55,7 +55,7 @@ export function NotificationBell({ items, unreadCount }: NotificationBellProps) 
           <Bell />
           {state.unreadCount > 0 ? (
             <span
-              className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] leading-4 font-semibold text-brand-foreground font-mono tabular-nums ring-2 ring-background"
+              className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-brand px-1 text-2xs leading-4 font-semibold text-brand-foreground font-mono tabular-nums ring-2 ring-background"
               aria-hidden
             >
               {state.unreadCount > 9 ? "9+" : state.unreadCount}
@@ -96,7 +96,7 @@ export function NotificationBell({ items, unreadCount }: NotificationBellProps) 
                       {!item.read ? <span className="sr-only"> (okunmamış)</span> : null}
                     </span>
                     {item.body ? <span className="truncate text-xs text-muted-foreground">{item.body}</span> : null}
-                    <time dateTime={item.createdAt.toISOString()} className="text-[11px] text-muted-foreground">
+                    <time dateTime={item.createdAt.toISOString()} className="text-2xs text-muted-foreground">
                       {formatRelative(item.createdAt)}
                     </time>
                   </span>

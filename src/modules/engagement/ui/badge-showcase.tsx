@@ -24,7 +24,7 @@ export function BadgeShowcase({ badges, href = "/profile" }: { badges: BadgeGrid
             return (
               <li key={badge.code} className="flex flex-col items-center gap-1.5 text-center" title={badge.description}>
                 <BadgeMedallion icon={badge.icon} earned={isEarned} size="sm" />
-                <span className={cn("line-clamp-2 text-[11px] leading-tight", isEarned ? "font-medium" : "text-muted-foreground")}>
+                <span className={cn("line-clamp-2 text-2xs leading-tight", isEarned ? "font-medium" : "text-muted-foreground")}>
                   {badge.name}
                   <span className="sr-only">{isEarned ? " (kazanıldı)" : " (kilitli)"}</span>
                 </span>

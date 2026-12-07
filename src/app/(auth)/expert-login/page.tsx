@@ -29,7 +29,7 @@ export default async function ExpertLoginPage({ searchParams }: { searchParams: 
       </div>
       <p className="text-sm text-muted-foreground">
         Katılımcı mısın?{" "}
-        <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
+        <Link href="/login" className="rounded-sm font-medium text-foreground underline-offset-4 hover:underline outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
           Katılımcı girişi
         </Link>
       </p>

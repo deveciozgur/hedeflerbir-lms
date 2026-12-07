@@ -39,7 +39,7 @@ export async function addAvailabilityAction(input: unknown): Promise<ActionResul
 
   const candidates = generateSlots(window, parsed.data.slotMinutes, parsed.data.repeatWeeks);
   const last = candidates.at(-1);
-  if (!last) return fail("Bu aralıkta oluşturulacak slot bulunamadı.");
+  if (!last) return fail("Bu aralıkta oluşturulacak seans saati bulunamadı.");
 
   const existing = await db.mentorSlot.findMany({
     where: { mentorId: mentor.id, startTime: { lt: last.end }, endTime: { gt: window.start } },
@@ -49,7 +49,7 @@ export async function addAvailabilityAction(input: unknown): Promise<ActionResul
     candidates,
     existing.map((s) => ({ start: s.startTime, end: s.endTime })),
   );
-  if (accepted.length === 0) return fail("Seçilen saatlerin tamamı mevcut slotlarla çakışıyor.");
+  if (accepted.length === 0) return fail("Seçilen saatlerin tamamı mevcut seans saatleriyle çakışıyor.");
 
   const { count } = await db.mentorSlot.createMany({
     data: accepted.map((slot) => ({ mentorId: mentor.id, startTime: slot.start, endTime: slot.end })),
@@ -82,7 +82,7 @@ export async function saveWeeklyAvailabilityAction(input: unknown): Promise<Acti
 export async function removeSlotAction(slotId: unknown): Promise<ActionResult> {
   const mentor = await requireRole("MENTOR");
   const id = appointmentIdSchema.safeParse(slotId);
-  if (!id.success) return fail("Geçersiz slot.");
+  if (!id.success) return fail("Geçersiz seans saati.");
 
   const { count } = await db.mentorSlot.deleteMany({
     where: { id: id.data, mentorId: mentor.id, isBooked: false, appointments: { none: {} } },
@@ -93,7 +93,7 @@ export async function removeSlotAction(slotId: unknown): Promise<ActionResult> {
       where: { id: id.data, mentorId: mentor.id, isBooked: false },
       data: { isBooked: true },
     });
-    if (closed.count === 0) return fail("Rezerve edilmiş bir slot kaldırılamaz. Önce randevuyu iptal edin.");
+    if (closed.count === 0) return fail("Rezerve edilmiş bir seans saati kaldırılamaz. Önce randevuyu iptal edin.");
   }
 
   revalidateMentoring();

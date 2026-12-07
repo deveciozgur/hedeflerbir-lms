@@ -47,7 +47,7 @@ export function ThreadList({ threads, basePath, activeId, query = "" }: ThreadLi
                     {first ? fullName(first) : "-"}
                     {second ? <span className="font-normal text-muted-foreground"> ↔ {fullName(second)}</span> : null}
                   </span>
-                  <time dateTime={thread.lastAt.toISOString()} className="ml-auto shrink-0 text-[11px] text-muted-foreground">
+                  <time dateTime={thread.lastAt.toISOString()} className="ml-auto shrink-0 text-2xs text-muted-foreground">
                     {formatRelative(thread.lastAt)}
                   </time>
                 </span>
@@ -60,7 +60,7 @@ export function ThreadList({ threads, basePath, activeId, query = "" }: ThreadLi
                     {thread.preview}
                   </span>
                   {thread.unread > 0 ? (
-                    <span className="ml-auto grid min-w-5 shrink-0 place-items-center rounded-full bg-brand px-1.5 text-[10px] font-semibold text-brand-foreground font-mono tabular-nums">
+                    <span className="ml-auto grid min-w-5 shrink-0 place-items-center rounded-full bg-brand px-1.5 text-2xs font-semibold text-brand-foreground font-mono tabular-nums">
                       {thread.unread}
                       <span className="sr-only"> okunmamış</span>
                     </span>
