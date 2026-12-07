@@ -4,6 +4,7 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-07
 
+- fix: the admin home's weekly calendar ("Bu hafta" (this week)) is now a one-row-per-day agenda: times stay on one line ("11:00 - 11:45") and titles are no longer cut off, empty days shrink to a short "Plan yok" (nothing planned) line, and on phones the week no longer takes several screens.
 - fix: PDF downloads (certificates and PDF report exports) work on the live site again: the deployed build was missing the PDF library's built-in font files, so every PDF render failed.
 - feat: e-mails (password reset, invites, session notices) can be sent through your own mail server over SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`), for example a Hostinger mailbox, instead of Resend. Once set in hPanel, "Şifremi unuttum" (forgot password) sends reset links again. Mail goes out as HTML plus plain text; the password is never sent unencrypted and never logged.
 - fix: cancelling a session an admin scheduled at a custom time ("Yeni seans" (new session)) no longer turns that time into open mentor availability; only times the mentor published reopen. Sessions scheduled before this release are not marked and still reopen.
