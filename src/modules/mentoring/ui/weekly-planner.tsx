@@ -75,7 +75,7 @@ export function WeeklyPlanner({ ranges, slotMinutes }: { ranges: WeeklyRange[]; 
         <div>
           <CardTitle>Haftalık plan</CardTitle>
           <CardDescription>
-            Tekrarlayan saatlerini işaretle; önümüzdeki 4 hafta için slotlar otomatik açılır. Rezerve slotlar korunur.
+            Tekrarlayan saatlerini işaretle; önümüzdeki 4 hafta için seans saatleri otomatik açılır. Rezerve edilmiş saatler korunur.
           </CardDescription>
         </div>
         <div className="flex items-end gap-2">
