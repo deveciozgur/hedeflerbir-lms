@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { cn, subtleLinkClass } from "@/lib/utils";
 import { BadgeMedallion, type BadgeGridItem } from "./badge-grid";
 
 /** Dashboard badge vitrine: a 3x3 grid with the same medallions as the profile grid. */
@@ -13,7 +13,7 @@ export function BadgeShowcase({ badges, href = "/profile" }: { badges: BadgeGrid
         <CardTitle>
           Rozetler <span className="font-mono text-xs font-normal text-subtle tabular-nums">{earned}/{badges.length}</span>
         </CardTitle>
-        <Link href={href} className="rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+        <Link href={href} className={subtleLinkClass}>
           Tümü
         </Link>
       </CardHeader>

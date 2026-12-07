@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
+import { cn, focusRingPopover } from "@/lib/utils";
 import type { EditableQuiz } from "@/modules/learning/application/instructor-curriculum.queries";
 import { saveQuizAction } from "../application/quiz.actions";
 import { QUESTION_TYPE_LABELS, QUESTION_TYPES, questionProblem, type QuestionType } from "../domain/quiz";
@@ -187,7 +187,7 @@ export function QuizEditorDialog({ lessonId, lessonTitle, quiz, trigger }: QuizE
                             aria-label={`Seçenek ${optionIndex + 1} doğru`}
                             onClick={() => toggleCorrect(q, optionIndex)}
                             className={cn(
-                              "grid size-7 shrink-0 place-items-center border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                              "grid size-7 shrink-0 place-items-center border transition-colors", focusRingPopover,
                               q.type === "MULTIPLE_CHOICE" ? "rounded-full" : "rounded-md",
                               option.isCorrect ? "border-success/50 bg-success/15 text-success" : "border-border text-transparent hover:border-border-strong",
                             )}

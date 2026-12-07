@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { SHELL_LABEL, SIDEBAR_COOKIE, type ShellVariant } from "@/config/navigation";
-import { cn } from "@/lib/utils";
+import { cn, focusRing } from "@/lib/utils";
 import { Brand } from "./brand";
 import { SidebarNav } from "./sidebar-nav";
 
@@ -34,7 +34,7 @@ export function ShellSidebar({ variant, initialCollapsed }: { variant: ShellVari
           onClick={toggle}
           aria-label={collapsed ? "Menüyü genişlet" : "Menüyü daralt"}
           aria-expanded={!collapsed}
-          className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96]"
+          className={cn("grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground active:scale-[0.96]", focusRing)}
         >
           {collapsed ? <PanelLeftOpen className="size-4" aria-hidden /> : <PanelLeftClose className="size-4" aria-hidden />}
         </button>

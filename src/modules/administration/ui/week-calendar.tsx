@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CalendarDays, Compass, Radio } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { dayKey, formatDayNumber, formatTimeRange, formatWeekday } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { cn, focusRing } from "@/lib/utils";
 import type { WeekDay } from "../application/program-overview.queries";
 
 /** Monday-Sunday agenda with the week's live trainings (teal) and mentoring sessions (amber). */
@@ -55,7 +55,7 @@ export function WeekCalendar({ week }: { week: WeekDay[] }) {
                           <Link
                             href={item.href}
                             className={cn(
-                              "flex flex-col gap-0.5 rounded-md border-l-2 px-2 py-1.5 text-xs outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring @lg:flex-row @lg:items-baseline @lg:gap-3",
+                              "flex flex-col gap-0.5 rounded-md border-l-2 px-2 py-1.5 text-xs transition-colors hover:bg-accent @lg:flex-row @lg:items-baseline @lg:gap-3", focusRing,
                               item.kind === "training" ? "border-brand bg-brand/5" : "border-amber bg-amber/10",
                             )}
                           >

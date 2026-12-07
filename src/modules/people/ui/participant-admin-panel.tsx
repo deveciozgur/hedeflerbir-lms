@@ -3,7 +3,7 @@
 import { useOptimistic, useTransition } from "react";
 import { Award, Check } from "lucide-react";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { cn, focusRingPopover } from "@/lib/utils";
 import { BADGES } from "@/modules/engagement/domain/badges";
 import { setUserActiveAction } from "@/modules/administration/application/user-admin.actions";
 import { AdminPasswordResetDialog } from "@/modules/administration/ui/admin-password-reset-dialog";
@@ -71,7 +71,7 @@ export function ParticipantAdminPanel({ userId, userName, email, badgeCodes }: P
                 disabled={pending}
                 onClick={() => toggleBadge(badge.code)}
                 className={cn(
-                  "inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+                  "inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-xs transition-colors disabled:opacity-60", focusRingPopover,
                   on ? "border-brand/50 bg-brand/10 text-brand-soft" : "border-border text-muted-foreground hover:bg-accent",
                 )}
               >

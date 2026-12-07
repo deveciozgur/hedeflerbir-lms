@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { cn, focusRing } from "@/lib/utils";
 
 type Block = { kind: "p"; text: string } | { kind: "ul" | "ol"; items: string[] };
 
@@ -172,7 +173,7 @@ function BlockView({ block }: { block: Block }) {
 export function KvkkDialogLink() {
   return (
     <Dialog>
-      <DialogTrigger className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none hover:text-brand-soft focus-visible:ring-2 focus-visible:ring-ring">
+      <DialogTrigger className={cn("rounded-sm font-medium text-foreground underline underline-offset-4 hover:text-brand-soft", focusRing)}>
         KVKK Aydınlatma Metni ve Açık Rıza
       </DialogTrigger>
       <DialogContent className="max-w-2xl">

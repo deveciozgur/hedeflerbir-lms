@@ -139,6 +139,7 @@ export function WeeklyPlanner({ ranges, slotMinutes }: { ranges: WeeklyRange[]; 
                               set(key, !on);
                             }
                           }}
+                          // Packed 7-day grid: a 1px offset keeps the ring clear of the neighbouring cells.
                           className={cn(
                             "block h-7 w-full rounded-md border outline-none transition-colors duration-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
                             on ? "border-brand/50 bg-brand/25 hover:bg-brand/35" : "border-border bg-surface-sunken hover:border-border-strong",

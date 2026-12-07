@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SnapRail } from "@/components/ui/snap-rail";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { formatCountdown, formatDate, formatDateTimeRange, formatRelative, formatTime, formatTimeRange, relativeDayLabel } from "@/lib/format";
-import { cn, focusRing, fullName, subtleLinkClass } from "@/lib/utils";
+import { cn, focusRing, focusRingInset, fullName, subtleLinkClass } from "@/lib/utils";
 import type { StudentAssignmentCard } from "@/modules/assignments/application/student-assignments.queries";
 import type { StudentAppointment } from "@/modules/mentoring/application/mentor-directory.queries";
 import type { MyTeam } from "@/modules/people/application/people.queries";
@@ -53,7 +53,7 @@ export function NextSessionCard({ next }: { next: StudentTrainingCard | null }) 
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <Link href={`/trainings/${next.id}`} className="w-fit rounded-sm font-semibold tracking-tight outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+          <Link href={`/trainings/${next.id}`} className={cn("w-fit rounded-sm font-semibold tracking-tight hover:underline", focusRing)}>
             {next.title}
           </Link>
           <p className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -135,7 +135,7 @@ export function TimelineWidget({ trainings, sessions, currentId }: { trainings: 
                   <li key={`m-${session.id}`} className="w-48 shrink-0 snap-start">
                     <Link
                       href="/mentors"
-                      className="flex h-full flex-col gap-2 rounded-lg border border-amber/40 bg-amber/5 p-3 outline-none transition-colors duration-150 hover:border-amber focus-visible:ring-2 focus-visible:ring-ring"
+                      className={cn("flex h-full flex-col gap-2 rounded-lg border border-amber/40 bg-amber/5 p-3 transition-colors duration-150 hover:border-amber", focusRingInset)}
                     >
                       <time dateTime={session.startTime.toISOString()} className="font-mono text-2xs text-subtle tabular-nums">
                         {formatDate(session.startTime)} · {formatTimeRange(session.startTime, session.endTime)}
@@ -157,7 +157,7 @@ export function TimelineWidget({ trainings, sessions, currentId }: { trainings: 
                   <Link
                     href={`/trainings/${training.id}`}
                     className={cn(
-                      "flex h-full flex-col gap-2 rounded-lg border p-3 outline-none transition-colors duration-150 hover:border-border-strong focus-visible:ring-2 focus-visible:ring-ring",
+                      "flex h-full flex-col gap-2 rounded-lg border p-3 transition-colors duration-150 hover:border-border-strong", focusRingInset,
                       isCurrent ? "border-brand/50 bg-brand/5" : "border-border",
                     )}
                   >

@@ -10,7 +10,7 @@ import { Dialog, DialogDescription, DialogTitle, SheetContent } from "@/componen
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { formatDateTime } from "@/lib/format";
 import { RelativeTime } from "@/components/ui/relative-time";
-import { cn, focusRingInset, fullName } from "@/lib/utils";
+import { cn, focusRingInset, focusRingPopover, fullName } from "@/lib/utils";
 import type { InstructorSubmission } from "@/modules/learning/application/instructor-overview.queries";
 import { gradeSubmissionAction } from "../application/assignment.actions";
 import { GradingForm, type GradingFormSubmit } from "./grading-form";
@@ -126,7 +126,7 @@ export function GradingDrawer({ submissions }: { submissions: InstructorSubmissi
 
             <Link
               href={`/instructor/assignments/${active.assignmentId}`}
-              className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn("mt-auto inline-flex w-fit items-center gap-1.5 rounded-sm text-xs text-muted-foreground hover:text-foreground", focusRingPopover)}
             >
               <ExternalLink className="size-3.5" aria-hidden /> Tam notlandırma masasında aç (geçmiş ve tüm teslimler)
             </Link>

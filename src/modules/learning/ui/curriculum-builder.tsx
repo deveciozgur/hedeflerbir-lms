@@ -24,7 +24,7 @@ import { surfaceClass } from "@/components/ui/card";
 import { ConfirmActionButton } from "@/components/ui/confirm-action-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { cn, focusRing } from "@/lib/utils";
 import { QuizEditorDialog } from "@/modules/assessment/ui/quiz-editor-dialog";
 import { QuizResultsDialog } from "@/modules/assessment/ui/quiz-results-dialog";
 import {
@@ -58,7 +58,7 @@ function DragHandle({ label, listeners, attributes }: { label: string; listeners
     <button
       type="button"
       aria-label={label}
-      className="grid size-7 shrink-0 cursor-grab touch-none place-items-center rounded-md text-subtle outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+      className={cn("grid size-7 shrink-0 cursor-grab touch-none place-items-center rounded-md text-subtle hover:bg-accent hover:text-foreground active:cursor-grabbing", focusRing)}
       {...attributes}
       {...listeners}
     >
@@ -183,7 +183,7 @@ function ModuleTitle({ module }: { module: EditableModule }) {
           setTitle(module.title);
           setEditing(true);
         }}
-        className="group flex min-w-0 items-center gap-2 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className={cn("group flex min-w-0 items-center gap-2 rounded-md text-left", focusRing)}
         aria-label={`${module.title} bölümünü yeniden adlandır`}
       >
         <span className="truncate text-sm font-semibold">{module.title}</span>

@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate } from "@/lib/format";
-import { cn, focusRing, fullName, initials, splitTags } from "@/lib/utils";
+import { cn, focusRing, focusRingPopover, fullName, initials, splitTags } from "@/lib/utils";
 import { ATTENDANCE_LABELS } from "@/modules/learning/domain/attendance";
 import { ROLE_LABELS } from "@/modules/identity/domain/role";
 import { startThreadAction } from "@/modules/messaging/application/messaging.actions";
@@ -119,7 +119,7 @@ function PersonDetails({ person }: { person: PersonSummary | PersonRecord }) {
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
         {record ? (
           <Fact icon={Mail} label="E-posta">
-            <a href={`mailto:${record.email}`} className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+            <a href={`mailto:${record.email}`} className={cn("rounded-sm underline-offset-4 hover:underline", focusRingPopover)}>
               {record.email}
             </a>
           </Fact>
@@ -208,7 +208,7 @@ function PersonDetails({ person }: { person: PersonSummary | PersonRecord }) {
                 href={url}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex items-center gap-1.5 rounded-sm text-brand-soft underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                className={cn("inline-flex items-center gap-1.5 rounded-sm text-brand-soft underline-offset-4 hover:underline", focusRingPopover)}
               >
                 <Link2 className="size-3.5" aria-hidden />
                 {SOCIAL_LABELS[key] ?? key}

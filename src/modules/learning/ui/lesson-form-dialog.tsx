@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Markdown } from "@/components/ui/markdown";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
+import { cn, focusRingPopover } from "@/lib/utils";
 import { createLessonAction, updateLessonAction } from "../application/curriculum-admin.actions";
 import type { CurriculumEditor, EditableLesson } from "../application/instructor-curriculum.queries";
 import { LESSON_TYPE_LABELS, LESSON_TYPES, type LessonType } from "../domain/lessons";
@@ -178,7 +178,7 @@ export function LessonFormDialog({ moduleId, lesson, editor, trigger }: LessonFo
                     aria-pressed={preview === value}
                     onClick={() => setPreview(value)}
                     className={cn(
-                      "inline-flex h-6 items-center gap-1 rounded px-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "inline-flex h-6 items-center gap-1 rounded px-2 text-xs", focusRingPopover,
                       preview === value ? "bg-chip-active text-foreground" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
