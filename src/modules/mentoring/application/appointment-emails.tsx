@@ -63,31 +63,39 @@ export async function sendAppointmentBookedEmails(ctx: AppointmentEmailContext):
   logFailures(results);
 }
 
+/** Tells the other side(s): a student or mentor cancellation reaches the counterpart, an admin's reaches both. */
 export async function sendAppointmentCancelledEmail(
   ctx: AppointmentEmailContext,
-  cancelledBy: "STUDENT" | "MENTOR",
+  cancelledBy: "STUDENT" | "MENTOR" | "ADMIN",
 ): Promise<void> {
-  const [recipient, actor, href] =
+  const recipients: Array<{ to: typeof ctx.mentor; actor: string; href: string }> =
     cancelledBy === "STUDENT"
-      ? [ctx.mentor, ctx.student, "/mentor/appointments"]
-      : [ctx.student, ctx.mentor, "/mentors"];
+      ? [{ to: ctx.mentor, actor: fullName(ctx.student), href: "/mentor/appointments" }]
+      : cancelledBy === "MENTOR"
+        ? [{ to: ctx.student, actor: fullName(ctx.mentor), href: "/mentors" }]
+        : [
+            { to: ctx.mentor, actor: "Program yönetimi", href: "/mentor/appointments" },
+            { to: ctx.student, actor: "Program yönetimi", href: "/mentors" },
+          ];
 
-  const results = await Promise.allSettled([
-    sendEmail({
-      to: recipient.email,
-      subject: `Seans iptal edildi: ${formatDateTime(ctx.startTime)}`,
-      react: (
-        <TransactionalEmail
-          preview={`${fullName(actor)} seansı iptal etti`}
-          heading="Mentorluk seansı iptal edildi"
-          greeting={`Merhaba ${recipient.name},`}
-          intro={`${fullName(actor)}, aşağıdaki seansı iptal etti.`}
-          details={[{ label: "Zaman", value: when(ctx) }]}
-          cta={{ label: "Takvimi aç", href: appUrl(href) }}
-        />
-      ),
-    }),
-  ]);
+  const results = await Promise.allSettled(
+    recipients.map(({ to, actor, href }) =>
+      sendEmail({
+        to: to.email,
+        subject: `Seans iptal edildi: ${formatDateTime(ctx.startTime)}`,
+        react: (
+          <TransactionalEmail
+            preview={`${actor} seansı iptal etti`}
+            heading="Mentorluk seansı iptal edildi"
+            greeting={`Merhaba ${to.name},`}
+            intro={`${actor}, aşağıdaki seansı iptal etti.`}
+            details={[{ label: "Zaman", value: when(ctx) }]}
+            cta={{ label: "Takvimi aç", href: appUrl(href) }}
+          />
+        ),
+      }),
+    ),
+  );
   logFailures(results);
 }
 

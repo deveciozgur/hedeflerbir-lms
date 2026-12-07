@@ -63,12 +63,12 @@ export async function setBadge(studentId: string, code: string, awarded: boolean
     await db.userBadge.deleteMany({ where: { userId: studentId, badgeId: row.id } });
     return;
   }
-  const existing = await db.userBadge.findUnique({ where: { userId_badgeId: { userId: studentId, badgeId: row.id } } });
-  if (existing) return;
-  await db.$transaction([
-    db.userBadge.create({ data: { userId: studentId, badgeId: row.id } }),
-    db.notification.create({ data: { userId: studentId, type: "SYSTEM", title: `Yeni rozet: ${badge.name}`, body: badge.description, href: "/profile" } }),
-  ]);
+  // Insert-if-absent: a double click or two concurrent toggles must not hit the (userId, badgeId) key.
+  await db.$transaction(async (tx) => {
+    const { count } = await tx.userBadge.createMany({ data: [{ userId: studentId, badgeId: row.id }], skipDuplicates: true });
+    if (count === 0) return;
+    await tx.notification.create({ data: { userId: studentId, type: "SYSTEM", title: `Yeni rozet: ${badge.name}`, body: badge.description, href: "/profile" } });
+  });
 }
 
 /**

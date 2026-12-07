@@ -68,7 +68,7 @@ function MentorCard({ mentor, onOpen }: { mentor: MentorProfileModel; onOpen: ()
 export function MentorDirectory({
   mentors,
   booking,
-  profileHref = (id) => `/mentors/${id}`,
+  profileHref = null,
 }: {
   mentors: MentorProfileModel[];
   /** Admin: book sessions for teams from the modal. */

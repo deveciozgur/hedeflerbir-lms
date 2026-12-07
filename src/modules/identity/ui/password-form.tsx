@@ -1,6 +1,8 @@
 "use client";
 
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
+import type { ActionResult } from "@/lib/action-result";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { KeyRound, Loader2 } from "lucide-react";
@@ -9,13 +11,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { changePasswordAction } from "../application/profile.actions";
 import { changePasswordSchema, MIN_PASSWORD_LENGTH, type ChangePasswordInput } from "../domain/password";
 
 const EMPTY: ChangePasswordInput = { currentPassword: "", newPassword: "", confirmPassword: "" };
 
 export function PasswordForm() {
   const [pending, startTransition] = useTransition();
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -26,7 +28,16 @@ export function PasswordForm() {
 
   const onSubmit = handleSubmit((values) =>
     startTransition(async () => {
-      const result = await changePasswordAction(values);
+      // A route handler, not a server action: see src/app/api/account/password/route.ts.
+      const response = await fetch("/api/account/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      }).catch(() => null);
+      const result: ActionResult<{ signedOut: boolean }> = (await response?.json().catch(() => null)) ?? {
+        ok: false,
+        error: "Bağlantı kurulamadı. Tekrar deneyin.",
+      };
       if (!result.ok) {
         for (const [field, messages] of Object.entries(result.fieldErrors ?? {})) {
           if (messages?.[0]) setError(field as keyof ChangePasswordInput, { message: messages[0] });
@@ -34,8 +45,14 @@ export function PasswordForm() {
         toast.error(result.error);
         return;
       }
-      toast.success("Şifren güncellendi");
       reset(EMPTY);
+      if (result.data.signedOut) {
+        toast.success("Şifren güncellendi. Yeni şifrenle tekrar giriş yap.");
+        window.location.assign("/logout");
+        return;
+      }
+      toast.success("Şifren güncellendi");
+      router.refresh(); // new token: drops the shell's first-login password reminder
     }),
   );
 

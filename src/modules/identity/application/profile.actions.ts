@@ -2,13 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import bcrypt from "bcryptjs";
 import { db } from "@/server/db";
 import { requireRole } from "@/server/auth/guards";
 import { getStorage } from "@/server/storage";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { avatarKey, avatarUrlFor, keyFromAvatarUrl, sniffImage, validateAvatar } from "../domain/avatar-policy";
-import { changePasswordSchema } from "../domain/password";
 import { adminProfileSchema, compactSocialLinks, expertProfileSchema, studentProfileSchema } from "../domain/profile";
 import { ROLES } from "../domain/role";
 
@@ -57,20 +55,6 @@ export async function updateAdminProfileAction(input: unknown): Promise<ActionRe
 
   await db.user.update({ where: { id: user.id }, data: parsed.data });
   revalidateEverywhere();
-  return ok(undefined);
-}
-
-export async function changePasswordAction(input: unknown): Promise<ActionResult> {
-  const user = await requireRole(...ROLES);
-  const parsed = changePasswordSchema.safeParse(input);
-  if (!parsed.success) return fail("Lütfen alanları kontrol edin.", z.flattenError(parsed.error).fieldErrors);
-
-  const account = await db.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } });
-  const valid = account?.passwordHash ? await bcrypt.compare(parsed.data.currentPassword, account.passwordHash) : false;
-  if (!valid) return fail("Mevcut şifre hatalı.", { currentPassword: ["Mevcut şifre hatalı."] });
-
-  await db.user.update({ where: { id: user.id }, data: { passwordHash: await bcrypt.hash(parsed.data.newPassword, 12), mustChangePassword: false } });
-  revalidatePath("/", "layout"); // drops the shell's first-login password reminder
   return ok(undefined);
 }
 

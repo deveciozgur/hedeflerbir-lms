@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Video } from "lucide-react";
 import { AddToCalendar } from "@/components/ui/add-to-calendar";
 import { Button } from "@/components/ui/button";
@@ -22,7 +21,7 @@ export function StudentAppointments({ appointments }: { appointments: StudentApp
           {appointments.map((a) => {
             return (
               <li key={a.id} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
-                <Link href={`/mentors/${a.mentor.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
                   <UserAvatar user={a.mentor} />
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium">{fullName(a.mentor)}</span>
@@ -30,7 +29,7 @@ export function StudentAppointments({ appointments }: { appointments: StudentApp
                       {formatDateTime(a.startTime)} - {formatTime(a.endTime)}
                     </time>
                   </span>
-                </Link>
+                </div>
                 <div className="flex flex-wrap gap-2">
                   <AddToCalendar
                     event={appointmentCalendarEvent({ id: a.id, startTime: a.startTime, endTime: a.endTime, meetingLink: a.meetingLink, withName: fullName(a.mentor) })}

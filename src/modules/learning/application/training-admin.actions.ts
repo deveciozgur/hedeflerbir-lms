@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { db } from "@/server/db";
 import { requireRole } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
@@ -35,10 +36,21 @@ export async function createTrainingAction(input: unknown): Promise<ActionResult
   if (!fields.ok) return fields;
 
   const courseId = await resolveProgramCourseId(fields.data.instructorId);
-  const training = await db.$transaction(async (tx) => {
-    const last = await tx.courseSession.findFirst({ where: { courseId }, orderBy: { order: "desc" }, select: { order: true } });
-    return tx.courseSession.create({ data: { ...fields.data, courseId, order: (last?.order ?? 0) + 1 }, select: { id: true } });
-  });
+  const append = () =>
+    db.$transaction(async (tx) => {
+      const last = await tx.courseSession.findFirst({ where: { courseId }, orderBy: { order: "desc" }, select: { order: true } });
+      return tx.courseSession.create({ data: { ...fields.data, courseId, order: (last?.order ?? 0) + 1 }, select: { id: true } });
+    });
+  // Two admins adding a training at once compute the same next `order` (unique per course): retry with a fresh read.
+  let training: { id: string } | undefined;
+  for (let attempt = 1; !training; attempt++) {
+    try {
+      training = await append();
+    } catch (error) {
+      const orderClash = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+      if (!orderClash || attempt >= 3) throw error;
+    }
+  }
 
   // Every participant is in the programme; they hear about new trainings right away.
   await enrollInProgram();
@@ -64,10 +76,25 @@ export async function updateTrainingAction(sessionId: unknown, input: unknown): 
 
 export async function deleteTrainingAction(sessionId: unknown): Promise<ActionResult> {
   const admin = await requireRole("ADMIN");
-  const training = await db.courseSession.findUnique({ where: { id: String(sessionId) }, select: { id: true, title: true, courseId: true } });
+  const training = await db.courseSession.findUnique({
+    where: { id: String(sessionId) },
+    select: {
+      id: true,
+      title: true,
+      courseId: true,
+      _count: { select: { attendances: true } },
+      assignments: { select: { _count: { select: { submissions: true } } } },
+    },
+  });
   if (!training) return fail("Eğitim bulunamadı.");
 
-  // Attendance goes with it; assignments stay (unlinked) so no submission is lost.
+  // Deleting would cascade the roll call away (attendance %, reports and badges lose their basis) and unlink the
+  // assignment, which cuts the training's instructor off from grading. Only trainings without history can go.
+  const submissions = training.assignments.reduce((sum, a) => sum + a._count.submissions, 0);
+  if (training._count.attendances > 0 || submissions > 0) {
+    return fail("Bu eğitimin yoklaması ya da ödev teslimleri var; silinirse katılım ve not geçmişi kaybolur. Tarihini veya bilgilerini düzenleyebilirsin.");
+  }
+
   await db.courseSession.delete({ where: { id: training.id } });
   await recordAudit({ action: "training.deleted", actorId: admin.id, targetType: "course", targetId: training.courseId, metadata: { title: training.title } });
   revalidateTrainings();

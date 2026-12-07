@@ -112,7 +112,8 @@ export function QuizRunner({ quiz }: { quiz: StudentQuiz }) {
 }
 
 function useCountdown(deadline: Date | null, onExpire: () => void) {
-  const [remaining, setRemaining] = useState(() => (deadline ? deadline.getTime() - Date.now() : null));
+  // Starts empty and is set by the effect: reading Date.now() during render differs between server and client (hydration mismatch).
+  const [remaining, setRemaining] = useState<number | null>(null);
   const expired = useRef(false);
   useEffect(() => {
     if (!deadline) return;

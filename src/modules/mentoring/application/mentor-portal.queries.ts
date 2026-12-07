@@ -86,7 +86,8 @@ export async function listAppointments(phase: AppointmentPhase, mentorId?: strin
         ? { ...byMentor, status: "PENDING" }
         : phase === "upcoming"
           ? { ...byMentor, status: "CONFIRMED", slot: { endTime: { gt: now } } }
-          : { ...byMentor, status: { not: "PENDING" }, OR: [{ status: { not: "CONFIRMED" } }, { slot: { endTime: { lte: now } } }] },
+          : // approvedAt: a session cancelled before approval was never the mentor's to see (PENDING stays admin-only).
+            { ...byMentor, status: { not: "PENDING" }, approvedAt: { not: null }, OR: [{ status: { not: "CONFIRMED" } }, { slot: { endTime: { lte: now } } }] },
     orderBy: { slot: { startTime: phase === "past" ? "desc" : "asc" } },
     take: phase === "past" ? 50 : undefined,
     select: {

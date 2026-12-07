@@ -4,14 +4,19 @@ import { buildIcs } from "@/lib/calendar";
 import { fullName } from "@/lib/utils";
 import { appointmentCalendarEvent } from "@/modules/mentoring/domain/calendar-event";
 
-/** .ics for a mentoring appointment: only its student or mentor. */
+/** .ics for a mentoring appointment: its mentor, its contact student or any member of its team (all see it on /mentors). */
 export async function GET(_request: Request, { params }: { params: Promise<{ appointmentId: string }> }) {
   const user = await getSessionUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
 
   const { appointmentId } = await params;
+  const me = await db.user.findUnique({ where: { id: user.id }, select: { teamId: true } });
   const appointment = await db.appointment.findFirst({
-    where: { id: appointmentId, status: "CONFIRMED", OR: [{ studentId: user.id }, { mentorId: user.id }] },
+    where: {
+      id: appointmentId,
+      status: "CONFIRMED",
+      OR: [{ studentId: user.id }, { mentorId: user.id }, ...(me?.teamId ? [{ teamId: me.teamId }] : [])],
+    },
     select: {
       id: true,
       meetingLink: true,

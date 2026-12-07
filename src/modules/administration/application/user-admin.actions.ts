@@ -36,9 +36,9 @@ async function roleDependencyError(userId: string, from: Role): Promise<string |
   }
   if (
     from === "MENTOR" &&
-    (await db.appointment.count({ where: { mentorId: userId, status: "CONFIRMED", slot: { startTime: { gt: new Date() } } } })) > 0
+    (await db.appointment.count({ where: { mentorId: userId, status: { in: ["PENDING", "CONFIRMED"] }, slot: { startTime: { gt: new Date() } } } })) > 0
   ) {
-    return "Bu mentorun yaklaşan randevuları var. Önce randevuları iptal edin.";
+    return "Bu mentorun yaklaşan ya da onay bekleyen seansları var. Önce seansları iptal edin.";
   }
   return null;
 }
@@ -48,7 +48,8 @@ export async function createUserAction(input: unknown): Promise<ActionResult<{ t
   const parsed = createUserSchema.safeParse(input);
   if (!parsed.success) return fail("Lütfen alanları kontrol edin.", z.flattenError(parsed.error).fieldErrors);
 
-  if (await db.user.findUnique({ where: { email: parsed.data.email }, select: { id: true } })) {
+  // Case-insensitive: Postgres' unique index is case-sensitive, so a legacy "Ali@X.com" would otherwise get a twin.
+  if (await db.user.findFirst({ where: { email: { equals: parsed.data.email, mode: "insensitive" } }, select: { id: true } })) {
     return fail("Bu e-posta ile kayıtlı bir kullanıcı zaten var.", { email: ["Bu e-posta kullanımda."] });
   }
 
@@ -174,8 +175,8 @@ export async function importUsersAction(csvText: unknown): Promise<ActionResult<
   if (missingColumns.length > 0) return fail(`CSV başlığında eksik sütun: ${missingColumns.join(", ")}.`);
   if (rows.length === 0) return fail(errors[0] ? `Geçerli satır yok. Satır ${errors[0].line}: ${errors[0].message}` : "CSV dosyasında kullanıcı bulunamadı.");
 
-  const existing = await db.user.findMany({ where: { email: { in: rows.map((r) => r.email) } }, select: { email: true } });
-  const taken = new Set(existing.map((u) => u.email));
+  const existing = await db.user.findMany({ where: { email: { in: rows.map((r) => r.email), mode: "insensitive" } }, select: { email: true } });
+  const taken = new Set(existing.map((u) => u.email.toLowerCase())); // row e-mails are already lowercased by the schema
   const fresh = rows.filter((r) => !taken.has(r.email));
 
   // Chunked, row-isolated writes: a row that fails (e.g. the e-mail was registered meanwhile) is reported

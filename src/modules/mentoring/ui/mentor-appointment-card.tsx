@@ -6,7 +6,8 @@ import { AddToCalendar } from "@/components/ui/add-to-calendar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { formatDateTime, formatRelative, formatTime } from "@/lib/format";
+import { formatDateTime, formatTime } from "@/lib/format";
+import { RelativeTime } from "@/components/ui/relative-time";
 import type { ActionResult } from "@/lib/action-result";
 import { fullName } from "@/lib/utils";
 import { approveAppointmentAction, cancelAppointmentAction, completeAppointmentAction } from "../application/mentoring.actions";
@@ -40,7 +41,12 @@ export function MentorAppointmentCard({ appointment: a, showActions = true }: { 
               <time dateTime={a.startTime.toISOString()}>
                 {formatDateTime(a.startTime)} - {formatTime(a.endTime)}
               </time>
-              {a.status === "CONFIRMED" ? ` · ${formatRelative(a.startTime)}` : null}
+              {a.status === "CONFIRMED" ? (
+                <>
+                  {" · "}
+                  <RelativeTime date={a.startTime} />
+                </>
+              ) : null}
             </p>
           </div>
         </div>

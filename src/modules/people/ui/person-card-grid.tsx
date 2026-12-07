@@ -71,11 +71,12 @@ function MessageForm({ person, onSent }: { person: PersonSummary; onSent: () => 
 
 function Fact({ icon: Icon, label, children }: { icon: typeof Building2; label: string; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-2.5">
+    <div className="flex min-w-0 items-start gap-2.5">
       <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
       <div className="min-w-0">
         <dt className="text-xs text-subtle">{label}</dt>
-        <dd className="break-words">{children}</dd>
+        {/* anywhere: long e-mails and URLs have no break opportunities and would widen the drawer */}
+        <dd className="[overflow-wrap:anywhere]">{children}</dd>
       </div>
     </div>
   );
@@ -85,7 +86,7 @@ function TextBlock({ title, text, empty }: { title: string; text: string | null;
   return (
     <section aria-label={title} className="flex flex-col gap-1.5">
       <h3 className="text-xs font-medium text-subtle">{title}</h3>
-      <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">{text || empty}</p>
+      <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-muted-foreground">{text || empty}</p>
     </section>
   );
 }
@@ -171,7 +172,7 @@ function PersonDetails({ person }: { person: PersonSummary | PersonRecord }) {
       {record?.team?.focusArea ? (
         <section aria-label="Ekibin çözmek istediği sorun" className="flex items-start gap-2.5 rounded-lg bg-muted/40 p-3 text-sm">
           <Target className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-          <p className="leading-relaxed text-muted-foreground">{record.team.focusArea}</p>
+          <p className="min-w-0 leading-relaxed break-words whitespace-pre-wrap text-muted-foreground">{record.team.focusArea}</p>
         </section>
       ) : null}
       {record ? (

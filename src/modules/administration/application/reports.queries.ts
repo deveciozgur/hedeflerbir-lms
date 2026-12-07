@@ -42,6 +42,8 @@ export async function getProgramReports(now: Date = new Date()): Promise<Program
       select: { id: true, title: true, scheduleDate: true, attendances: { select: { status: true } } },
     }),
     db.appointment.findMany({
+      // Sessions withdrawn before approval never happened for anyone but the admin: not a cancellation in the report.
+      where: { OR: [{ status: "PENDING" }, { approvedAt: { not: null } }] },
       select: { status: true, slot: { select: { endTime: true } }, team: { select: { name: true } }, student: { select: { name: true, surname: true } } },
     }),
     db.user.findMany({

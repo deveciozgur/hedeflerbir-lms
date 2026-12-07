@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { formatDateTime, formatRelative } from "@/lib/format";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { fullName } from "@/lib/utils";
 import { ROLE_LABELS } from "@/modules/identity/domain/role";
 import { replyToTicketAction, updateTicketStatusAction } from "../application/support.actions";
@@ -57,9 +57,7 @@ export function TicketCard({ ticket }: { ticket: TicketRow }) {
             <p className="truncate text-sm font-semibold">{ticket.subject}</p>
             <p className="truncate text-xs text-muted-foreground">
               {name} · {ROLE_LABELS[ticket.requester.role]} ·{" "}
-              <time dateTime={ticket.createdAt.toISOString()} title={formatDateTime(ticket.createdAt)}>
-                {formatRelative(ticket.createdAt)}
-              </time>
+              <RelativeTime date={ticket.createdAt} />
             </p>
           </div>
         </div>

@@ -230,7 +230,7 @@ export function TeamManager({ teams, candidates }: { teams: TeamRow[]; candidate
                         </>
                       }
                       title="Ekip silinsin mi?"
-                      description={`"${team.name}" silinecek; üyeler ekipsiz kalır, geçmiş seanslar korunur.`}
+                      description={`"${team.name}" silinecek; üyeler ekipsiz kalır, geçmiş seanslar korunur. Bekleyen ya da onaylı seansı olan ekip silinemez.`}
                       confirmLabel="Ekibi sil"
                       successMessage="Ekip silindi"
                       destructive

@@ -8,13 +8,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import { dayKey } from "@/lib/format";
 import { addAvailabilityAction } from "../application/mentoring.actions";
 import { generateSlots, MAX_REPEAT_WEEKS, SLOT_LENGTHS, validateWindow, type SlotLength } from "../domain/availability";
 
-const todayInput = () => {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-};
+// The platform runs on Istanbul time (fixed UTC+3), whatever the mentor's browser or the server's zone:
+// "today" is the Istanbul calendar day and the picked hours are Istanbul hours.
+const todayInput = () => dayKey(new Date());
+const istanbulInstant = (date: string, time: string) => new Date(`${date}T${time}:00+03:00`);
 
 /** Working-hours window → consecutive slots, optionally repeated weekly. */
 export function AddAvailabilityForm() {
@@ -26,7 +27,7 @@ export function AddAvailabilityForm() {
   const [repeatWeeks, setRepeatWeeks] = useState(0);
 
   const window = useMemo(
-    () => ({ start: new Date(`${date}T${startTime}`), end: new Date(`${date}T${endTime}`) }),
+    () => ({ start: istanbulInstant(date, startTime), end: istanbulInstant(date, endTime) }),
     [date, startTime, endTime],
   );
   const validWindow = !Number.isNaN(window.start.getTime()) && !Number.isNaN(window.end.getTime());

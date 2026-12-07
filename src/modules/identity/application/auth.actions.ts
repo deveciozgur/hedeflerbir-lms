@@ -14,6 +14,7 @@ import type { Portal, Role } from "../domain/role";
 const ERROR_MESSAGES: Record<string, string> = {
   portal_mismatch: "Bu hesap farklı bir giriş kapısı kullanıyor. Lütfen doğru giriş sayfasını seçin.",
   inactive_account: "Hesabınız askıya alınmış. Destek ekibiyle iletişime geçin.",
+  kvkk_required: "Devam etmek için KVKK metnini onaylamalısın.",
   rate_limited: LOGIN_LOCKED_MESSAGE,
   default: "E-posta adresi veya şifre hatalı.",
 };
@@ -35,7 +36,7 @@ export async function loginAction(portal: Portal, input: unknown, callbackUrl?: 
 
   const { email, password } = parsed.data;
   try {
-    await signIn("credentials", { email, password, portal, redirect: false });
+    await signIn("credentials", { email, password, portal, kvkkConsent: "true", redirect: false });
   } catch (error) {
     if (error instanceof CredentialsSignin) return fail(ERROR_MESSAGES[error.code] ?? ERROR_MESSAGES.default!);
     if (error instanceof AuthError) {
@@ -45,8 +46,8 @@ export async function loginAction(portal: Portal, input: unknown, callbackUrl?: 
     throw error;
   }
 
-  // Credentials were just verified by authorize(); record the KVKK consent and read the role for routing.
-  const user = await db.user.update({ where: { email }, data: { kvkkConsentAt: new Date() }, select: { role: true } }).catch(() => null);
+  // authorize() verified the credentials and recorded the KVKK consent; read the role for routing.
+  const user = await db.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } }, select: { role: true } });
   redirect(user ? destinationFor(user.role, callbackUrl) : "/");
 }
 

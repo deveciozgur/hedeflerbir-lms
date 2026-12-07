@@ -8,7 +8,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogTitle, SheetContent } from "@/components/ui/dialog";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { formatDateTime, formatRelative } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { fullName } from "@/lib/utils";
 import type { InstructorSubmission } from "@/modules/learning/application/instructor-overview.queries";
 import { gradeSubmissionAction } from "../application/assignment.actions";
@@ -80,9 +81,7 @@ export function GradingDrawer({ submissions }: { submissions: InstructorSubmissi
                     </span>
                   </td>
                   <td className="px-3 py-2.5 text-right whitespace-nowrap">
-                    <time dateTime={s.submittedAt.toISOString()} className="font-mono text-xs text-muted-foreground tabular-nums">
-                      {formatRelative(s.submittedAt)}
-                    </time>
+                    <RelativeTime date={s.submittedAt} className="font-mono text-xs text-muted-foreground tabular-nums" />
                   </td>
                   <td className="px-6 py-2.5 text-right">
                     {/* The row is clickable for the mouse; this button is the keyboard and screen-reader path. */}

@@ -1,5 +1,6 @@
 "use server";
 
+import { Prisma } from "@prisma/client";
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -181,6 +182,8 @@ export async function bookForTeamAction(input: unknown): Promise<ActionResult<{ 
   return ok({ appointmentId });
 }
 
+class SessionClashError extends Error {}
+
 /**
  * Admin defines a session between a team and a mentor at any date/time, independent of the mentor's
  * published availability. Created PENDING; an open slot at the same start is reused, other overlapping
@@ -212,27 +215,42 @@ export async function scheduleSessionAction(input: unknown): Promise<ActionResul
   if (mentorClash) return fail("Mentorun bu saatte başka bir seansı var.", { start: ["Başka bir saat seçin."] });
   if (teamClash) return fail("Ekibin bu saatte başka bir seansı var.", { start: ["Başka bir saat seçin."] });
 
-  const appointmentId = await db.$transaction(async (tx) => {
-    const sameStart = await tx.mentorSlot.findUnique({ where: { mentorId_startTime: { mentorId: mentor.id, startTime: start } }, select: { id: true } });
-    const slot = sameStart
-      ? await tx.mentorSlot.update({ where: { id: sameStart.id }, data: { endTime: end, isBooked: true }, select: { id: true } })
-      : await tx.mentorSlot.create({ data: { mentorId: mentor.id, startTime: start, endTime: end, isBooked: true }, select: { id: true } });
-    await tx.mentorSlot.updateMany({ where: { mentorId: mentor.id, id: { not: slot.id }, isBooked: false, ...overlap }, data: { isBooked: true } });
-    const appointment = await tx.appointment.create({
-      data: {
-        slotId: slot.id,
-        studentId: contact.id,
-        teamId: team.id,
-        mentorId: mentor.id,
-        status: "PENDING",
-        meetingLink: parsed.data.meetingLink,
-        notes: parsed.data.notes || null,
-        adminNotes: parsed.data.adminNotes || null,
-      },
-      select: { id: true },
+  let appointmentId: string;
+  try {
+    appointmentId = await db.$transaction(async (tx) => {
+      // Re-checked inside the transaction: two admins scheduling the same mentor or team at once must not both succeed.
+      const clash = await tx.appointment.findFirst({
+        where: { OR: [{ mentorId: mentor.id }, { teamId: team.id }], status: { in: [...ACTIVE_STATUSES] }, slot: overlap },
+        select: { id: true },
+      });
+      if (clash) throw new SessionClashError();
+      const sameStart = await tx.mentorSlot.findUnique({ where: { mentorId_startTime: { mentorId: mentor.id, startTime: start } }, select: { id: true } });
+      const slot = sameStart
+        ? await tx.mentorSlot.update({ where: { id: sameStart.id }, data: { endTime: end, isBooked: true }, select: { id: true } })
+        : await tx.mentorSlot.create({ data: { mentorId: mentor.id, startTime: start, endTime: end, isBooked: true }, select: { id: true } });
+      await tx.mentorSlot.updateMany({ where: { mentorId: mentor.id, id: { not: slot.id }, isBooked: false, ...overlap }, data: { isBooked: true } });
+      const appointment = await tx.appointment.create({
+        data: {
+          slotId: slot.id,
+          studentId: contact.id,
+          teamId: team.id,
+          mentorId: mentor.id,
+          status: "PENDING",
+          meetingLink: parsed.data.meetingLink,
+          notes: parsed.data.notes || null,
+          adminNotes: parsed.data.adminNotes || null,
+        },
+        select: { id: true },
+      });
+      return appointment.id;
     });
-    return appointment.id;
-  });
+  } catch (error) {
+    // P2002: a concurrent request created the mentor's slot at the same start time first.
+    if (error instanceof SessionClashError || (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) {
+      return fail("Bu saat az önce doldu. Başka bir saat seçin.", { start: ["Başka bir saat seçin."] });
+    }
+    throw error;
+  }
 
   revalidateMentoring();
   return ok({ appointmentId });
@@ -252,12 +270,14 @@ export async function approveAppointmentAction(appointmentId: unknown): Promise<
       meetingLink: true,
       notes: true,
       slot: { select: { startTime: true, endTime: true } },
-      mentor: { select: { id: true, ...partySelect } },
+      mentor: { select: { id: true, role: true, isActive: true, ...partySelect } },
       student: { select: { id: true, ...partySelect } },
       team: { select: { name: true, members: { where: { isActive: true }, select: { id: true } } } },
     },
   });
   if (!appointment) return fail("Seans bulunamadı.");
+  // The mentor may have been suspended or given another role since the session was scheduled.
+  if (appointment.mentor.role !== "MENTOR" || !appointment.mentor.isActive) return fail("Bu seansın mentoru artık aktif bir mentor değil. Seansı iptal edip başka bir mentorla planlayın.");
   const eligibility = canApprove({ status: appointment.status, startTime: appointment.slot.startTime });
   if (!eligibility.allowed) return fail(eligibility.reason);
 
@@ -310,6 +330,7 @@ export async function cancelAppointmentAction(appointmentId: unknown): Promise<A
       slot: { select: { id: true, startTime: true, endTime: true } },
       student: { select: { id: true, ...partySelect } },
       mentor: { select: { id: true, ...partySelect } },
+      team: { select: { members: { where: { isActive: true }, select: { id: true } } } },
     },
   });
   if (!appointment) return fail("Randevu bulunamadı.");
@@ -317,26 +338,32 @@ export async function cancelAppointmentAction(appointmentId: unknown): Promise<A
   const eligibility = canCancel({ status: appointment.status, startTime: appointment.slot.startTime });
   if (!eligibility.allowed) return fail(eligibility.reason);
 
-  const counterpartId = user.role === "MENTOR" ? appointment.student.id : appointment.mentor.id;
+  // Only an approved session was ever announced; a PENDING one is withdrawn silently.
   const announced = appointment.status !== "PENDING";
-  await db.$transaction([
-    db.appointment.update({ where: { id: appointment.id }, data: { status: "CANCELLED" } }),
+  // Everyone who was told about the session hears about the cancellation, except whoever cancelled it.
+  const recipients = new Set([appointment.mentor.id, ...(appointment.team?.members.map((m) => m.id) ?? [appointment.student.id])]);
+  recipients.delete(user.id);
+
+  const cancelled = await db.$transaction(async (tx) => {
+    // Conditional on the status we read: an approval that lands in between must not be cancelled unannounced.
+    const { count } = await tx.appointment.updateMany({ where: { id: appointment.id, status: appointment.status }, data: { status: "CANCELLED" } });
+    if (count === 0) return false;
     // A student/admin cancellation re-opens the slot; a mentor cancellation withdraws it.
-    db.mentorSlot.update({ where: { id: appointment.slot.id }, data: { isBooked: user.role === "MENTOR" } }),
-    ...(announced
-      ? [
-          db.notification.create({
-            data: {
-              userId: counterpartId,
-              type: "APPOINTMENT_CANCELLED",
-              title: "Mentorluk seansı iptal edildi",
-              body: formatDateTime(appointment.slot.startTime),
-              href: user.role === "MENTOR" ? "/mentors" : "/mentor/appointments",
-            },
-          }),
-        ]
-      : []),
-  ]);
+    await tx.mentorSlot.update({ where: { id: appointment.slot.id }, data: { isBooked: user.role === "MENTOR" } });
+    if (announced && recipients.size > 0) {
+      await tx.notification.createMany({
+        data: [...recipients].map((userId) => ({
+          userId,
+          type: "APPOINTMENT_CANCELLED" as const,
+          title: "Mentorluk seansı iptal edildi",
+          body: formatDateTime(appointment.slot.startTime),
+          href: userId === appointment.mentor.id ? "/mentor/appointments" : "/mentors",
+        })),
+      });
+    }
+    return true;
+  });
+  if (!cancelled) return fail("Seans az önce güncellendi; sayfayı yenileyin.");
 
   if (announced) after(() =>
     sendAppointmentCancelledEmail(
@@ -347,7 +374,7 @@ export async function cancelAppointmentAction(appointmentId: unknown): Promise<A
         endTime: appointment.slot.endTime,
         meetingLink: appointment.meetingLink,
       },
-      user.role === "MENTOR" ? "MENTOR" : "STUDENT",
+      user.role === "MENTOR" ? "MENTOR" : user.role === "STUDENT" ? "STUDENT" : "ADMIN",
     ),
   );
 

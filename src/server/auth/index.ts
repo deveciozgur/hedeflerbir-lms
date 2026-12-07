@@ -21,6 +21,10 @@ export class LoginLockedError extends CredentialsSignin {
   override code = "rate_limited";
 }
 
+export class ConsentRequiredError extends CredentialsSignin {
+  override code = "kvkk_required";
+}
+
 /**
  * Login diagnostics. Every failed attempt logs its reason (never the password) so a
  * "Giriş sırasında bir sorun oluştu" in production can be traced in the server logs:
@@ -43,7 +47,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   providers: [
     Credentials({
-      credentials: { email: {}, password: {}, portal: {} },
+      // kvkkConsent is checked here, not only in the form: direct POSTs to the callback route must not skip it.
+      credentials: { email: {}, password: {}, portal: {}, kvkkConsent: {} },
       async authorize(raw, request) {
         const credentials = credentialsSchema.safeParse(raw);
         const portal = portalSchema.safeParse(raw.portal);
@@ -53,6 +58,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
         const { email } = credentials.data;
         const masked = maskEmail(email);
+        if (raw.kvkkConsent !== "true" && raw.kvkkConsent !== true) {
+          authLog("kvkk consent missing", { email: masked, portal: portal.data });
+          throw new ConsentRequiredError();
+        }
 
         // Brute-force guard: checked before any DB or bcrypt work, also for direct POSTs to the callback route.
         const emailKey = `email:${email.toLowerCase()}`;
@@ -72,8 +81,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         let user;
         try {
-          user = await db.user.findUnique({
-            where: { email },
+          // Case-insensitive: every write path lowercases, but older or hand-edited rows may not be.
+          user = await db.user.findFirst({
+            where: { email: { equals: email, mode: "insensitive" } },
             select: { id: true, email: true, name: true, surname: true, role: true, passwordHash: true, isActive: true, sessionVersion: true },
           });
         } catch (error) {
@@ -113,6 +123,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           throw new PortalMismatchError();
         }
         loginThrottle.reset(emailKey);
+        await db.user.update({ where: { id: user.id }, data: { kvkkConsentAt: new Date() } });
         await recordAudit({ action: "auth.login_success", actorId: user.id, actorEmail: email, metadata: { portal: portal.data } });
 
         return { id: user.id, email: user.email, name: `${user.name} ${user.surname}`, role: user.role, sessionVersion: user.sessionVersion };

@@ -23,7 +23,9 @@ const revalidatePeople = () => {
   revalidatePath("/mentor", "layout");
 };
 
-const duplicateName = (error: unknown) => error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+/** Only a clash on Team.name is a duplicate name; Team.representativeId is unique too (a concurrent save). */
+const duplicateName = (error: unknown) =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002" && JSON.stringify(error.meta?.target ?? "").includes("name");
 
 /**
  * Creates or updates a team with its members and representative (admin only; participants see it
@@ -68,11 +70,21 @@ export async function saveTeamAction(teamId: string | null, input: unknown): Pro
   }
 }
 
-/** Members become team-less; past mentoring sessions keep their history. */
+/**
+ * Members become team-less; past mentoring sessions keep their history. Refused while the team has a pending or
+ * approved session: the appointment would outlive the team (teamId set to null) with its slot still booked,
+ * the mentor still seeing it and the former members no longer.
+ */
 export async function deleteTeamAction(teamId: unknown): Promise<ActionResult> {
   const admin = await requireRole("ADMIN");
-  const team = await db.team.findUnique({ where: { id: String(teamId) }, select: { id: true, name: true } });
+  const team = await db.team.findUnique({
+    where: { id: String(teamId) },
+    select: { id: true, name: true, _count: { select: { appointments: { where: { status: { in: ["PENDING", "CONFIRMED"] } } } } } },
+  });
   if (!team) return fail("Ekip bulunamadı.");
+  if (team._count.appointments > 0) {
+    return fail(`Bu ekibin ${team._count.appointments} bekleyen ya da onaylı mentorluk seansı var. Önce Mentorlar sayfasından seansları iptal edin ya da tamamlayın.`);
+  }
   await db.team.delete({ where: { id: team.id } });
   await recordAudit({ action: "team.changed", actorId: admin.id, targetType: "team", targetId: team.id, metadata: { deleted: team.name } });
   revalidatePeople();

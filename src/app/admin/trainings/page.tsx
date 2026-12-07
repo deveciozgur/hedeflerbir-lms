@@ -91,7 +91,7 @@ export default async function AdminTrainingsPage() {
                             </>
                           }
                           title="Eğitim silinsin mi?"
-                          description={`"${training.title}" ve yoklama kayıtları silinecek. Bağlı ödevler ve teslimler korunur.`}
+                          description={`"${training.title}" silinecek. Yoklaması alınmış ya da ödev teslimi olan eğitimler silinemez; onları düzenleyebilirsin.`}
                           confirmLabel="Eğitimi sil"
                           successMessage="Eğitim silindi"
                           destructive
