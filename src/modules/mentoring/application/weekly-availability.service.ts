@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@/server/db";
+import { db, isRestrictViolation } from "@/server/db";
 import { partitionConflicts } from "../domain/availability";
 import { materializeTemplate, TEMPLATE_WINDOW_DAYS, type WeeklyRange } from "../domain/weekly-template";
 
@@ -35,15 +35,21 @@ export async function syncTemplateSlots(mentorId: string, { prune }: { prune: bo
   let removed = 0;
   if (prune) {
     const wantedStarts = wanted.map((s) => s.start);
-    ({ count: removed } = await db.mentorSlot.deleteMany({
-      where: {
-        mentorId,
-        generated: true,
-        isBooked: false,
-        appointments: { none: {} },
-        startTime: { gt: now, notIn: wantedStarts },
-      },
-    }));
+    // A slot booked in between hits the Restrict relation; skip the prune this time, the next sync retries.
+    ({ count: removed } = await db.mentorSlot
+      .deleteMany({
+        where: {
+          mentorId,
+          generated: true,
+          isBooked: false,
+          appointments: { none: {} },
+          startTime: { gt: now, notIn: wantedStarts },
+        },
+      })
+      .catch((error: unknown) => {
+        if (isRestrictViolation(error)) return { count: 0 };
+        throw error;
+      }));
   }
 
   const existing = await db.mentorSlot.findMany({

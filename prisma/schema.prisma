@@ -287,7 +287,8 @@ model SessionAttendance {
   studentId String
   status    AttendanceStatus
 
-  session CourseSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  /// Restrict: a roll call is history; deleteTrainingAction refuses trainings that have one.
+  session CourseSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
   student User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@id([sessionId, studentId])
@@ -521,7 +522,8 @@ model Submission {
   submittedAt  DateTime         @default(now())
   gradedAt     DateTime?
 
-  assignment Assignment           @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  /// Restrict: deleting an assignment (or its course) must not take graded work with it.
+  assignment Assignment           @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
   student    User                 @relation(fields: [studentId], references: [id], onDelete: Cascade)
   reviews    AssignmentFeedback[]
 
@@ -595,7 +597,8 @@ model Appointment {
   slotId      String
   studentId   String
   mentorId    String
-  status      AppointmentStatus @default(CONFIRMED)
+  /// New sessions wait for admin approval (approveAppointmentAction).
+  status      AppointmentStatus @default(PENDING)
   meetingLink String?
   notes       String?           @db.Text
   /// Internal note visible to admins only.
@@ -607,12 +610,15 @@ model Appointment {
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
 
-  slot      MentorSlot            @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  /// Restrict: a slot with sessions (even cancelled ones) is history; it is closed, never deleted.
+  slot      MentorSlot            @relation(fields: [slotId], references: [id], onDelete: Restrict)
   team      Team?                 @relation(fields: [teamId], references: [id], onDelete: SetNull)
   student   User                  @relation("AppointmentStudent", fields: [studentId], references: [id], onDelete: Cascade)
   mentor    User                  @relation("AppointmentMentor", fields: [mentorId], references: [id], onDelete: Cascade)
   attendees AppointmentAttendee[]
 
+  /// The migration also adds the partial unique index "Appointment_active_slot_key" (one PENDING/CONFIRMED
+  /// session per slot), which Prisma cannot express: keep it when a later `migrate diff` proposes to drop it.
   @@index([slotId])
   @@index([studentId, status])
   @@index([mentorId, status])

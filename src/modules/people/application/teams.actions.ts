@@ -85,7 +85,9 @@ export async function deleteTeamAction(teamId: unknown): Promise<ActionResult> {
   if (team._count.appointments > 0) {
     return fail(`Bu ekibin ${team._count.appointments} bekleyen ya da onaylı mentorluk seansı var. Önce Mentorlar sayfasından seansları iptal edin ya da tamamlayın.`);
   }
-  await db.team.delete({ where: { id: team.id } });
+  // Conditional delete: a session scheduled since the check keeps the team.
+  const { count } = await db.team.deleteMany({ where: { id: team.id, appointments: { none: { status: { in: ["PENDING", "CONFIRMED"] } } } } });
+  if (count === 0) return fail("Bu ekibe az önce bir mentorluk seansı planlandı. Önce Mentorlar sayfasından seansı iptal edin ya da tamamlayın.");
   await recordAudit({ action: "team.changed", actorId: admin.id, targetType: "team", targetId: team.id, metadata: { deleted: team.name } });
   revalidatePeople();
   return ok(undefined);

@@ -232,6 +232,7 @@ async function seedMentoring(mentorId: string, studentId: string) {
         slotId: slot.id,
         studentId,
         mentorId,
+        status: "CONFIRMED",
         meetingLink: "https://meet.google.com/hed-demo-001",
         notes: "Sistem tasarımı mülakatına hazırlık ve portfolyo incelemesi.",
       },

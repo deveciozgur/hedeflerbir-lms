@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
-import { db } from "@/server/db";
+import { db, isRestrictViolation } from "@/server/db";
 import { requireRole } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
@@ -95,7 +95,17 @@ export async function deleteTrainingAction(sessionId: unknown): Promise<ActionRe
     return fail("Bu eğitimin yoklaması ya da ödev teslimleri var; silinirse katılım ve not geçmişi kaybolur. Tarihini veya bilgilerini düzenleyebilirsin.");
   }
 
-  await db.courseSession.delete({ where: { id: training.id } });
+  // Conditional delete: a roll call or submission saved since the check keeps the training (Restrict backs it up).
+  const historyFail = () => fail("Bu eğitimin yoklaması ya da ödev teslimleri var; silinirse katılım ve not geçmişi kaybolur. Tarihini veya bilgilerini düzenleyebilirsin.");
+  try {
+    const { count } = await db.courseSession.deleteMany({
+      where: { id: training.id, attendances: { none: {} }, assignments: { none: { submissions: { some: {} } } } },
+    });
+    if (count === 0) return historyFail();
+  } catch (error) {
+    if (isRestrictViolation(error)) return historyFail();
+    throw error;
+  }
   await recordAudit({ action: "training.deleted", actorId: admin.id, targetType: "course", targetId: training.courseId, metadata: { title: training.title } });
   revalidateTrainings();
   return ok(undefined);

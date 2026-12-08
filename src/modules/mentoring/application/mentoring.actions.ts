@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { db } from "@/server/db";
+import { db, isRestrictViolation } from "@/server/db";
 import { requireRole } from "@/server/auth/guards";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { awardBadgesSafely } from "@/modules/engagement/application/badges.service";
@@ -84,9 +84,13 @@ export async function removeSlotAction(slotId: unknown): Promise<ActionResult> {
   const id = appointmentIdSchema.safeParse(slotId);
   if (!id.success) return fail("Geçersiz seans saati.");
 
-  const { count } = await db.mentorSlot.deleteMany({
-    where: { id: id.data, mentorId: mentor.id, isBooked: false, appointments: { none: {} } },
-  });
+  // A session booked in between makes the delete hit the Restrict relation; then the slot is closed instead.
+  const { count } = await db.mentorSlot
+    .deleteMany({ where: { id: id.data, mentorId: mentor.id, isBooked: false, appointments: { none: {} } } })
+    .catch((error: unknown) => {
+      if (isRestrictViolation(error)) return { count: 0 };
+      throw error;
+    });
   if (count === 0) {
     // Slots with historical (cancelled) appointments are kept for reporting; just close them.
     const closed = await db.mentorSlot.updateMany({
