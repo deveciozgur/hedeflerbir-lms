@@ -4,6 +4,8 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-08
 
+- fix: teams stay consistent when an admin changes an account. Suspending a team representative removes them as "Ekip temsilcisi" (team representative) but keeps them in the team, so reactivating restores their place; a participant moved to another role (mentor, instructor, admin) leaves their team. Before, a suspended or former participant kept showing as the representative on mentor cards, "Ekibim" (my team) and the admin pages. The audit log shows "ekipten çıkarıldı" (removed from team) or "ekip temsilciliği kaldırıldı" (representative role removed). A one-off migration fixes teams left inconsistent by earlier changes; it changes nothing on clean data.
+
 - fix(security): an instructor no longer has rights over other instructors' trainings. The shared programme course was recorded under whoever created the first training, and that "course owner" rule let them grade and download submissions, take roll calls, edit and announce in every training of the programme. Programme trainings now belong only to their own instructor; course ownership still applies to other courses. The programme no longer appears under that instructor's "Eğitimlerim" (my courses), and their role can be changed again. Students only get calendar files for published trainings, and a training's own instructor can download its calendar file.
 - chore: `.claude/agents/backend-architect.md`, the backend and database agent (zero data loss, onDelete and team invariants, action contract).
 

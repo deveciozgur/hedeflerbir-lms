@@ -25,13 +25,16 @@ const REASON_LABELS: Record<string, string> = {
 /** One-line human summary of the event's metadata. */
 function describe(action: string, metadata: Record<string, unknown>): string | null {
   const str = (key: string) => (typeof metadata[key] === "string" || typeof metadata[key] === "number" ? String(metadata[key]) : null);
+  const team = [metadata.leftTeamId ? "ekipten çıkarıldı" : null, metadata.representativeCleared ? "ekip temsilciliği kaldırıldı" : null].filter(Boolean).join(", ");
   switch (action) {
     case "auth.login_failed":
       return REASON_LABELS[str("reason") ?? ""] ?? null;
     case "auth.login_locked":
       return str("by") === "ip" ? "IP adresi 15 dakika kilitlendi" : "e-posta 15 dakika kilitlendi";
     case "user.role_changed":
-      return `${str("from")} → ${str("to")}`;
+      return [`${str("from")} → ${str("to")}`, team].filter(Boolean).join(" · ");
+    case "user.deactivated":
+      return team || null;
     case "user.created":
       return [str("email"), str("role")].filter(Boolean).join(" · ") || null;
     case "user.imported":

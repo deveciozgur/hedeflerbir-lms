@@ -23,12 +23,37 @@ import {
 } from "../domain/user-admin";
 import { IMPORT_CHUNK_SIZE, parseUserCsv, type ImportRow } from "../domain/user-import";
 import { enrollInProgram } from "@/modules/learning/application/program.service";
+import { teamCleanupFor } from "@/modules/people/domain/team-membership";
 import { ownedCourseWhere } from "@/modules/learning/domain/program";
 
 const activeAdminCount = () => db.user.count({ where: { role: "ADMIN", isActive: true } });
 
 const loadTarget = (userId: string) =>
-  db.user.findUnique({ where: { id: userId }, select: { id: true, role: true, isActive: true } });
+  db.user.findUnique({ where: { id: userId }, select: { id: true, role: true, isActive: true, teamId: true } });
+
+/**
+ * Writes an admin's account change together with the team invariants (`people/domain/team-membership.ts`):
+ * a former participant leaves their team, and a suspended or former participant stops being its representative.
+ */
+async function updateAccount(target: { id: string; teamId: string | null }, next: { role: Role; isActive: boolean }) {
+  const { leaveTeam, dropRepresentative } = teamCleanupFor(next);
+  const update = db.user.update({
+    where: { id: target.id },
+    data: { role: next.role, isActive: next.isActive, ...(leaveTeam ? { teamId: null } : {}) },
+  });
+  if (!dropRepresentative) {
+    await update;
+    return { leftTeamId: null, representativeCleared: false };
+  }
+  const [, cleared] = await db.$transaction([update, db.team.updateMany({ where: { representativeId: target.id }, data: { representativeId: null } })]);
+  return { leftTeamId: leaveTeam ? target.teamId : null, representativeCleared: cleared.count > 0 };
+}
+
+/** Audit metadata for the team side of an account change; empty when nothing changed. */
+const teamChangeMetadata = (change: Awaited<ReturnType<typeof updateAccount>>) => ({
+  ...(change.leftTeamId ? { leftTeamId: change.leftTeamId } : {}),
+  ...(change.representativeCleared ? { representativeCleared: true } : {}),
+});
 
 /** Data-dependent guards: a role can't be removed while the user still owns work tied to it. */
 async function roleDependencyError(userId: string, from: Role): Promise<string | null> {
@@ -86,9 +111,15 @@ export async function changeRoleAction(input: unknown): Promise<ActionResult> {
   const dependency = await roleDependencyError(target.id, target.role);
   if (dependency) return fail(dependency);
 
-  await db.user.update({ where: { id: target.id }, data: { role: parsed.data.role } });
-  await recordAudit({ action: "user.role_changed", actorId: admin.id, targetType: "user", targetId: target.id, metadata: { from: target.role, to: parsed.data.role } });
-  revalidatePath("/admin/users");
+  const change = await updateAccount(target, { role: parsed.data.role, isActive: target.isActive });
+  await recordAudit({
+    action: "user.role_changed",
+    actorId: admin.id,
+    targetType: "user",
+    targetId: target.id,
+    metadata: { from: target.role, to: parsed.data.role, ...teamChangeMetadata(change) },
+  });
+  revalidatePath("/admin", "layout");
   return ok(undefined);
 }
 
@@ -104,8 +135,14 @@ export async function setUserActiveAction(input: unknown): Promise<ActionResult>
   if (!eligibility.allowed) return fail(eligibility.reason);
 
   // Suspended users are signed out on their next request: getViewer() redirects inactive accounts to /logout.
-  await db.user.update({ where: { id: target.id }, data: { isActive: parsed.data.active } });
-  await recordAudit({ action: parsed.data.active ? "user.activated" : "user.deactivated", actorId: admin.id, targetType: "user", targetId: target.id });
+  const change = await updateAccount(target, { role: target.role, isActive: parsed.data.active });
+  await recordAudit({
+    action: parsed.data.active ? "user.activated" : "user.deactivated",
+    actorId: admin.id,
+    targetType: "user",
+    targetId: target.id,
+    metadata: teamChangeMetadata(change),
+  });
   revalidatePath("/admin", "layout");
   return ok(undefined);
 }
