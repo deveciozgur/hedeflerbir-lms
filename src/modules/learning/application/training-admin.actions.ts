@@ -10,6 +10,7 @@ import { recordAudit } from "@/server/audit";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { badgeByCode } from "@/modules/engagement/domain/badges";
 import { trainingInputSchema } from "../domain/training-schemas";
+import { notifiableEnrollmentWhere } from "../domain/program";
 import { enrollInProgram, resolveProgramCourseId } from "./program.service";
 
 const revalidateTrainings = () => {
@@ -55,7 +56,7 @@ export async function createTrainingAction(input: unknown): Promise<ActionResult
 
   // Every participant is in the programme; they hear about new trainings right away.
   await enrollInProgram();
-  const enrolled = await db.enrollment.findMany({ where: { courseId }, select: { studentId: true } });
+  const enrolled = await db.enrollment.findMany({ where: { courseId, ...notifiableEnrollmentWhere }, select: { studentId: true } });
   await db.notification.createMany({
     data: enrolled.map(({ studentId }) => ({ userId: studentId, type: "SYSTEM" as const, title: "Yeni canlı eğitim", body: fields.data.title, href: `/trainings/${training.id}` })),
   });

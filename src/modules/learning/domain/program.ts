@@ -9,5 +9,11 @@ export const PROGRAM_SLUG = "hedeflerbir-2026";
 export const ownedCourseWhere = (instructorId: string) => ({ instructorId, slug: { not: PROGRAM_SLUG } });
 
 /** Same rule for an already loaded course. */
+/**
+ * Prisma `where` for enrollments whose student should hear about course news: active participants only.
+ * Enrollments outlive a suspension or a role change (history), but those accounts can't sign in to read it.
+ */
+export const notifiableEnrollmentWhere = { student: { isActive: true, role: "STUDENT" as const } };
+
 export const ownsCourse = (course: { instructorId: string; slug: string }, userId: string): boolean =>
   course.instructorId === userId && course.slug !== PROGRAM_SLUG;

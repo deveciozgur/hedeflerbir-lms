@@ -4,6 +4,7 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-08
 
+- fix: notifications for a new training, a new assignment, a course announcement or a published recording now go only to active participants. Suspended accounts and people moved to another role (mentor, instructor, admin) kept their old enrollments and piled up notifications they couldn't read, which also inflated the "kişiye bildirim" (people notified) counts in the audit log.
 - feat(admin): "Denetim Kayıtları" (audit log) now also records published announcements ("Duyuru yayınlandı": title, programme or platform-wide, high priority, how many people were notified) and new assignments ("Ödev oluşturuldu": title and how many students were notified). Both appear under the "Eğitim" (trainings) filter.
 - chore(db): indexed the eight foreign keys that had no index (`AuditLog.actorId`, `UserBadge.badgeId`, `Announcement.authorId`, `SupportTicket.requesterId`, `AssignmentFeedback.reviewerId`, `QuizAttempt.userId`, `Certificate.courseId`, `LessonView.sessionId`; migration `20261208150000_index_foreign_keys`). Postgres doesn't index foreign keys on its own, so deleting a user, badge or course scanned these tables in full, and the audit log grows with every login. No behaviour change.
 - chore(db): dropped the unused `Profile.meetingUrl` column (migration `20261208140000_drop_profile_meeting_url`). No screen showed it: meeting links live on each mentoring session (`Appointment.meetingLink`) and each training (`CourseSession.meetingUrl`, unchanged).
