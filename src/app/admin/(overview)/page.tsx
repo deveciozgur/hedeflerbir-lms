@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck2, Download, Hourglass, Plus, Sparkles, UserRoundCheck, UserRoundX, Users, UsersRound } from "lucide-react";
+import { ArrowRight, CalendarCheck2, Download, HardDriveDownload, Hourglass, Plus, Sparkles, UserRoundCheck, UserRoundX, Users, UsersRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { BENTO_SPAN, BentoGrid } from "@/components/ui/bento";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ import { TrainingFormDialog } from "@/modules/learning/ui/training-form-dialog";
 import { listPeople } from "@/modules/people/application/people.queries";
 import { listTeamCandidates, listTeams } from "@/modules/people/application/teams.queries";
 import { NewTeamButton } from "@/modules/people/ui/team-manager";
+import { uploadsArePersistent } from "@/server/storage";
 
 export const metadata: Metadata = { title: "Ana Sayfa" };
 
@@ -39,7 +40,8 @@ export default async function AdminHomePage() {
     listTeams(),
     listTeamCandidates(),
   ]);
-  const actionCount = o.pendingCount + o.teamsWithoutRepresentative + o.suspendedCount;
+  const uploadsAtRisk = !uploadsArePersistent();
+  const actionCount = o.pendingCount + o.teamsWithoutRepresentative + o.suspendedCount + (uploadsAtRisk ? 1 : 0);
 
   return (
     <div className="flex flex-col gap-8">
@@ -106,6 +108,19 @@ export default async function AdminHomePage() {
                 <p className="pb-1 text-sm text-muted-foreground">Onay bekleyen seans, temsilcisiz ekip ya da askıdaki hesap yok.</p>
               ) : (
                 <ul className="-mx-2 flex flex-col">
+                  {uploadsAtRisk ? (
+                    <li className="flex items-start gap-3 rounded-lg px-2 py-2" role="alert">
+                      <span className="grid size-7 shrink-0 place-items-center rounded-md bg-magenta/10 text-magenta-soft" aria-hidden>
+                        <HardDriveDownload className="size-3.5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium">Yüklenen dosyalar kalıcı değil</span>
+                        <span className="block text-xs text-subtle">
+                          Ödev dosyaları ve profil fotoğrafları her dağıtımda silinir. hPanel&apos;de S3_* (Cloudflare R2) ya da uygulama klasörünün dışında mutlak bir UPLOADS_DIR ayarlayın.
+                        </span>
+                      </span>
+                    </li>
+                  ) : null}
                   {o.pendingSessions.map((p) => (
                     <li key={p.id}>
                       <Link href="/admin/mentors" className={rowClass}>
