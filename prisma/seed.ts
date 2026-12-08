@@ -30,7 +30,7 @@ interface DemoUser {
   role: Role;
   name: string;
   surname: string;
-  profile: { title: string; bio?: string; expertiseArea?: string; goals?: string; meetingUrl?: string; socialLinks?: Prisma.InputJsonValue };
+  profile: { title: string; bio?: string; expertiseArea?: string; goals?: string; socialLinks?: Prisma.InputJsonValue };
 }
 
 const USERS: DemoUser[] = [
@@ -59,7 +59,6 @@ const USERS: DemoUser[] = [
       title: "Engineering Manager & Kariyer Mentoru",
       expertiseArea: "Kariyer Planlama · Sistem Tasarımı · Kod İnceleme",
       bio: "Global teknoloji şirketlerinde mühendislik liderliği ve kariyer danışmanlığı.",
-      meetingUrl: "https://meet.google.com/hed-demo-001",
       socialLinks: { linkedin: "https://www.linkedin.com" },
     },
   },

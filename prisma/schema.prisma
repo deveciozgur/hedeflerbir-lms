@@ -183,8 +183,6 @@ model Profile {
   socialLinks   Json    @default("{}")
   /// Student's personal goals — visible to mentors before a session
   goals         String? @db.Text
-  /// Mentor's default video-call room, attached to every booked appointment
-  meetingUrl    String?
   /// Okuduğu bölüm (participants); shown on person cards and in demographic reports.
   department    String?
   /// Okuduğu okul (participants)

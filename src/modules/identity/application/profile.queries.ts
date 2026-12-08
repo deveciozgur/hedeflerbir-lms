@@ -20,7 +20,6 @@ export interface OwnProfile {
   city: string;
   title: string;
   expertiseArea: string;
-  meetingUrl: string;
   socialLinks: Record<SocialNetwork, string>;
 }
 
@@ -35,7 +34,7 @@ export async function getOwnProfile(userId: string): Promise<OwnProfile> {
       role: true,
       avatarUrl: true,
       createdAt: true,
-      profile: { select: { bio: true, goals: true, school: true, department: true, city: true, title: true, expertiseArea: true, meetingUrl: true, socialLinks: true } },
+      profile: { select: { bio: true, goals: true, school: true, department: true, city: true, title: true, expertiseArea: true, socialLinks: true } },
     },
   });
   if (!user) notFound();
@@ -53,7 +52,6 @@ export async function getOwnProfile(userId: string): Promise<OwnProfile> {
     city: profile?.city ?? "",
     title: profile?.title ?? "",
     expertiseArea: profile?.expertiseArea ?? "",
-    meetingUrl: profile?.meetingUrl ?? "",
     socialLinks: links,
   };
 }
