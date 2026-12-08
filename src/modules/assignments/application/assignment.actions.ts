@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "@/server/db";
 import { ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
+import { recordAudit } from "@/server/audit";
 import { getStorage } from "@/server/storage";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { awardBadgesSafely } from "@/modules/engagement/application/badges.service";
@@ -161,6 +162,13 @@ export async function gradeSubmissionAction(input: unknown): Promise<ActionResul
     }),
   ]);
 
+  await recordAudit({
+    action: "submission.graded",
+    actorId: instructor.id,
+    targetType: "submission",
+    targetId: submission.id,
+    metadata: { assignment: submission.assignment.title, decision, score },
+  });
   if (decision === "GRADED") after(() => awardBadgesSafely([submission.studentId]));
   revalidatePath(`/instructor/assignments/${submission.assignment.id}`);
   revalidatePath("/instructor/assignments");

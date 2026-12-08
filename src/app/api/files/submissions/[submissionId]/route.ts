@@ -31,9 +31,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ subm
 
   // ?inline=1 lets the grading desk preview PDFs/images in place; other types always download.
   const preview = new URL(request.url).searchParams.get("inline") === "1" ? previewOf(submission.fileName) : null;
-  return getStorage().download(
-    submission.fileUrl,
-    submission.fileName ?? "teslim",
-    preview ? { inline: { contentType: preview.contentType, maxAgeSeconds: 300 } } : undefined,
-  );
+  try {
+    return await getStorage().download(
+      submission.fileUrl,
+      submission.fileName ?? "teslim",
+      preview ? { inline: { contentType: preview.contentType, maxAgeSeconds: 300 } } : undefined,
+    );
+  } catch (error) {
+    // The record exists but the file doesn't (local uploads are lost on every deploy until S3/R2 or an outside UPLOADS_DIR is set).
+    console.error("[files] submission file missing", { submissionId, error: error instanceof Error ? error.name : error });
+    return new Response("Dosya bulunamadı", { status: 404 });
+  }
 }

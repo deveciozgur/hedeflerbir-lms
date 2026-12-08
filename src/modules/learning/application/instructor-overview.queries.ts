@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/server/db";
-import { ownedCourseWhere } from "@/modules/learning/domain/program";
+import { ownedCourseWhere, ownsCourse } from "@/modules/learning/domain/program";
 import { parseTopics } from "../domain/trainings";
 
 export interface InstructorSubmission {
@@ -26,8 +26,11 @@ export interface InstructorNextSession {
   notes: string | null;
   meetingUrl: string | null;
   participantCount: number;
-  /** Roll calls are taken on the course page ("Oturumlar"). */
-  courseId: string;
+  /**
+   * The course page ("Oturumlar", roll calls) when the instructor owns the course; null for programme
+   * trainings, whose roll call is the quick roll call card once the class has started.
+   */
+  courseId: string | null;
 }
 
 /** The last training that has started (live now or already held), with its roster, for the quick roll call. */
@@ -89,7 +92,7 @@ export async function getInstructorOverview(instructorId: string): Promise<Instr
         scheduleDate: true,
         durationMinutes: true,
         meetingUrl: true,
-        course: { select: { id: true, _count: { select: { enrollments: true } } } },
+        course: { select: { id: true, slug: true, instructorId: true, _count: { select: { enrollments: true } } } },
       },
     }),
     db.courseSession.findFirst({
@@ -146,7 +149,7 @@ export async function getInstructorOverview(instructorId: string): Promise<Instr
           notes: first.description,
           meetingUrl: first.meetingUrl,
           participantCount: first.course._count.enrollments,
-          courseId: first.course.id,
+          courseId: ownsCourse(first.course, instructorId) ? first.course.id : null,
         }
       : null,
     rollCall: started

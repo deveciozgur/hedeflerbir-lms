@@ -15,7 +15,16 @@ export const AUDIT_ACTIONS = {
   "enrollment.removed": "Kayıt silindi",
   "curriculum.module_deleted": "Bölüm silindi",
   "curriculum.lesson_deleted": "Ders silindi",
+  "training.created": "Canlı eğitim oluşturuldu",
+  "training.updated": "Canlı eğitim güncellendi",
   "training.deleted": "Canlı eğitim silindi",
+  "attendance.saved": "Yoklama kaydedildi",
+  "submission.graded": "Teslim değerlendirildi",
+  "appointment.scheduled": "Mentorluk seansı planlandı",
+  "appointment.approved": "Mentorluk seansı onaylandı",
+  "appointment.cancelled": "Mentorluk seansı iptal edildi",
+  "appointment.completed": "Mentorluk seansı tamamlandı",
+  "auth.password_changed": "Şifre değiştirildi",
   "badge.awarded": "Rozet verildi",
   "badge.revoked": "Rozet geri alındı",
   "team.changed": "Takım güncellendi",
@@ -30,9 +39,14 @@ export const AUDIT_FILTERS = [
   { value: "all", label: "Tümü", prefix: "" },
   { value: "auth", label: "Giriş", prefix: "auth." },
   { value: "user", label: "Kullanıcı", prefix: "user." },
+  { value: "learning", label: "Eğitim", prefix: "" },
+  { value: "mentoring", label: "Mentorluk", prefix: "appointment." },
   { value: "deletion", label: "Silme", prefix: "" },
 ] as const;
 export type AuditFilter = (typeof AUDIT_FILTERS)[number]["value"];
+
+/** Trainings, roll calls and grading: what completion %, badges and reports are built on. */
+export const LEARNING_ACTIONS: AuditAction[] = ["training.created", "training.updated", "training.deleted", "attendance.saved", "submission.graded"];
 
 export const DELETION_ACTIONS: AuditAction[] = ["enrollment.removed", "curriculum.module_deleted", "curriculum.lesson_deleted", "training.deleted"];
 
@@ -42,6 +56,7 @@ export function auditTone(action: string): "destructive" | "warning" | "success"
   if (DELETION_ACTIONS.includes(action as AuditAction) || action === "user.deactivated" || action === "user.role_changed" || action === "user.password_reset_by_admin") {
     return "warning";
   }
-  if (action === "auth.login_success" || action === "user.activated") return "success";
+  if (action === "appointment.cancelled") return "warning";
+  if (action === "auth.login_success" || action === "user.activated" || action === "appointment.approved" || action === "appointment.completed") return "success";
   return "outline";
 }

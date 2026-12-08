@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "@/server/db";
 import { ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
+import { recordAudit } from "@/server/audit";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { awardBadgesSafely } from "@/modules/engagement/application/badges.service";
 import { COMPLETION_RULE } from "../domain/lessons";
@@ -237,6 +238,14 @@ export async function saveAttendanceAction(input: unknown): Promise<ActionResult
     ),
   );
 
+  const count = (status: string) => records.filter((r) => r.status === status).length;
+  await recordAudit({
+    action: "attendance.saved",
+    actorId: user.id,
+    targetType: "session",
+    targetId: session.id,
+    metadata: { present: count("PRESENT"), absent: count("ABSENT"), excused: count("EXCUSED") },
+  });
   after(() => awardBadgesSafely(records.filter((r) => r.status === "PRESENT").map((r) => r.studentId)));
   revalidatePath(`/instructor/courses/${session.course.id}`);
   revalidatePath("/instructor"); // dashboard quick roll call

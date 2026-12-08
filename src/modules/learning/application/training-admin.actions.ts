@@ -31,7 +31,7 @@ async function parseTraining(input: unknown) {
 }
 
 export async function createTrainingAction(input: unknown): Promise<ActionResult<{ id: string }>> {
-  await requireRole("ADMIN");
+  const admin = await requireRole("ADMIN");
   const fields = await parseTraining(input);
   if (!fields.ok) return fields;
 
@@ -58,18 +58,20 @@ export async function createTrainingAction(input: unknown): Promise<ActionResult
   await db.notification.createMany({
     data: enrolled.map(({ studentId }) => ({ userId: studentId, type: "SYSTEM" as const, title: "Yeni canlı eğitim", body: fields.data.title, href: `/trainings/${training.id}` })),
   });
+  await recordAudit({ action: "training.created", actorId: admin.id, targetType: "session", targetId: training.id, metadata: { title: fields.data.title } });
   revalidateTrainings();
   return ok(training);
 }
 
 export async function updateTrainingAction(sessionId: unknown, input: unknown): Promise<ActionResult> {
-  await requireRole("ADMIN");
+  const admin = await requireRole("ADMIN");
   const fields = await parseTraining(input);
   if (!fields.ok) return fields;
   const existing = await db.courseSession.findUnique({ where: { id: String(sessionId) }, select: { id: true } });
   if (!existing) return fail("Eğitim bulunamadı.");
 
   await db.courseSession.update({ where: { id: existing.id }, data: fields.data });
+  await recordAudit({ action: "training.updated", actorId: admin.id, targetType: "session", targetId: existing.id, metadata: { title: fields.data.title } });
   revalidateTrainings();
   return ok(undefined);
 }

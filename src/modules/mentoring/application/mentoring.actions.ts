@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db, isRestrictViolation } from "@/server/db";
 import { requireRole } from "@/server/auth/guards";
+import { recordAudit } from "@/server/audit";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { awardBadgesSafely } from "@/modules/engagement/application/badges.service";
 import { formatDateTime } from "@/lib/format";
@@ -130,7 +131,7 @@ const contactOf = (team: NonNullable<Awaited<ReturnType<typeof teamWithContact>>
  * only see it (and get notified) once an admin approves it.
  */
 export async function bookForTeamAction(input: unknown): Promise<ActionResult<{ appointmentId: string }>> {
-  await requireRole("ADMIN");
+  const admin = await requireRole("ADMIN");
 
   const parsed = teamBookingSchema.safeParse(input);
   if (!parsed.success) return fail("Lütfen alanları kontrol edin.", z.flattenError(parsed.error).fieldErrors);
@@ -182,6 +183,13 @@ export async function bookForTeamAction(input: unknown): Promise<ActionResult<{ 
     throw error;
   }
 
+  await recordAudit({
+    action: "appointment.scheduled",
+    actorId: admin.id,
+    targetType: "appointment",
+    targetId: appointmentId,
+    metadata: { team: team.name, mentorId: slot.mentor.id, startTime: slot.startTime.toISOString() },
+  });
   revalidateMentoring();
   return ok({ appointmentId });
 }
@@ -194,7 +202,7 @@ class SessionClashError extends Error {}
  * open slots are closed so nobody else can be booked on top of it.
  */
 export async function scheduleSessionAction(input: unknown): Promise<ActionResult<{ appointmentId: string }>> {
-  await requireRole("ADMIN");
+  const admin = await requireRole("ADMIN");
   const parsed = sessionScheduleSchema.safeParse(input);
   if (!parsed.success) return fail("Lütfen alanları kontrol edin.", z.flattenError(parsed.error).fieldErrors);
 
@@ -256,13 +264,20 @@ export async function scheduleSessionAction(input: unknown): Promise<ActionResul
     throw error;
   }
 
+  await recordAudit({
+    action: "appointment.scheduled",
+    actorId: admin.id,
+    targetType: "appointment",
+    targetId: appointmentId,
+    metadata: { team: team.name, mentorId: mentor.id, startTime: start.toISOString() },
+  });
   revalidateMentoring();
   return ok({ appointmentId });
 }
 
 /** "Onayla": PENDING → CONFIRMED. From now on the mentor and every team member see it and are notified. */
 export async function approveAppointmentAction(appointmentId: unknown): Promise<ActionResult> {
-  await requireRole("ADMIN");
+  const admin = await requireRole("ADMIN");
   const id = appointmentIdSchema.safeParse(appointmentId);
   if (!id.success) return fail("Geçersiz seans.");
 
@@ -287,6 +302,13 @@ export async function approveAppointmentAction(appointmentId: unknown): Promise<
 
   const { count } = await db.appointment.updateMany({ where: { id: appointment.id, status: "PENDING" }, data: { status: "CONFIRMED", approvedAt: new Date() } });
   if (count === 0) return fail("Seans az önce güncellendi; sayfayı yenileyin.");
+  await recordAudit({
+    action: "appointment.approved",
+    actorId: admin.id,
+    targetType: "appointment",
+    targetId: appointment.id,
+    metadata: { team: appointment.team?.name ?? null, mentorId: appointment.mentor.id, startTime: appointment.slot.startTime.toISOString() },
+  });
 
   const when = formatDateTime(appointment.slot.startTime);
   const memberIds = appointment.team?.members.map((m) => m.id) ?? [appointment.student.id];
@@ -369,6 +391,13 @@ export async function cancelAppointmentAction(appointmentId: unknown): Promise<A
     return true;
   });
   if (!cancelled) return fail("Seans az önce güncellendi; sayfayı yenileyin.");
+  await recordAudit({
+    action: "appointment.cancelled",
+    actorId: user.id,
+    targetType: "appointment",
+    targetId: appointment.id,
+    metadata: { from: appointment.status, by: user.role, startTime: appointment.slot.startTime.toISOString() },
+  });
 
   if (announced) after(() =>
     sendAppointmentCancelledEmail(
@@ -411,6 +440,13 @@ export async function completeAppointmentAction(appointmentId: unknown): Promise
     return true;
   });
   if (!completed) return fail("Seans az önce güncellendi; sayfayı yenileyin.");
+  await recordAudit({
+    action: "appointment.completed",
+    actorId: user.id,
+    targetType: "appointment",
+    targetId: appointment.id,
+    metadata: { attendees: attendees.length, startTime: appointment.slot.startTime.toISOString() },
+  });
   after(() => awardBadgesSafely(attendees));
   revalidateMentoring();
   return ok(undefined);

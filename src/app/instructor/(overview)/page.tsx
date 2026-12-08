@@ -128,11 +128,13 @@ export default async function InstructorOverviewPage() {
                         </a>
                       </Button>
                     ) : null}
-                    <Button asChild size="sm" variant="outline">
-                      <Link href={`/instructor/courses/${next.courseId}`}>
-                        <ClipboardList aria-hidden /> Yoklama
-                      </Link>
-                    </Button>
+                    {next.courseId ? (
+                      <Button asChild size="sm" variant="outline">
+                        <Link href={`/instructor/courses/${next.courseId}`}>
+                          <ClipboardList aria-hidden /> Yoklama
+                        </Link>
+                      </Button>
+                    ) : null}
                     <Button asChild size="sm" variant="outline">
                       <Link href="/instructor/students">
                         <Users aria-hidden /> Katılımcılar <span className="font-mono text-xs tabular-nums text-subtle">{next.participantCount}</span>

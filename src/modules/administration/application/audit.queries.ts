@@ -2,7 +2,7 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/server/db";
 import { fullName } from "@/lib/utils";
-import { DELETION_ACTIONS, type AuditFilter } from "../domain/audit";
+import { DELETION_ACTIONS, LEARNING_ACTIONS, type AuditFilter } from "../domain/audit";
 
 export const AUDIT_PAGE_SIZE = 50;
 
@@ -23,6 +23,10 @@ const whereFor = (filter: AuditFilter): Prisma.AuditLogWhereInput => {
       return { action: { startsWith: "auth." } };
     case "user":
       return { action: { startsWith: "user." } };
+    case "learning":
+      return { action: { in: LEARNING_ACTIONS } };
+    case "mentoring":
+      return { action: { startsWith: "appointment." } };
     case "deletion":
       return { action: { in: DELETION_ACTIONS } };
     default:

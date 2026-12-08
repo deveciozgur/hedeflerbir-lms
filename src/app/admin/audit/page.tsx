@@ -41,7 +41,27 @@ function describe(action: string, metadata: Record<string, unknown>): string | n
       return `${str("created") ?? 0} oluşturuldu, ${str("skippedExisting") ?? 0} atlandı`;
     case "curriculum.module_deleted":
     case "curriculum.lesson_deleted":
+    case "training.created":
+    case "training.updated":
+    case "training.deleted":
       return str("title");
+    case "attendance.saved":
+      return [`${str("present") ?? 0} katıldı`, `${str("absent") ?? 0} katılmadı`, str("excused") && str("excused") !== "0" ? `${str("excused")} mazeretli` : null].filter(Boolean).join(", ");
+    case "submission.graded":
+      return [str("assignment"), str("decision") === "GRADED" ? `puan ${str("score") ?? "-"}` : "revizyon istendi"].filter(Boolean).join(" · ");
+    case "appointment.scheduled":
+    case "appointment.approved":
+    case "appointment.cancelled":
+    case "appointment.completed": {
+      const start = str("startTime");
+      const parts = [
+        str("team"),
+        start ? formatDateTime(new Date(start)) : null,
+        action === "appointment.cancelled" && str("from") === "PENDING" ? "onay beklerken" : null,
+        action === "appointment.completed" && str("attendees") ? `${str("attendees")} katılımcı` : null,
+      ];
+      return parts.filter(Boolean).join(" · ") || null;
+    }
     default:
       return null;
   }
@@ -66,7 +86,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Denetim Kayıtları"
-        description={`Girişler, rol değişiklikleri, içe aktarmalar ve silme işlemleri. Son 24 saatte ${failedLogins} başarısız giriş denemesi.`}
+        description={`Girişler, hesap değişiklikleri, eğitim ve yoklama, notlar, mentorluk seansları ve silme işlemleri. Son 24 saatte ${failedLogins} başarısız giriş denemesi.`}
       />
       <SegmentedLinks label="Kayıt türü" value={filter} options={AUDIT_FILTERS.map((f) => ({ value: f.value, label: f.label, href: href({ filter: f.value }) }))} />
 
