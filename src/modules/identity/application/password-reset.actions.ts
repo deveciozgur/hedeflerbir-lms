@@ -1,6 +1,7 @@
 "use server";
 
 import { after } from "next/server";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
@@ -8,6 +9,7 @@ import { db } from "@/server/db";
 import { generateToken, hashToken } from "@/server/auth/tokens";
 import { recordAudit } from "@/server/audit";
 import { emailDeliverySkipped } from "@/server/email";
+import { clientIp, loginThrottle } from "@/server/auth/login-throttle";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import {
   canRequestReset,
@@ -19,7 +21,7 @@ import {
   tokenState,
   TOKEN_STATE_MESSAGES,
 } from "../domain/password-reset";
-import { maskEmail } from "../domain/login-throttle";
+import { LOGIN_THROTTLE_LIMITS, maskEmail, RESET_REQUESTS_LOCKED_MESSAGE } from "../domain/login-throttle";
 import { PORTAL_LOGIN_PATH, portalFor } from "../domain/role";
 import { sendPasswordChangedEmail, sendPasswordResetEmail } from "./password-reset.emails";
 
@@ -75,6 +77,19 @@ export async function requestPasswordResetAction(input: unknown): Promise<Action
   if (!parsed.success) return fail("Lütfen alanları kontrol edin.", z.flattenError(parsed.error).fieldErrors);
 
   const { email } = parsed.data;
+
+  // Per-IP cap on top of the per-account hourly limit: one client cycling through addresses can't flood inboxes.
+  // Every request counts (not only failures), and the answer never depends on whether the account exists.
+  const ip = clientIp({ headers: await headers() });
+  if (ip) {
+    const key = `reset-request:${ip}`;
+    if (loginThrottle.isLocked(key, LOGIN_THROTTLE_LIMITS.resetRequestIp)) return fail(RESET_REQUESTS_LOCKED_MESSAGE);
+    if (loginThrottle.recordFailure(key, LOGIN_THROTTLE_LIMITS.resetRequestIp)) {
+      console.warn(`[password-reset] request limit reached for one client (last address ${maskEmail(email)})`);
+      await recordAudit({ action: "auth.login_locked", actorEmail: maskEmail(email), metadata: { by: "reset_request" } });
+    }
+  }
+
   if (emailDeliverySkipped()) {
     // No provider configured: a link would never arrive. Say so instead of promising an e-mail.
     console.error(`[password-reset] no e-mail provider (SMTP_HOST or RESEND_API_KEY) is set; reset for ${maskEmail(email)} cannot be e-mailed`);

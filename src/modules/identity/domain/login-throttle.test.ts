@@ -52,3 +52,18 @@ describe("maskEmail", () => {
     expect(maskEmail("not-an-email")).toBe("***");
   });
 });
+
+describe("password reset request throttle", () => {
+  it("accepts 10 requests per client IP, then refuses until the window passes", () => {
+    let clock = 0;
+    const throttle = createLoginThrottle({ now: () => clock });
+    const key = "reset-request:203.0.113.7";
+    const limit = LOGIN_THROTTLE_LIMITS.resetRequestIp;
+    for (let i = 1; i < limit; i++) expect(throttle.recordFailure(key, limit)).toBe(false);
+    expect(throttle.recordFailure(key, limit)).toBe(true);
+    expect(throttle.isLocked(key, limit)).toBe(true);
+    expect(throttle.isLocked("reset-request:198.51.100.1", limit)).toBe(false);
+    clock += 15 * 60_000 + 1;
+    expect(throttle.isLocked(key, limit)).toBe(false);
+  });
+});

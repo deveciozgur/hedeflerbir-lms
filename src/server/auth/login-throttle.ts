@@ -7,7 +7,7 @@ const globalForThrottle = globalThis as unknown as { loginThrottle?: LoginThrott
 export const loginThrottle: LoginThrottle = (globalForThrottle.loginThrottle ??= createLoginThrottle());
 
 /** Client IP from the proxy headers (Hostinger sits behind a reverse proxy), or null if unknown. */
-export function clientIp(request: Request | undefined): string | null {
+export function clientIp(request: { headers: Headers } | undefined): string | null {
   const forwarded = request?.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return forwarded || request?.headers.get("x-real-ip")?.trim() || null;
 }

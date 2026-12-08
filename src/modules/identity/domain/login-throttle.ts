@@ -14,9 +14,13 @@ export const LOGIN_THROTTLE_LIMITS = {
   ip: 30,
   /** Wrong "current password" entries per signed-in account on the profile page (a stolen session guessing the password). */
   passwordChange: 5,
+  /** "Şifremi unuttum" requests per client IP (one person trying many addresses floods inboxes and the mail server). */
+  resetRequestIp: 10,
 } as const;
 
 export const LOGIN_LOCKED_MESSAGE = "Çok fazla başarısız giriş denemesi. Lütfen 15 dakika sonra tekrar deneyin.";
+
+export const RESET_REQUESTS_LOCKED_MESSAGE = "Çok fazla şifre sıfırlama isteği gönderildi. Lütfen 15 dakika sonra tekrar deneyin.";
 
 export const PASSWORD_CHANGE_LOCKED_MESSAGE = "Mevcut şifre çok kez hatalı girildi. Lütfen 15 dakika sonra tekrar deneyin.";
 

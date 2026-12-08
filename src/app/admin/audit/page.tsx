@@ -10,6 +10,7 @@ import { SegmentedLinks } from "@/components/ui/segmented-links";
 import { formatDateTime } from "@/lib/format";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { AUDIT_PAGE_SIZE, failedLoginsLastDay, listAuditLogs } from "@/modules/administration/application/audit.queries";
+import { TICKET_STATUS_LABELS, type TicketStatus } from "@/modules/administration/domain/support";
 import { AUDIT_ACTIONS, AUDIT_FILTERS, auditTone, isAuditAction, type AuditFilter } from "@/modules/administration/domain/audit";
 
 export const metadata: Metadata = { title: "Denetim Kayıtları" };
@@ -30,7 +31,7 @@ function describe(action: string, metadata: Record<string, unknown>): string | n
     case "auth.login_failed":
       return REASON_LABELS[str("reason") ?? ""] ?? null;
     case "auth.login_locked":
-      return str("by") === "ip" ? "IP adresi 15 dakika kilitlendi" : str("by") === "password_change" ? "profilden şifre değiştirme 15 dakika kilitlendi" : "e-posta 15 dakika kilitlendi";
+      return str("by") === "ip" ? "IP adresi 15 dakika kilitlendi" : str("by") === "password_change" ? "profilden şifre değiştirme 15 dakika kilitlendi" : str("by") === "reset_request" ? "şifre sıfırlama istekleri 15 dakika durduruldu" : "e-posta 15 dakika kilitlendi";
     case "user.role_changed":
       return [`${str("from")} → ${str("to")}`, team].filter(Boolean).join(" · ");
     case "user.deactivated":
@@ -58,6 +59,10 @@ function describe(action: string, metadata: Record<string, unknown>): string | n
       ]
         .filter(Boolean)
         .join(" · ");
+    case "support.status_changed": {
+      const label = (key: string) => TICKET_STATUS_LABELS[str(key) as TicketStatus] ?? str(key);
+      return [str("subject"), `${label("from")} → ${label("to")}`].filter(Boolean).join(" · ");
+    }
     case "submission.graded":
       return [str("assignment"), str("decision") === "GRADED" ? `puan ${str("score") ?? "-"}` : "revizyon istendi"].filter(Boolean).join(" · ");
     case "appointment.scheduled":
