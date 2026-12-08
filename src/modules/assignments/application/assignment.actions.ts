@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/server/db";
-import { notifiableEnrollmentWhere, ownedCourseWhere } from "@/modules/learning/domain/program";
+import { participantEnrollmentWhere, ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
 import { getStorage } from "@/server/storage";
@@ -91,7 +91,7 @@ export async function createAssignmentAction(input: unknown): Promise<ActionResu
 
   const course = await db.course.findFirst({
     where: { id: parsed.data.courseId, ...ownedCourseWhere(instructor.id) },
-    select: { id: true, enrollments: { where: notifiableEnrollmentWhere, select: { studentId: true } } },
+    select: { id: true, enrollments: { where: participantEnrollmentWhere, select: { studentId: true } } },
   });
   if (!course) return fail("Bu eğitim için ödev tanımlama yetkiniz yok.");
 

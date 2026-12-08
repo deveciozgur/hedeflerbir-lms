@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/server/db";
 import { recordId } from "@/lib/ids";
-import { notifiableEnrollmentWhere, ownedCourseWhere } from "@/modules/learning/domain/program";
+import { participantEnrollmentWhere, ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
@@ -148,7 +148,7 @@ const revalidateCourse = (courseId: string) => {
 };
 
 async function notifyRecordingPublished(courseId: string, slug: string, sessionTitle: string) {
-  const enrollments = await db.enrollment.findMany({ where: { courseId, ...notifiableEnrollmentWhere }, select: { studentId: true } });
+  const enrollments = await db.enrollment.findMany({ where: { courseId, ...participantEnrollmentWhere }, select: { studentId: true } });
   await db.notification.createMany({
     data: enrollments.map(({ studentId }) => ({
       userId: studentId,

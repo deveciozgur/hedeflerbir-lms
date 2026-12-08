@@ -56,7 +56,7 @@ export default async function AdminTrainingsPage() {
                         {training.programTitle} ·{" "}
                         {training.rollTaken ? (
                           <span className="font-mono tabular-nums">
-                            {training.present}/{training.enrolled} katıldı
+                            {training.present}/{training.attendance.length} katıldı
                           </span>
                         ) : started ? (
                           <span className="text-warning">Yoklama alınmadı</span>

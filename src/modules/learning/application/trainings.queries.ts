@@ -7,6 +7,7 @@ import { badgeByCode } from "@/modules/engagement/domain/badges";
 import type { SubmissionStatus } from "@/modules/assignments/domain/submission-status";
 import { parseResources, type SessionResource } from "../domain/resources";
 import { parseTopics, trainingCompletion } from "../domain/trainings";
+import { participantEnrollmentWhere } from "../domain/program";
 
 const trainingSelect = {
   id: true,
@@ -170,9 +171,9 @@ export async function getAdminTrainings(): Promise<AdminTrainingCard[]> {
         select: {
           title: true,
           instructor: { select: { id: true, name: true, surname: true, avatarUrl: true } },
-          _count: { select: { enrollments: true } },
+          _count: { select: { enrollments: { where: participantEnrollmentWhere } } },
           enrollments: {
-            where: { student: { isActive: true } },
+            where: participantEnrollmentWhere,
             orderBy: { student: { name: "asc" } },
             select: { student: { select: { id: true, name: true, surname: true, avatarUrl: true } } },
           },

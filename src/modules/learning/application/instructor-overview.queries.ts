@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/server/db";
-import { ownedCourseWhere, ownsCourse } from "@/modules/learning/domain/program";
+import { ownedCourseWhere, ownsCourse, participantEnrollmentWhere } from "@/modules/learning/domain/program";
 import { parseTopics } from "../domain/trainings";
 
 export interface InstructorSubmission {
@@ -106,7 +106,7 @@ export async function getInstructorOverview(instructorId: string): Promise<Instr
         course: {
           select: {
             enrollments: {
-              where: { student: { isActive: true } },
+              where: participantEnrollmentWhere,
               orderBy: { student: { name: "asc" } },
               select: { student: { select: { id: true, name: true, surname: true, avatarUrl: true } } },
             },

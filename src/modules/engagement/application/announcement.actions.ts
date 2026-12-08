@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/server/db";
-import { notifiableEnrollmentWhere, ownedCourseWhere } from "@/modules/learning/domain/program";
+import { participantEnrollmentWhere, ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
@@ -23,7 +23,7 @@ export async function createAnnouncementAction(input: unknown): Promise<ActionRe
   const course = courseId
     ? await db.course.findFirst({
         where: { id: courseId, ...(user.role === "INSTRUCTOR" ? ownedCourseWhere(user.id) : {}) },
-        select: { id: true, slug: true, enrollments: { where: notifiableEnrollmentWhere, select: { studentId: true } } },
+        select: { id: true, slug: true, enrollments: { where: participantEnrollmentWhere, select: { studentId: true } } },
       })
     : null;
   if (courseId && !course) return fail("Bu eğitim için duyuru yetkiniz yok.");
