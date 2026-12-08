@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAccessArea, homeFor, resolveAccess } from "./access-policy";
+import { canAccessArea, homeFor, resolveAccess, safeCallbackPath } from "./access-policy";
 
 describe("resolveAccess", () => {
   it("sends anonymous visitors to the right portal with a callback", () => {
@@ -42,5 +42,27 @@ describe("homeFor / canAccessArea", () => {
     expect(homeFor("STUDENT")).toBe("/dashboard");
     expect(canAccessArea("admin", "ADMIN")).toBe(true);
     expect(canAccessArea("admin", "INSTRUCTOR")).toBe(false);
+  });
+});
+
+describe("safeCallbackPath", () => {
+  it("keeps same-origin paths with their query and hash", () => {
+    expect(safeCallbackPath("/dashboard")).toBe("/dashboard");
+    expect(safeCallbackPath("/trainings/abc?tab=odev#yukle")).toBe("/trainings/abc?tab=odev#yukle");
+  });
+
+  it("rejects anything that resolves to another host", () => {
+    const backslash = "/" + String.fromCharCode(92) + "evil.example/dashboard";
+    expect(safeCallbackPath(backslash)).toBeNull();
+    expect(safeCallbackPath("//evil.example/dashboard")).toBeNull();
+    expect(safeCallbackPath("/	/evil.example")).toBeNull();
+    expect(safeCallbackPath("https://evil.example/dashboard")).toBeNull();
+    expect(safeCallbackPath("javascript:alert(1)")).toBeNull();
+  });
+
+  it("rejects empty and relative values", () => {
+    expect(safeCallbackPath(undefined)).toBeNull();
+    expect(safeCallbackPath("")).toBeNull();
+    expect(safeCallbackPath("dashboard")).toBeNull();
   });
 });

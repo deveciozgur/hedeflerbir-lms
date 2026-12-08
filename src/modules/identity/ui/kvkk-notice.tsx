@@ -2,6 +2,7 @@
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { cn, focusRing } from "@/lib/utils";
+import { KVKK_NOTICE } from "../domain/kvkk";
 
 type Block = { kind: "p"; text: string } | { kind: "ul" | "ol"; items: string[] };
 
@@ -179,7 +180,7 @@ export function KvkkDialogLink() {
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Kişisel Verilerin Korunması ve İşlenmesi Genel Aydınlatma Metni</DialogTitle>
-          <DialogDescription>HedeflerBir, 6698 sayılı KVKK kapsamında</DialogDescription>
+          <DialogDescription>HedeflerBir, 6698 sayılı KVKK kapsamında · Metin tarihi: {KVKK_NOTICE.label}</DialogDescription>
         </DialogHeader>
         <div className="flex max-h-[60dvh] flex-col gap-5 overflow-y-auto pr-1 text-sm leading-relaxed">
           {SECTIONS.map((section) => (

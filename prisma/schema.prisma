@@ -120,7 +120,12 @@ model User {
   /// Set when an admin hands out a temporary password (single create / CSV import); cleared on any password change.
   mustChangePassword Boolean   @default(false)
   /// Last time the user ticked the KVKK açık rıza box on a login form.
+  /// Latest login's KVKK consent (every login re-confirms it).
   kvkkConsentAt      DateTime?
+  /// KVKK_NOTICE.version of the notice agreed to at that login.
+  kvkkConsentVersion String?
+  /// First recorded consent; null for accounts that last signed in before this was tracked (8 Dec 2026).
+  kvkkFirstConsentAt DateTime?
   teamId             String?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt

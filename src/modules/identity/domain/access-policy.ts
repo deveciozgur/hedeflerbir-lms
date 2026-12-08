@@ -63,5 +63,23 @@ export function resolveAccess(pathname: string, role: Role | undefined): AccessD
   return area.roles.includes(role) ? allow : redirect(homeFor(role));
 }
 
+const PROBE_ORIGIN = "http://app.invalid";
+
+/**
+ * The same-origin path in an untrusted `callbackUrl`, or null. Resolved the way a browser resolves it, then the
+ * origin is compared: string checks miss inputs like "/\evil.example" (a backslash counts as a slash, so that
+ * is another host). Returns the normalised path, never the raw input.
+ */
+export function safeCallbackPath(value: string | null | undefined): string | null {
+  if (!value || !value.startsWith("/")) return null;
+  let url: URL;
+  try {
+    url = new URL(value, PROBE_ORIGIN);
+  } catch {
+    return null;
+  }
+  return url.origin === PROBE_ORIGIN ? `${url.pathname}${url.search}${url.hash}` : null;
+}
+
 export const canAccessArea = (area: Area, role: Role): boolean =>
   (AREAS[area].roles as readonly Role[]).includes(role);

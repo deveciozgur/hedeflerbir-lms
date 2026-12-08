@@ -6,7 +6,7 @@ import { z } from "zod";
 import { db } from "@/server/db";
 import { signIn, signOut } from "@/server/auth";
 import { fail, type ActionResult } from "@/lib/action-result";
-import { homeFor, resolveAccess } from "../domain/access-policy";
+import { homeFor, resolveAccess, safeCallbackPath } from "../domain/access-policy";
 import { loginSchema } from "../domain/credentials";
 import { LOGIN_LOCKED_MESSAGE, maskEmail } from "../domain/login-throttle";
 import type { Portal, Role } from "../domain/role";
@@ -25,8 +25,8 @@ const ERROR_MESSAGES: Record<string, string> = {
  * keeps the address bar in sync with the page.
  */
 function destinationFor(role: Role, callbackUrl: string | undefined): string {
-  const safe = callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : null;
-  if (safe && safe !== "/" && resolveAccess(new URL(safe, "http://x").pathname, role).type === "allow") return safe;
+  const safe = safeCallbackPath(callbackUrl);
+  if (safe && safe !== "/" && resolveAccess(new URL(safe, "http://app.invalid").pathname, role).type === "allow") return safe;
   return homeFor(role);
 }
 

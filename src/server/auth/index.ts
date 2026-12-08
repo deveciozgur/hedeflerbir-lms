@@ -6,6 +6,7 @@ import { recordAudit } from "@/server/audit";
 import { credentialsSchema, portalSchema } from "@/modules/identity/domain/credentials";
 import { canUsePortal } from "@/modules/identity/domain/role";
 import { LOGIN_THROTTLE_LIMITS, maskEmail } from "@/modules/identity/domain/login-throttle";
+import { KVKK_NOTICE } from "@/modules/identity/domain/kvkk";
 import { authConfig } from "./auth.config";
 import { clientIp, loginThrottle } from "./login-throttle";
 
@@ -32,6 +33,13 @@ export class ConsentRequiredError extends CredentialsSignin {
  * or not migrated, or AUTH_SECRET is missing. E-mails are masked (KVKK); the audit log keeps the full address.
  */
 const authLog = (event: string, details: Record<string, unknown>) => console.error(`[auth] ${event}`, details);
+
+/**
+ * Compared against when the account doesn't exist or has no password yet, so every failed login costs one
+ * bcrypt round (cost 12, like real hashes) and the response time doesn't reveal whether an e-mail is registered.
+ * Hash of a random throwaway string; nothing can match it in practice.
+ */
+const DUMMY_PASSWORD_HASH = "$2b$12$RS/ly0t91rpm.dI0qVn9FuW/i.yNJZ/o0zSKs6BeaCnxsahJq8I0G";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -71,11 +79,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           authLog("locked out", { email: masked });
           throw new LoginLockedError();
         }
-        const countFailure = async () => {
+        // `auditEmail` is masked for addresses with no account: the audit log keeps no personal data of people
+        // who never registered (KVKK data minimisation); registered accounts keep the full address.
+        const countFailure = async (auditEmail: string) => {
           const emailLocked = loginThrottle.recordFailure(emailKey, LOGIN_THROTTLE_LIMITS.email);
           const ipLocked = ipKey ? loginThrottle.recordFailure(ipKey, LOGIN_THROTTLE_LIMITS.ip) : false;
           if (emailLocked || ipLocked) {
-            await recordAudit({ action: "auth.login_locked", actorEmail: email, metadata: { by: emailLocked ? "email" : "ip", portal: portal.data } });
+            await recordAudit({ action: "auth.login_locked", actorEmail: auditEmail, metadata: { by: emailLocked ? "email" : "ip", portal: portal.data } });
           }
         };
 
@@ -84,21 +94,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           // Case-insensitive: every write path lowercases, but older or hand-edited rows may not be.
           user = await db.user.findFirst({
             where: { email: { equals: email, mode: "insensitive" } },
-            select: { id: true, email: true, name: true, surname: true, role: true, passwordHash: true, isActive: true, sessionVersion: true },
+            select: { id: true, email: true, name: true, surname: true, role: true, passwordHash: true, isActive: true, sessionVersion: true, kvkkFirstConsentAt: true },
           });
         } catch (error) {
           authLog("database lookup failed", { email: masked, error: error instanceof Error ? `${error.name}: ${error.message}` : error });
           throw error;
         }
         if (!user) {
+          await bcrypt.compare(credentials.data.password, DUMMY_PASSWORD_HASH); // same cost as a real check (timing)
           authLog("user not found", { email: masked });
-          await countFailure();
-          await recordAudit({ action: "auth.login_failed", actorEmail: email, metadata: { reason: "unknown_email", portal: portal.data } });
+          await countFailure(masked);
+          await recordAudit({ action: "auth.login_failed", actorEmail: masked, metadata: { reason: "unknown_email", portal: portal.data } });
           return null;
         }
         if (!user.passwordHash) {
+          await bcrypt.compare(credentials.data.password, DUMMY_PASSWORD_HASH);
           authLog("user has no password hash", { email: masked });
-          await countFailure();
+          await countFailure(email);
           await recordAudit({ action: "auth.login_failed", actorId: user.id, actorEmail: email, metadata: { reason: "no_password", portal: portal.data } });
           return null;
         }
@@ -108,7 +120,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           recordAudit({ action: "auth.login_failed", actorId: user.id, actorEmail: email, metadata: { reason, portal: portal.data } });
         if (!valid) {
           authLog("password mismatch", { email: masked, bcrypt: false });
-          await countFailure();
+          await countFailure(email);
           await failed("wrong_password");
           return null;
         }
@@ -123,8 +135,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           throw new PortalMismatchError();
         }
         loginThrottle.reset(emailKey);
-        await db.user.update({ where: { id: user.id }, data: { kvkkConsentAt: new Date() } });
-        await recordAudit({ action: "auth.login_success", actorId: user.id, actorEmail: email, metadata: { portal: portal.data } });
+        // Consent evidence: when, which notice version, and the first time (kept, never overwritten).
+        const consentAt = new Date();
+        await db.user.update({
+          where: { id: user.id },
+          data: { kvkkConsentAt: consentAt, kvkkConsentVersion: KVKK_NOTICE.version, kvkkFirstConsentAt: user.kvkkFirstConsentAt ?? consentAt },
+        });
+        await recordAudit({ action: "auth.login_success", actorId: user.id, actorEmail: email, metadata: { portal: portal.data, kvkkVersion: KVKK_NOTICE.version } });
 
         return { id: user.id, email: user.email, name: `${user.name} ${user.surname}`, role: user.role, sessionVersion: user.sessionVersion };
       },
