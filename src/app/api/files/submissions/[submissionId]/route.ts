@@ -1,4 +1,5 @@
 import { db } from "@/server/db";
+import { recordId } from "@/lib/ids";
 import { getSessionUser } from "@/server/auth/guards";
 import { getStorage } from "@/server/storage";
 import { previewOf } from "@/modules/assignments/domain/file-policy";
@@ -9,7 +10,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ subm
   const user = await getSessionUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
 
-  const { submissionId } = await params;
+  const submissionId = recordId((await params).submissionId);
+  // An id that can't be a record never reaches the database.
+  if (!submissionId) return new Response("Not found", { status: 404 });
   const submission = await db.submission.findUnique({
     where: { id: submissionId },
     select: {
