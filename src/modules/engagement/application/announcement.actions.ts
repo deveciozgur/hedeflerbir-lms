@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/server/db";
 import { ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
+import { recordAudit } from "@/server/audit";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { announcementInputSchema } from "../domain/announcements";
 
@@ -33,8 +34,8 @@ export async function createAnnouncementAction(input: unknown): Promise<ActionRe
       ? (await db.user.findMany({ where: { role: "STUDENT", isActive: true }, select: { id: true } })).map((u) => u.id)
       : [];
 
-  await db.$transaction([
-    db.announcement.create({ data: { ...data, courseId: course?.id ?? null, authorId: user.id } }),
+  const [announcement] = await db.$transaction([
+    db.announcement.create({ data: { ...data, courseId: course?.id ?? null, authorId: user.id }, select: { id: true } }),
     db.notification.createMany({
       data: recipients.map((userId) => ({
         userId,
@@ -45,6 +46,13 @@ export async function createAnnouncementAction(input: unknown): Promise<ActionRe
       })),
     }),
   ]);
+  await recordAudit({
+    action: "announcement.published",
+    actorId: user.id,
+    targetType: "announcement",
+    targetId: announcement.id,
+    metadata: { title: data.title, scope: course ? "course" : "platform", priority: data.priority, recipients: recipients.length },
+  });
 
   revalidatePath("/dashboard");
   revalidatePath("/courses", "layout");

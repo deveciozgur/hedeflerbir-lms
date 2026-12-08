@@ -47,6 +47,17 @@ function describe(action: string, metadata: Record<string, unknown>): string | n
       return str("title");
     case "attendance.saved":
       return [`${str("present") ?? 0} katıldı`, `${str("absent") ?? 0} katılmadı`, str("excused") && str("excused") !== "0" ? `${str("excused")} mazeretli` : null].filter(Boolean).join(", ");
+    case "assignment.created":
+      return [str("title"), str("notified") ? `${str("notified")} öğrenciye bildirildi` : null].filter(Boolean).join(" · ") || null;
+    case "announcement.published":
+      return [
+        str("title"),
+        str("scope") === "course" ? "eğitim duyurusu" : "platform duyurusu",
+        str("priority") === "HIGH" ? "önemli" : null,
+        `${str("recipients") ?? 0} kişiye bildirim`,
+      ]
+        .filter(Boolean)
+        .join(" · ");
     case "submission.graded":
       return [str("assignment"), str("decision") === "GRADED" ? `puan ${str("score") ?? "-"}` : "revizyon istendi"].filter(Boolean).join(" · ");
     case "appointment.scheduled":

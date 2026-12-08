@@ -118,6 +118,13 @@ export async function createAssignmentAction(input: unknown): Promise<ActionResu
     });
     return created;
   });
+  await recordAudit({
+    action: "assignment.created",
+    actorId: instructor.id,
+    targetType: "assignment",
+    targetId: assignment.id,
+    metadata: { title: assignment.title, dueDate: dueDate.toISOString(), notified: course.enrollments.length },
+  });
 
   revalidatePath("/instructor/assignments");
   return ok({ id: assignment.id });

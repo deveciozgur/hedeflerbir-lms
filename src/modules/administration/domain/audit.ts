@@ -28,6 +28,8 @@ export const AUDIT_ACTIONS = {
   "badge.awarded": "Rozet verildi",
   "badge.revoked": "Rozet geri alındı",
   "team.changed": "Takım güncellendi",
+  "assignment.created": "Ödev oluşturuldu",
+  "announcement.published": "Duyuru yayınlandı",
 } as const;
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;
@@ -46,7 +48,7 @@ export const AUDIT_FILTERS = [
 export type AuditFilter = (typeof AUDIT_FILTERS)[number]["value"];
 
 /** Trainings, roll calls and grading: what completion %, badges and reports are built on. */
-export const LEARNING_ACTIONS: AuditAction[] = ["training.created", "training.updated", "training.deleted", "attendance.saved", "submission.graded"];
+export const LEARNING_ACTIONS: AuditAction[] = ["training.created", "training.updated", "training.deleted", "attendance.saved", "assignment.created", "submission.graded", "announcement.published"];
 
 export const DELETION_ACTIONS: AuditAction[] = ["enrollment.removed", "curriculum.module_deleted", "curriculum.lesson_deleted", "training.deleted"];
 

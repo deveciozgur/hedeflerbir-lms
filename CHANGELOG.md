@@ -4,6 +4,7 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-08
 
+- feat(admin): "Denetim Kayıtları" (audit log) now also records published announcements ("Duyuru yayınlandı": title, programme or platform-wide, high priority, how many people were notified) and new assignments ("Ödev oluşturuldu": title and how many students were notified). Both appear under the "Eğitim" (trainings) filter.
 - chore(db): indexed the eight foreign keys that had no index (`AuditLog.actorId`, `UserBadge.badgeId`, `Announcement.authorId`, `SupportTicket.requesterId`, `AssignmentFeedback.reviewerId`, `QuizAttempt.userId`, `Certificate.courseId`, `LessonView.sessionId`; migration `20261208150000_index_foreign_keys`). Postgres doesn't index foreign keys on its own, so deleting a user, badge or course scanned these tables in full, and the audit log grows with every login. No behaviour change.
 - chore(db): dropped the unused `Profile.meetingUrl` column (migration `20261208140000_drop_profile_meeting_url`). No screen showed it: meeting links live on each mentoring session (`Appointment.meetingLink`) and each training (`CourseSession.meetingUrl`, unchanged).
 - refactor: CSV user import creates all invite links in one database write instead of one per row (up to 500), and linking an assignment lesson to an already-submitted assignment completes it for the submitters ten at a time instead of one by one. Record ids passed to server actions are now validated (`recordId` in `src/lib/ids.ts`); an invalid id gets the usual "not found" answer.
