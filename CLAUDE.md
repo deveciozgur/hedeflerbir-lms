@@ -134,7 +134,7 @@ Routes by role:
 - `next.config.ts` builds with `experimental.cpus: 1` and no webpack build worker: the shared host's process limit otherwise kills static generation with `spawn EAGAIN`. Don't remove it (`NEXT_BUILD_CPUS` overrides the count on other hosts).
 - Every route that renders a PDF must list its fonts/assets in `outputFileTracingIncludes`.
 - A failed build keeps the previous version live; confirm a deploy by hitting a route that only exists in the new code.
-- Each deploy publishes into a fresh version folder. Until `S3_*` (R2) or an absolute `UPLOADS_DIR` outside the app folder is set in hPanel, uploaded files (submissions, avatars) are lost on the next deploy. No e-mail provider is set yet either (`SMTP_*` for the own mail server, or `RESEND_API_KEY`): e-mails are skipped (invites fall back to links).
+- Each deploy publishes into a fresh version folder. Until `S3_*` (R2) or an absolute `UPLOADS_DIR` outside the app folder is set in hPanel, uploaded files (submissions, avatars) are lost on the next deploy. E-mail goes out through the own SMTP server (`SMTP_*` set in hPanel; real delivery confirmed on 8 Dec 2026); without `SMTP_HOST` or `RESEND_API_KEY` e-mails are skipped and invites fall back to links.
 
 ## Conventions
 
