@@ -306,6 +306,7 @@ model LessonView {
 
   @@id([userId, sessionId])
   @@index([userId, updatedAt])
+  @@index([sessionId])
 }
 
 /// Course outline: Course > CourseModule > Lesson. Lesson order is per module (orderIndex).
@@ -391,6 +392,7 @@ model Certificate {
   course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@unique([userId, courseId])
+  @@index([courseId])
 }
 
 // ───────────────────────────── Quizzes ─────────────────────────────
@@ -455,6 +457,7 @@ model QuizAttempt {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([quizId, userId])
+  @@index([userId])
 }
 
 model Project {
@@ -548,6 +551,7 @@ model AssignmentFeedback {
   reviewer   User?      @relation(fields: [reviewerId], references: [id], onDelete: SetNull)
 
   @@index([submissionId, createdAt])
+  @@index([reviewerId])
 }
 
 // ─────────────────────────── Mentoring ───────────────────────────
@@ -686,6 +690,7 @@ model SupportTicket {
   requester User @relation(fields: [requesterId], references: [id], onDelete: Cascade)
 
   @@index([status])
+  @@index([requesterId])
 }
 
 // ────────────────────────── Engagement ───────────────────────────
@@ -706,6 +711,7 @@ model Announcement {
 
   @@index([publishedAt])
   @@index([courseId, publishedAt])
+  @@index([authorId])
 }
 
 model Badge {
@@ -728,6 +734,7 @@ model UserBadge {
   badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
 
   @@id([userId, badgeId])
+  @@index([badgeId])
 }
 
 // ──────────────────────────── Auditing ────────────────────────────
@@ -749,4 +756,5 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([action, createdAt])
+  @@index([actorId])
 }
