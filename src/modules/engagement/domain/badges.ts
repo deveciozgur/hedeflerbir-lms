@@ -57,3 +57,18 @@ export const earnedBadgeCodes = (stats: StudentStats): string[] => BADGES.filter
 
 /** Attendance rate from live-training roll calls; excused absences don't count. null before the first roll call. */
 export const attendanceRate = (a: StudentStats["attendance"]): number | null => (a.counted ? Math.round((a.present / a.counted) * 100) : null);
+
+/**
+ * Brings a participant's held badges in line with the rules. Earned but not held → grant; held, not earned and
+ * not given by an admin → revoke (a corrected roll call takes its badge back). Admin-given (manual) badges stay.
+ */
+export function badgeChanges(
+  held: ReadonlyArray<{ code: string; manual: boolean }>,
+  earned: readonly string[],
+): { grant: string[]; revoke: string[] } {
+  const heldCodes = new Set(held.map((h) => h.code));
+  return {
+    grant: earned.filter((code) => !heldCodes.has(code)),
+    revoke: held.filter((h) => !h.manual && !earned.includes(h.code)).map((h) => h.code),
+  };
+}

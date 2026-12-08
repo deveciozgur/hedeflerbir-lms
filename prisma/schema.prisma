@@ -736,6 +736,9 @@ model UserBadge {
   userId    String
   badgeId   String
   awardedAt DateTime @default(now())
+  /// Given by an admin ("Rozet ver"): kept even when the rule no longer holds. Rule-earned badges are
+  /// revoked when the data behind them is corrected (e.g. a roll call changed to ABSENT).
+  manual    Boolean  @default(false)
 
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)

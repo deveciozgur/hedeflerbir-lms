@@ -235,13 +235,8 @@ export function TeamMentoringCard({ team, session }: { team: MyTeam | null; sess
                 {formatCountdown(session.startTime)}
               </Badge>
             </div>
-            {session.meetingLink ? (
-              <Button asChild size="sm" variant="outline" className="w-fit">
-                <a href={session.meetingLink} target="_blank" rel="noreferrer noopener">
-                  <Video aria-hidden /> Görüşme bağlantısı
-                </a>
-              </Button>
-            ) : null}
+            {/* Sessions run on external links the team receives by notification and e-mail; no join button here. */}
+            <p className="text-xs text-subtle">Görüşme bağlantısı bildirimlerinde ve takvim kaydında yer alır.</p>
           </div>
         ) : (
           <div className="flex items-start gap-3 rounded-lg border border-dashed border-border p-3">

@@ -20,7 +20,7 @@ export interface ExportTable {
   rows: Array<Record<string, CellValue>>;
 }
 
-export const DATASET_IDS = ["participants", "assignments", "attendance", "projects", "mentoring"] as const;
+export const DATASET_IDS = ["participants", "demographics", "attendance", "assignments", "mentoring", "expertise"] as const;
 export type DatasetId = (typeof DATASET_IDS)[number];
 
 export const EXPORT_FORMATS = ["csv", "xlsx", "pdf"] as const;
@@ -31,18 +31,33 @@ const col = (key: string, header: string, format: ColumnFormat = "text", width =
 export const DATASETS: Record<DatasetId, { label: string; description: string; columns: ExportColumn[]; usesDateRange: boolean }> = {
   participants: {
     label: "Katılımcı başarı raporu",
-    description: "Katılımcı başına devam, izlenen kayıt, ödev ortalaması, proje ilerlemesi ve mentor seansları.",
+    description: "Katılımcı başına katıldığı eğitim, devam oranı, ödevler, mentor seansları ve rozetler.",
     usesDateRange: false,
     columns: [
       col("name", "Ad Soyad", "text", 22),
       col("email", "E-posta", "text", 28),
-      col("courses", "Eğitimler", "text", 26),
+      col("team", "Ekip", "text", 16),
+      col("present", "Katıldığı eğitim", "number", 13),
       col("attendanceRate", "Devam oranı", "percent", 12),
-      col("watched", "İzlenen kayıt", "number", 12),
       col("submitted", "Teslim edilen ödev", "number", 14),
       col("averageScore", "Ödev ortalaması", "percent", 14),
-      col("projectProgress", "Proje ilerlemesi", "percent", 14),
       col("mentorSessions", "Tamamlanan mentor seansı", "number", 16),
+      col("badges", "Rozet", "number", 8),
+    ],
+  },
+  demographics: {
+    label: "Katılımcı demografisi",
+    description: "Katılımcıların okul, bölüm, şehir, ekip ve temsilcilik bilgileri.",
+    usesDateRange: false,
+    columns: [
+      col("name", "Ad Soyad", "text", 22),
+      col("email", "E-posta", "text", 28),
+      col("school", "Okul", "text", 24),
+      col("department", "Bölüm", "text", 22),
+      col("city", "Şehir", "text", 14),
+      col("team", "Ekip", "text", 16),
+      col("representative", "Ekip temsilcisi", "text", 12),
+      col("status", "Hesap", "text", 10),
     ],
   },
   assignments: {
@@ -75,29 +90,33 @@ export const DATASETS: Record<DatasetId, { label: string; description: string; c
       col("rate", "Devam oranı", "percent", 12),
     ],
   },
-  projects: {
-    label: "Proje ilerlemeleri",
-    description: "Proje ve katılımcı bazında tamamlanma yüzdesi ve durum.",
-    usesDateRange: false,
-    columns: [
-      col("project", "Proje", "text", 28),
-      col("name", "Katılımcı", "text", 22),
-      col("email", "E-posta", "text", 28),
-      col("progress", "İlerleme", "percent", 11),
-      col("status", "Durum", "text", 14),
-      col("endDate", "Bitiş", "datetime", 16),
-    ],
-  },
   mentoring: {
     label: "Mentorluk seansları",
-    description: "Tüm randevular: mentor, katılımcı, zaman ve durum.",
+    description: "Onaylanan ekip seansları: mentor, ekip, zaman, katılan sayısı ve sonuç.",
     usesDateRange: true,
     columns: [
       col("mentor", "Mentor", "text", 22),
-      col("student", "Katılımcı", "text", 22),
+      col("team", "Ekip", "text", 16),
+      col("contact", "Ekip temsilcisi", "text", 22),
       col("start", "Başlangıç", "datetime", 16),
       col("duration", "Süre (dk)", "number", 10),
-      col("status", "Durum", "text", 14),
+      col("attendees", "Katılan", "number", 9),
+      col("status", "Sonuç", "text", 14),
+    ],
+  },
+  expertise: {
+    label: "Eğitmen ve mentor uzmanlıkları",
+    description: "Eğitmen ve mentorların unvanı, uzmanlık alanları, verdiği eğitim ve tamamladığı seans sayısı.",
+    usesDateRange: false,
+    columns: [
+      col("name", "Ad Soyad", "text", 22),
+      col("email", "E-posta", "text", 28),
+      col("role", "Rol", "text", 10),
+      col("title", "Unvan", "text", 20),
+      col("expertise", "Uzmanlık alanları", "text", 30),
+      col("trainings", "Verdiği eğitim", "number", 12),
+      col("sessions", "Tamamlanan seans", "number", 14),
+      col("status", "Hesap", "text", 10),
     ],
   },
 };

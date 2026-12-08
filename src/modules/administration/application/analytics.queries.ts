@@ -3,6 +3,7 @@ import { db } from "@/server/db";
 import { announcedAppointmentWhere } from "@/modules/mentoring/application/appointment-scope";
 import { fullName } from "@/lib/utils";
 import { attendanceRate } from "@/modules/learning/domain/attendance";
+import { trainingCompletion } from "@/modules/learning/domain/trainings";
 import {
   activeUsersPerWeek,
   mentoringCompletionRate,
@@ -19,7 +20,6 @@ const WEEKS = 8;
 const RETENTION_WINDOW_DAYS = 14;
 const DAY = 86_400_000;
 
-
 export interface AdminAnalytics {
   totals: { students: number; instructors: number; mentors: number; courses: number };
   retention: number | null;
@@ -27,20 +27,19 @@ export interface AdminAnalytics {
   submissionRate: number | null;
   averageScore: number | null;
   mentoringCompletion: number | null;
-  /** Enrollments in lesson-based courses that reached 100% (certificate issued). */
-  courseCompletion: number | null;
-  watchHoursThisWeek: number;
+  /** Average programme progress of active participants (PRESENT / trainings in their enrolled courses). */
+  programProgress: number | null;
+  presentThisWeek: number;
   weeklyActive: Array<{ label: string; value: number }>;
-  /** Hours of video watched per week (LearningActivity). */
-  weeklyWatchHours: Array<{ label: string; value: number }>;
+  /** PRESENT roll-call entries per week (live-training attendance). */
+  weeklyPresent: Array<{ label: string; value: number }>;
   scoreBands: Array<{ label: string; value: number }>;
   mentors: Array<{ id: string; name: string; completed: number; cancelled: number; upcoming: number; completion: number | null }>;
   courses: Array<{
     id: string;
     title: string;
     enrolled: number;
-    /** Average lesson completion across enrolled students (lesson-based courses only). */
-    lessonCompletion: number | null;
+    trainings: number;
     attendance: number | null;
     submissionRate: number | null;
     averageScore: number | null;
@@ -52,15 +51,17 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
   const since = new Date(now.getTime() - WEEKS * 7 * DAY);
   const buckets = trailingWeeks(now, WEEKS);
 
-  const [roleCounts, activeStudents, courseCount, views, submissions, attendances, mentors, courses, activity, lessonEvents, quizEvents] = await Promise.all([
+  // Live-training programme only: the self-paced demo course is DRAFT and stays out of every report.
+  const published = { status: { not: "DRAFT" } } as const;
+  const [roleCounts, activeStudents, courseCount, submissions, attendances, mentors, courses] = await Promise.all([
     db.user.groupBy({ by: ["role"], where: { isActive: true }, _count: { _all: true } }),
     db.user.findMany({ where: { role: "STUDENT", isActive: true }, select: { id: true } }),
-    db.course.count(),
-    db.lessonView.findMany({ where: { updatedAt: { gt: since }, user: { role: "STUDENT" } }, select: { userId: true, updatedAt: true } }),
+    db.course.count({ where: published }),
     db.submission.findMany({
+      where: { assignment: { course: published } },
       select: { studentId: true, submittedAt: true, status: true, grade: true, assignment: { select: { maxScore: true } } },
     }),
-    db.sessionAttendance.findMany({ select: { studentId: true, status: true, session: { select: { scheduleDate: true } } } }),
+    db.sessionAttendance.findMany({ where: { session: { course: published } }, select: { studentId: true, status: true, session: { select: { scheduleDate: true } } } }),
     db.user.findMany({
       where: { role: "MENTOR" },
       orderBy: { name: "asc" },
@@ -72,42 +73,49 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
       },
     }),
     db.course.findMany({
+      where: published,
       orderBy: { title: "asc" },
       select: {
         id: true,
         title: true,
         _count: { select: { enrollments: true } },
-        enrollments: { select: { status: true } },
-        modules: { select: { lessons: { select: { _count: { select: { progress: { where: { isCompleted: true, user: { role: "STUDENT" } } } } } } } } },
-        sessions: { select: { attendances: { select: { status: true } } } },
+        enrollments: { select: { studentId: true } },
+        sessions: { select: { attendances: { select: { studentId: true, status: true } } } },
         assignments: {
           select: { dueDate: true, maxScore: true, submissions: { select: { status: true, grade: true } } },
         },
       },
     }),
-    db.learningActivity.findMany({ where: { day: { gt: since } }, select: { userId: true, day: true, seconds: true } }),
-    db.lessonProgress.findMany({ where: { updatedAt: { gt: since }, user: { role: "STUDENT" } }, select: { userId: true, updatedAt: true } }),
-    db.quizAttempt.findMany({ where: { finishedAt: { gt: since } }, select: { userId: true, finishedAt: true } }),
   ]);
 
   const countOf = (role: string) => roleCounts.find((r) => r.role === role)?._count._all ?? 0;
   const students = countOf("STUDENT");
 
+  // Activity = what the programme records: assignment submissions and PRESENT roll calls.
   const events: ActivityEvent[] = [
-    ...views.map((v) => ({ userId: v.userId, at: v.updatedAt })),
     ...submissions.filter((s) => s.submittedAt > since).map((s) => ({ userId: s.studentId, at: s.submittedAt })),
     ...attendances
       .filter((a) => a.status === "PRESENT" && a.session.scheduleDate > since)
       .map((a) => ({ userId: a.studentId, at: a.session.scheduleDate })),
-    ...activity.map((a) => ({ userId: a.userId, at: a.day })),
-    ...lessonEvents.map((l) => ({ userId: l.userId, at: l.updatedAt })),
-    ...quizEvents.flatMap((q) => (q.finishedAt ? [{ userId: q.userId, at: q.finishedAt }] : [])),
   ];
-  // Activity rows are per calendar day (midnight); shift to noon so a day never falls between two buckets' edges.
-  const watchPoints = activity.map((a) => ({ at: new Date(a.day.getTime() + 12 * 3_600_000), value: a.seconds }));
-  const weeklyWatchHours = sumPerWeek(watchPoints, buckets).map((seconds) => Math.round((seconds / 3600) * 10) / 10);
-  const lessonCourses = courses.filter((c) => c.modules.some((m) => m.lessons.length > 0));
-  const lessonEnrollments = lessonCourses.flatMap((c) => c.enrollments);
+  const presentPoints = attendances.filter((a) => a.status === "PRESENT").map((a) => ({ at: a.session.scheduleDate, value: 1 }));
+  const weeklyPresent = sumPerWeek(presentPoints, buckets);
+
+  // Same rule as the participant dashboard: PRESENT / trainings in the participant's enrolled courses.
+  const activeIds = new Set(activeStudents.map((u) => u.id));
+  const progressByStudent = new Map<string, { present: number; total: number }>();
+  for (const c of courses) {
+    const present = new Map<string, number>();
+    for (const s of c.sessions) for (const a of s.attendances) if (a.status === "PRESENT") present.set(a.studentId, (present.get(a.studentId) ?? 0) + 1);
+    for (const e of c.enrollments) {
+      if (!activeIds.has(e.studentId)) continue;
+      const row = progressByStudent.get(e.studentId) ?? { present: 0, total: 0 };
+      row.present += present.get(e.studentId) ?? 0;
+      row.total += c.sessions.length;
+      progressByStudent.set(e.studentId, row);
+    }
+  }
+  const progressValues = [...progressByStudent.values()].filter((r) => r.total > 0).map((r) => trainingCompletion(r.present, r.total));
 
   const graded = submissions.filter((s) => s.status === "GRADED" && s.grade !== null);
   const gradedPercentages = graded.map((s) => ((s.grade ?? 0) / s.assignment.maxScore) * 100);
@@ -145,14 +153,14 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
 
   return {
     totals: { students, instructors: countOf("INSTRUCTOR"), mentors: countOf("MENTOR"), courses: courseCount },
-    retention: retentionRate(events, new Set(activeStudents.map((u) => u.id)), new Date(now.getTime() - RETENTION_WINDOW_DAYS * DAY)),
+    retention: retentionRate(events, activeIds, new Date(now.getTime() - RETENTION_WINDOW_DAYS * DAY)),
     attendance: attendanceRate(attendances.map((a) => a.status)),
     submissionRate: percentage(dueSlots.submitted, dueSlots.expected),
     averageScore: average(gradedPercentages),
     mentoringCompletion: mentoringCompletionRate(mentoringTotals),
-    courseCompletion: percentage(lessonEnrollments.filter((e) => e.status === "COMPLETED").length, lessonEnrollments.length),
-    watchHoursThisWeek: weeklyWatchHours.at(-1) ?? 0,
-    weeklyWatchHours: weeklyWatchHours.map((value, i) => ({ label: formatShortDate(buckets[i]!.end), value })),
+    programProgress: average(progressValues),
+    presentThisWeek: weeklyPresent.at(-1) ?? 0,
+    weeklyPresent: weeklyPresent.map((value, i) => ({ label: formatShortDate(buckets[i]!.end), value })),
     weeklyActive: activeUsersPerWeek(events, buckets).map((value, i) => ({ label: formatShortDate(buckets[i]!.end), value })),
     scoreBands: scoreDistribution(gradedPercentages),
     mentors: mentorRows.map((m) => ({
@@ -169,13 +177,11 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
       const courseGraded = c.assignments.flatMap((a) =>
         a.submissions.filter((s) => s.status === "GRADED" && s.grade !== null).map((s) => ((s.grade ?? 0) / a.maxScore) * 100),
       );
-      const lessons = c.modules.flatMap((m) => m.lessons);
-      const completedLessons = lessons.reduce((sum, l) => sum + l._count.progress, 0);
       return {
         id: c.id,
         title: c.title,
         enrolled: c._count.enrollments,
-        lessonCompletion: percentage(completedLessons, lessons.length * c._count.enrollments),
+        trainings: c.sessions.length,
         attendance: attendanceRate(c.sessions.flatMap((s) => s.attendances.map((a) => a.status))),
         submissionRate: percentage(submittedCount, pastAssignments.length * c._count.enrollments),
         averageScore: average(courseGraded),

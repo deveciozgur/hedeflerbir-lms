@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attendanceRate, BADGES, badgeByCode, badgeProgress, earnedBadgeCodes, TRAINING_BADGES, type StudentStats } from "./badges";
+import { attendanceRate, badgeChanges, BADGES, badgeByCode, badgeProgress, earnedBadgeCodes, TRAINING_BADGES, type StudentStats } from "./badges";
 
 const stats = (overrides: Partial<StudentStats> = {}): StudentStats => ({
   attendedBadgeCodes: [],
@@ -30,5 +30,23 @@ describe("badges", () => {
   it("computes the attendance rate, null before the first roll call", () => {
     expect(attendanceRate({ present: 0, counted: 0 })).toBeNull();
     expect(attendanceRate({ present: 2, counted: 3 })).toBe(67);
+  });
+});
+
+describe("badgeChanges", () => {
+  it("grants newly earned badges", () => {
+    expect(badgeChanges([], ["girisimcilik"])).toEqual({ grant: ["girisimcilik"], revoke: [] });
+  });
+
+  it("takes back an automatic badge whose roll call was corrected", () => {
+    expect(badgeChanges([{ code: "girisimcilik", manual: false }], [])).toEqual({ grant: [], revoke: ["girisimcilik"] });
+  });
+
+  it("keeps badges an admin gave by hand", () => {
+    expect(badgeChanges([{ code: "girisimcilik", manual: true }], [])).toEqual({ grant: [], revoke: [] });
+  });
+
+  it("changes nothing when held matches earned", () => {
+    expect(badgeChanges([{ code: "sosyal_inovasyon", manual: false }], ["sosyal_inovasyon"])).toEqual({ grant: [], revoke: [] });
   });
 });

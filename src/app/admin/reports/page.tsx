@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Activity, Award, CalendarCheck2, ClipboardCheck, Clock, GraduationCap, Trophy, UserCheck } from "lucide-react";
+import { Activity, CalendarCheck2, ClipboardCheck, GraduationCap, Radio, TrendingUp, Trophy, UserCheck } from "lucide-react";
 import { ColumnChart } from "@/components/charts/column-chart";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
@@ -143,14 +143,14 @@ export default async function AdminReportsPage() {
       </section>
 
       <section aria-label="Temel metrikler" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatTile icon={UserCheck} label="Retention (14 gün)" value={pct(a.retention)} hint="Son 14 günde aktif katılımcı" />
+        <StatTile icon={UserCheck} label="Aktif katılımcı (14 gün)" value={pct(a.retention)} hint="Son 14 günde teslim veya katılım" />
         <StatTile icon={GraduationCap} label="Devam oranı" value={pct(a.attendance)} hint="Mazeretliler hariç" />
         <StatTile icon={ClipboardCheck} label="Ödev teslim oranı" value={pct(a.submissionRate)} hint="Süresi dolan ödevler" />
         <StatTile icon={Trophy} label="Ödev ortalaması" value={pct(a.averageScore)} hint="Değerlendirilen teslimler" />
         <StatTile icon={CalendarCheck2} label="Mentorluk tamamlama" value={pct(a.mentoringCompletion)} hint="İptaller dahil" />
         <StatTile icon={Activity} label="Bu hafta aktif" value={String(a.weeklyActive.at(-1)?.value ?? 0)} hint="Tekil katılımcı" />
-        <StatTile icon={Award} label="Eğitim tamamlama" value={pct(a.courseCompletion)} hint="Ders bazlı eğitimlerde sertifika alan kayıt" />
-        <StatTile icon={Clock} label="Bu hafta izlenme" value={`${a.watchHoursThisWeek} sa`} hint="Video ve ders kaydı" />
+        <StatTile icon={TrendingUp} label="Program ilerlemesi" value={pct(a.programProgress)} hint="Katılımcı ortalaması, katıldığı eğitim / tüm eğitimler" />
+        <StatTile icon={Radio} label="Bu hafta katılım" value={String(a.presentThisWeek)} hint="Canlı eğitim yoklamasında katıldı" />
       </section>
 
       <section aria-label="Grafikler" className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
@@ -158,7 +158,7 @@ export default async function AdminReportsPage() {
           <CardHeader>
             <div>
               <CardTitle>Haftalık aktif katılımcı</CardTitle>
-              <CardDescription>Kayıt izleme, ders ve quiz, ödev teslimi veya canlı derse katılım · son 8 hafta</CardDescription>
+              <CardDescription>Ödev teslimi veya canlı eğitime katılım · son 8 hafta</CardDescription>
             </div>
           </CardHeader>
           <CardContent>
@@ -168,12 +168,12 @@ export default async function AdminReportsPage() {
         <Card>
           <CardHeader>
             <div>
-              <CardTitle>Haftalık izlenme süresi</CardTitle>
-              <CardDescription>Katılımcıların izlediği video ve kayıt süresi (saat) · son 8 hafta</CardDescription>
+              <CardTitle>Haftalık canlı eğitim katılımı</CardTitle>
+              <CardDescription>Yoklamada katıldı olarak işaretlenen kayıt · son 8 hafta</CardDescription>
             </div>
           </CardHeader>
           <CardContent>
-            <ColumnChart data={a.weeklyWatchHours} title="Haftalık izlenme süresi, son 8 hafta" unit="saat" />
+            <ColumnChart data={a.weeklyPresent} title="Haftalık canlı eğitim katılımı, son 8 hafta" unit="katılım" />
           </CardContent>
         </Card>
         <Card>
@@ -192,16 +192,16 @@ export default async function AdminReportsPage() {
       <section aria-label="Kırılımlar" className="grid gap-4 xl:grid-cols-2">
         <Card className="gap-3">
           <CardHeader>
-            <CardTitle>Eğitim bazında</CardTitle>
+            <CardTitle>Program bazında</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto px-0">
             <table className="w-full min-w-[30rem] text-sm">
-              <caption className="sr-only">Eğitim bazında metrikler</caption>
+              <caption className="sr-only">Program bazında metrikler</caption>
               <thead className="border-y bg-muted/40 text-left text-xs text-muted-foreground">
                 <tr>
-                  <th scope="col" className="px-5 py-2.5 font-medium">Eğitim</th>
+                  <th scope="col" className="px-5 py-2.5 font-medium">Program</th>
                   <th scope="col" className="px-3 py-2.5 text-right font-medium">Katılımcı</th>
-                  <th scope="col" className="px-3 py-2.5 text-right font-medium">Tamamlama</th>
+                  <th scope="col" className="px-3 py-2.5 text-right font-medium">Eğitim</th>
                   <th scope="col" className="px-3 py-2.5 text-right font-medium">Devam</th>
                   <th scope="col" className="px-3 py-2.5 text-right font-medium">Teslim</th>
                   <th scope="col" className="px-5 py-2.5 text-right font-medium">Ort. puan</th>
@@ -210,14 +210,14 @@ export default async function AdminReportsPage() {
               <tbody className="divide-y">
                 {a.courses.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-5 py-6 text-center text-muted-foreground">Henüz eğitim yok.</td>
+                    <td colSpan={6} className="px-5 py-6 text-center text-muted-foreground">Henüz program yok.</td>
                   </tr>
                 ) : (
                   a.courses.map((c) => (
                     <tr key={c.id}>
                       <td className="max-w-56 truncate px-5 py-2.5 font-medium">{c.title}</td>
                       <td className="px-3 py-2.5 text-right font-mono tabular-nums">{c.enrolled}</td>
-                      <td className="px-3 py-2.5 text-right font-mono tabular-nums">{pct(c.lessonCompletion)}</td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums">{c.trainings}</td>
                       <td className="px-3 py-2.5 text-right font-mono tabular-nums">{pct(c.attendance)}</td>
                       <td className="px-3 py-2.5 text-right font-mono tabular-nums">{pct(c.submissionRate)}</td>
                       <td className="px-5 py-2.5 text-right font-mono tabular-nums">{pct(c.averageScore)}</td>

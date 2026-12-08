@@ -247,7 +247,8 @@ export async function saveAttendanceAction(input: unknown): Promise<ActionResult
     targetId: session.id,
     metadata: { present: count("PRESENT"), absent: count("ABSENT"), excused: count("EXCUSED") },
   });
-  after(() => awardBadgesSafely(records.filter((r) => r.status === "PRESENT").map((r) => r.studentId)));
+  // Everyone on the roll call: a correction to ABSENT takes back the rule-earned badge.
+  after(() => awardBadgesSafely(records.map((r) => r.studentId)));
   revalidatePath(`/instructor/courses/${session.course.id}`);
   revalidatePath("/instructor"); // dashboard quick roll call
   revalidatePath("/admin", "layout");

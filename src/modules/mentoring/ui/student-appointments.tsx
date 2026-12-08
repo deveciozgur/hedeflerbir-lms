@@ -1,8 +1,6 @@
 "use client";
 
-import { Video } from "lucide-react";
 import { AddToCalendar } from "@/components/ui/add-to-calendar";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { formatDateTimeRange } from "@/lib/format";
@@ -35,13 +33,6 @@ export function StudentAppointments({ appointments }: { appointments: StudentApp
                     event={appointmentCalendarEvent({ id: a.id, startTime: a.startTime, endTime: a.endTime, meetingLink: a.meetingLink, withName: fullName(a.mentor) })}
                     icsHref={appointmentIcsHref(a.id)}
                   />
-                  {a.meetingLink ? (
-                    <Button asChild size="sm" variant="secondary">
-                      <a href={a.meetingLink} target="_blank" rel="noopener noreferrer">
-                        <Video aria-hidden /> Katıl
-                      </a>
-                    </Button>
-                  ) : null}
                 </div>
               </li>
             );

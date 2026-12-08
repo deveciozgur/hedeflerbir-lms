@@ -322,7 +322,8 @@ export async function approveAppointmentAction(appointmentId: unknown): Promise<
         userId,
         type: "APPOINTMENT_BOOKED" as const,
         title: "Ekibine mentorluk seansı planlandı",
-        body: `${appointment.mentor.name} ${appointment.mentor.surname} · ${when}`,
+        // Participants have no join button: the external link travels in the notification (and the .ics file).
+        body: `${appointment.mentor.name} ${appointment.mentor.surname} · ${when}${appointment.meetingLink ? ` · Bağlantı: ${appointment.meetingLink}` : ""}`,
         href: "/mentors",
       })),
     ],
@@ -484,7 +485,7 @@ export async function setMeetingLinkAction(input: unknown): Promise<ActionResult
         userId,
         type: "SYSTEM" as const,
         title: "Mentorluk görüşme bağlantısı eklendi",
-        body: formatDateTime(appointment.slot.startTime),
+        body: `${formatDateTime(appointment.slot.startTime)} · Bağlantı: ${parsed.data.meetingLink}`,
         href: "/mentors",
       })),
     });
