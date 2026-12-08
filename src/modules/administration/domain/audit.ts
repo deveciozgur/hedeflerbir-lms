@@ -30,6 +30,7 @@ export const AUDIT_ACTIONS = {
   "team.changed": "Takım güncellendi",
   "assignment.created": "Ödev oluşturuldu",
   "announcement.published": "Duyuru yayınlandı",
+  "support.status_changed": "Destek talebi durumu değişti",
 } as const;
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/server/db";
 import { requireRole } from "@/server/auth/guards";
+import { recordAudit } from "@/server/audit";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { ROLES } from "@/modules/identity/domain/role";
 import { threadPath } from "@/modules/messaging/domain/contact-policy";
@@ -36,7 +37,7 @@ export async function createTicketAction(input: unknown): Promise<ActionResult<{
 }
 
 export async function updateTicketStatusAction(input: unknown): Promise<ActionResult> {
-  await requireRole("ADMIN");
+  const admin = await requireRole("ADMIN");
   const parsed = ticketStatusSchema.safeParse(input);
   if (!parsed.success) return fail("Geçersiz istek.");
 
@@ -44,16 +45,23 @@ export async function updateTicketStatusAction(input: unknown): Promise<ActionRe
   if (!ticket) return fail("Talep bulunamadı.");
   if (ticket.status === parsed.data.status) return ok(undefined);
 
-  await db.$transaction([
-    db.supportTicket.update({ where: { id: ticket.id }, data: { status: parsed.data.status } }),
-    ...(parsed.data.status === "RESOLVED"
-      ? [
-          db.notification.create({
-            data: { userId: ticket.requesterId, type: "SYSTEM", title: "Destek talebin çözüldü", body: ticket.subject },
-          }),
-        ]
-      : []),
-  ]);
+  // Claim the status that was read: two admins resolving at once must not notify the requester twice.
+  const changed = await db.$transaction(async (tx) => {
+    const claim = await tx.supportTicket.updateMany({ where: { id: ticket.id, status: ticket.status }, data: { status: parsed.data.status } });
+    if (claim.count !== 1) return false;
+    if (parsed.data.status === "RESOLVED") {
+      await tx.notification.create({ data: { userId: ticket.requesterId, type: "SYSTEM", title: "Destek talebin çözüldü", body: ticket.subject } });
+    }
+    return true;
+  });
+  if (!changed) return fail("Talep az önce güncellendi; sayfayı yenileyin.");
+  await recordAudit({
+    action: "support.status_changed",
+    actorId: admin.id,
+    targetType: "support_ticket",
+    targetId: ticket.id,
+    metadata: { subject: ticket.subject, from: ticket.status, to: parsed.data.status },
+  });
 
   revalidatePath("/admin/support");
   return ok(undefined);
@@ -87,7 +95,8 @@ export async function replyToTicketAction(input: unknown): Promise<ActionResult<
         href: threadPath(ticket.requester.role, root.id),
       },
     });
-    if (ticket.status === "OPEN") await tx.supportTicket.update({ where: { id: ticket.id }, data: { status: "IN_PROGRESS" } });
+    // Conditional: a ticket resolved in the meantime stays resolved.
+    await tx.supportTicket.updateMany({ where: { id: ticket.id, status: "OPEN" }, data: { status: "IN_PROGRESS" } });
     return root;
   });
 
