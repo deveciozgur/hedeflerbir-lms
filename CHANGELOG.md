@@ -4,6 +4,7 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-08
 
+- chore: local dev server moved from port 3003 to 3013 (3003 is now used by another local project); update `AUTH_URL` in your `.env` to `http://localhost:3013`.
 - feat(admin): the admin home's "Aksiyon bekleyenler" (needs action) card now warns "Yüklenen dosyalar kalıcı değil" (uploaded files are not permanent) when the live site keeps uploads inside the app folder, which every deploy replaces: submitted assignment files and profile photos are lost at each deploy until S3/R2 or an absolute `UPLOADS_DIR` outside the app folder is set in hPanel. The warning used to be only in the server log.
 - fix: "Toplam devam oranı" (overall attendance rate) on the participant home now counts only trainings whose roll call was taken, with excused absences left out, like the profile page. Upcoming trainings used to pull it down: attending all 3 held trainings of a 10-training programme showed "%30".
 - fix: mentor and participant views can no longer cancel a session that is still waiting for approval (only an admin can withdraw it). Reports, the mentoring export and the per-mentor statistics on "Raporlar" (reports) now count only sessions that were approved, so pending sessions no longer show as upcoming or unmarked, and ones withdrawn before approval no longer count as cancelled. "Retention (14 gün)" now counts only current participants and can no longer pass 100%, and admin-created sessions no longer count as participant activity.

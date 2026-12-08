@@ -7,7 +7,7 @@
     "node": ">=20.11"
   },
   "scripts": {
-    "dev": "next dev --turbopack -p 3003",
+    "dev": "next dev --turbopack -p 3013",
     "build": "patch-package && prisma generate && next build",
     "start": "next start",
     "lint": "eslint .",

@@ -5,7 +5,7 @@ Next.js 15 (App Router, RSC, Server Actions) · strict TypeScript · Prisma 6 + 
 ## Commands
 
 ```bash
-npm run dev          # next dev --turbopack on :3003 (indiecore.ist and invest.gamedev.ist use 3000; .claude/launch.json "web")
+npm run dev          # next dev --turbopack on :3013 (indiecore.ist and invest.gamedev.ist use 3000, 3003 is taken too; .claude/launch.json "web")
 npm run lint         # eslint . (must stay at 0 warnings)
 npm run typecheck    # tsc --noEmit
 npm run build        # patch-package && prisma generate && next build
