@@ -1,6 +1,7 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { db } from "@/server/db";
+import { ownedCourseWhere } from "@/modules/learning/domain/program";
 import type { SubmissionStatus } from "../domain/submission-status";
 
 export interface InstructorCourseOption {
@@ -9,7 +10,7 @@ export interface InstructorCourseOption {
 }
 
 export function getInstructorCourses(instructorId: string): Promise<InstructorCourseOption[]> {
-  return db.course.findMany({ where: { instructorId }, select: { id: true, title: true }, orderBy: { title: "asc" } });
+  return db.course.findMany({ where: ownedCourseWhere(instructorId), select: { id: true, title: true }, orderBy: { title: "asc" } });
 }
 
 export interface InstructorAssignmentRow {
@@ -26,7 +27,7 @@ export interface InstructorAssignmentRow {
 
 export async function getInstructorAssignments(instructorId: string): Promise<InstructorAssignmentRow[]> {
   // Course owner, or the instructor of the training the assignment belongs to.
-  const ownedBy = { OR: [{ course: { instructorId } }, { session: { instructorId } }] };
+  const ownedBy = { OR: [{ course: ownedCourseWhere(instructorId) }, { session: { instructorId } }] };
   const [assignments, counts] = await Promise.all([
     db.assignment.findMany({
       where: ownedBy,
@@ -90,7 +91,7 @@ const REVIEW_PRIORITY: Record<SubmissionStatus | "NONE", number> = { SUBMITTED: 
 
 export async function getGradingWorkspace(instructorId: string, assignmentId: string): Promise<GradingWorkspace> {
   const row = await db.assignment.findFirst({
-    where: { id: assignmentId, OR: [{ course: { instructorId } }, { session: { instructorId } }] },
+    where: { id: assignmentId, OR: [{ course: ownedCourseWhere(instructorId) }, { session: { instructorId } }] },
     select: {
       id: true,
       title: true,

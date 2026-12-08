@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/server/db";
+import { ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
 import { fullName } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
@@ -70,7 +71,7 @@ export async function searchAction(rawQuery: unknown): Promise<SearchResult[]> {
       ];
     }
     case "INSTRUCTOR": {
-      const own = { instructorId: user.id };
+      const own = ownedCourseWhere(user.id);
       const [courses, lessons, assignments] = await Promise.all([
         db.course.findMany({ where: { ...own, title: like(q) }, take: PER_GROUP, select: { id: true, title: true } }),
         db.lesson.findMany({

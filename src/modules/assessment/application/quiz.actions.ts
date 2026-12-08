@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/server/db";
+import { ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { completeLesson } from "@/modules/learning/application/course-completion.service";
@@ -119,7 +120,7 @@ export async function saveQuizAction(lessonId: unknown, input: unknown): Promise
   if (problems.length > 0) return fail(problems[0]!);
 
   const lesson = await db.lesson.findFirst({
-    where: { id: String(lessonId), type: "QUIZ", module: { course: { instructorId: instructor.id } } },
+    where: { id: String(lessonId), type: "QUIZ", module: { course: ownedCourseWhere(instructor.id) } },
     select: { id: true, module: { select: { courseId: true } }, quiz: { select: { id: true, questions: { select: { id: true, options: { select: { id: true } } } } } } },
   });
   if (!lesson) return fail("Quiz dersi bulunamadı.");

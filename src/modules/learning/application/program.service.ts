@@ -6,8 +6,11 @@ import { db } from "@/server/db";
  * course (created on first use) and every active participant is enrolled in it, so trainings,
  * training assignments and attendance keep working through the existing Enrollment model.
  */
-export const PROGRAM_SLUG = "hedeflerbir-2026";
+import { PROGRAM_SLUG } from "../domain/program";
 
+export { PROGRAM_SLUG };
+
+/** `instructorId` only fills the required column on first use; it grants no rights (see `domain/program.ts`). */
 export async function resolveProgramCourseId(instructorId: string): Promise<string> {
   const course = await db.course.upsert({
     where: { slug: PROGRAM_SLUG },

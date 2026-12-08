@@ -2,6 +2,7 @@ import { db } from "@/server/db";
 import { getSessionUser } from "@/server/auth/guards";
 import { getStorage } from "@/server/storage";
 import { previewOf } from "@/modules/assignments/domain/file-policy";
+import { ownsCourse } from "@/modules/learning/domain/program";
 
 /** Authorized submission download: the owning student, the course instructor, or an admin. */
 export async function GET(request: Request, { params }: { params: Promise<{ submissionId: string }> }) {
@@ -15,7 +16,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ subm
       fileUrl: true,
       fileName: true,
       studentId: true,
-      assignment: { select: { course: { select: { instructorId: true } }, session: { select: { instructorId: true } } } },
+      assignment: { select: { course: { select: { instructorId: true, slug: true } }, session: { select: { instructorId: true } } } },
     },
   });
 
@@ -23,7 +24,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ subm
     submission &&
     (user.role === "ADMIN" ||
       submission.studentId === user.id ||
-      submission.assignment.course.instructorId === user.id ||
+      ownsCourse(submission.assignment.course, user.id) ||
       // The instructor giving the training the assignment belongs to.
       submission.assignment.session?.instructorId === user.id);
   if (!allowed) return new Response("Not found", { status: 404 });

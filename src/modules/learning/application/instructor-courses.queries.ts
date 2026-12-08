@@ -1,6 +1,7 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { db } from "@/server/db";
+import { ownedCourseWhere } from "@/modules/learning/domain/program";
 import { attendanceRate, type AttendanceStatus } from "../domain/attendance";
 import { sessionEnd } from "../domain/curriculum";
 import { parseResources, type SessionResource } from "../domain/resources";
@@ -18,7 +19,7 @@ export interface InstructorCourseSummary {
 export async function getInstructorCourseSummaries(instructorId: string): Promise<InstructorCourseSummary[]> {
   const now = new Date();
   const courses = await db.course.findMany({
-    where: { instructorId },
+    where: ownedCourseWhere(instructorId),
     orderBy: { title: "asc" },
     select: {
       id: true,
@@ -76,7 +77,7 @@ export interface InstructorCourseDetail {
 
 export async function getInstructorCourse(instructorId: string, courseId: string): Promise<InstructorCourseDetail> {
   const course = await db.course.findFirst({
-    where: { id: courseId, instructorId },
+    where: { id: courseId, ...ownedCourseWhere(instructorId) },
     select: {
       id: true,
       title: true,

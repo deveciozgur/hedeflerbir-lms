@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/server/db";
+import { ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { awardBadgesSafely } from "@/modules/engagement/application/badges.service";
@@ -163,7 +164,7 @@ export async function createSessionAction(courseId: unknown, input: unknown): Pr
   if (!fields.ok) return fields;
 
   const course = await db.course.findFirst({
-    where: { id: String(courseId), instructorId: instructor.id },
+    where: { id: String(courseId), ...ownedCourseWhere(instructor.id) },
     select: { id: true, slug: true },
   });
   if (!course) return fail("Bu eğitimi düzenleme yetkiniz yok.");
@@ -191,7 +192,7 @@ export async function updateSessionAction(sessionId: unknown, input: unknown): P
   if (!fields.ok) return fields;
 
   const existing = await db.courseSession.findFirst({
-    where: { id: String(sessionId), course: { instructorId: instructor.id } },
+    where: { id: String(sessionId), course: ownedCourseWhere(instructor.id) },
     select: { id: true, recordingUrl: true, course: { select: { id: true, slug: true } } },
   });
   if (!existing) return fail("Oturum bulunamadı.");
@@ -216,7 +217,7 @@ export async function saveAttendanceAction(input: unknown): Promise<ActionResult
   const session = await db.courseSession.findFirst({
     where: {
       id: parsed.data.sessionId,
-      ...(user.role === "INSTRUCTOR" ? { OR: [{ course: { instructorId: user.id } }, { instructorId: user.id }] } : {}),
+      ...(user.role === "INSTRUCTOR" ? { OR: [{ course: ownedCourseWhere(user.id) }, { instructorId: user.id }] } : {}),
     },
     select: { id: true, scheduleDate: true, course: { select: { id: true, enrollments: { select: { studentId: true } } } } },
   });

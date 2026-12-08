@@ -1,6 +1,7 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { db } from "@/server/db";
+import { ownedCourseWhere } from "@/modules/learning/domain/program";
 import type { QuestionType } from "@/modules/assessment/domain/quiz";
 import type { LessonType } from "../domain/lessons";
 import { formatResourceLines, parseResources } from "../domain/resources";
@@ -52,7 +53,7 @@ export interface CurriculumEditor {
 
 export async function getCurriculumEditor(instructorId: string, courseId: string): Promise<CurriculumEditor> {
   const course = await db.course.findFirst({
-    where: { id: courseId, instructorId },
+    where: { id: courseId, ...ownedCourseWhere(instructorId) },
     select: {
       id: true,
       _count: { select: { enrollments: true } },

@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/server/db";
+import { ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
 import { getStorage } from "@/server/storage";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
@@ -88,7 +89,7 @@ export async function createAssignmentAction(input: unknown): Promise<ActionResu
   if (dueDate.getTime() <= Date.now()) return fail("Teslim tarihi gelecekte olmalı.", { dueDate: ["Gelecek bir tarih seçin."] });
 
   const course = await db.course.findFirst({
-    where: { id: parsed.data.courseId, instructorId: instructor.id },
+    where: { id: parsed.data.courseId, ...ownedCourseWhere(instructor.id) },
     select: { id: true, enrollments: { select: { studentId: true } } },
   });
   if (!course) return fail("Bu eğitim için ödev tanımlama yetkiniz yok.");
@@ -130,7 +131,7 @@ export async function gradeSubmissionAction(input: unknown): Promise<ActionResul
 
   const submission = await db.submission.findFirst({
     // Course owner, or the instructor of the training the assignment belongs to.
-    where: { id: submissionId, assignment: { OR: [{ course: { instructorId: instructor.id } }, { session: { instructorId: instructor.id } }] } },
+    where: { id: submissionId, assignment: { OR: [{ course: ownedCourseWhere(instructor.id) }, { session: { instructorId: instructor.id } }] } },
     select: { id: true, status: true, studentId: true, assignment: { select: { id: true, title: true, maxScore: true } } },
   });
   if (!submission) return fail("Teslim bulunamadı.");

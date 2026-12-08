@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/server/db";
+import { ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { announcementInputSchema } from "../domain/announcements";
@@ -20,7 +21,7 @@ export async function createAnnouncementAction(input: unknown): Promise<ActionRe
   if (user.role === "INSTRUCTOR" && !courseId) return fail("Eğitmenler yalnızca kendi eğitimleri için duyuru yayınlayabilir.");
   const course = courseId
     ? await db.course.findFirst({
-        where: { id: courseId, ...(user.role === "INSTRUCTOR" ? { instructorId: user.id } : {}) },
+        where: { id: courseId, ...(user.role === "INSTRUCTOR" ? ownedCourseWhere(user.id) : {}) },
         select: { id: true, slug: true, enrollments: { select: { studentId: true } } },
       })
     : null;

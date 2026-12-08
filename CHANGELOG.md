@@ -2,6 +2,11 @@
 
 All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entries before 6 Dec 2026 are summarized from the git history by week; see `git log` for every commit.
 
+## 2026-12-08
+
+- fix(security): an instructor no longer has rights over other instructors' trainings. The shared programme course was recorded under whoever created the first training, and that "course owner" rule let them grade and download submissions, take roll calls, edit and announce in every training of the programme. Programme trainings now belong only to their own instructor; course ownership still applies to other courses. The programme no longer appears under that instructor's "Eğitimlerim" (my courses), and their role can be changed again. Students only get calendar files for published trainings, and a training's own instructor can download its calendar file.
+- chore: `.claude/agents/backend-architect.md`, the backend and database agent (zero data loss, onDelete and team invariants, action contract).
+
 ## 2026-12-07
 
 - fix(ui): while a page loads, the placeholder now has the same shape as the page on the training detail, the instructor's course management and grading desk, "Raporlar" (reports), "Müsaitlik" (availability) and the public certificate check, so nothing jumps when the content arrives. The weekly planner's help text says "seans saatleri" (session times) instead of "slot".

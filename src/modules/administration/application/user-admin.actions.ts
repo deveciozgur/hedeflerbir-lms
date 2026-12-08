@@ -23,6 +23,7 @@ import {
 } from "../domain/user-admin";
 import { IMPORT_CHUNK_SIZE, parseUserCsv, type ImportRow } from "../domain/user-import";
 import { enrollInProgram } from "@/modules/learning/application/program.service";
+import { ownedCourseWhere } from "@/modules/learning/domain/program";
 
 const activeAdminCount = () => db.user.count({ where: { role: "ADMIN", isActive: true } });
 
@@ -31,7 +32,7 @@ const loadTarget = (userId: string) =>
 
 /** Data-dependent guards: a role can't be removed while the user still owns work tied to it. */
 async function roleDependencyError(userId: string, from: Role): Promise<string | null> {
-  if (from === "INSTRUCTOR" && (await db.course.count({ where: { instructorId: userId } })) > 0) {
+  if (from === "INSTRUCTOR" && (await db.course.count({ where: ownedCourseWhere(userId) })) > 0) {
     return "Bu eğitmenin atanmış eğitimleri var. Önce eğitimleri başka bir eğitmene atayın.";
   }
   if (
