@@ -676,6 +676,8 @@ model Notification {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, readAt])
+  /// The bell (every page): newest first per user.
+  @@index([userId, createdAt])
 }
 
 model SupportTicket {
