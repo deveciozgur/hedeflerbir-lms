@@ -133,7 +133,7 @@ export async function gradeSubmissionAction(input: unknown): Promise<ActionResul
   const submission = await db.submission.findFirst({
     // Course owner, or the instructor of the training the assignment belongs to.
     where: { id: submissionId, assignment: { OR: [{ course: ownedCourseWhere(instructor.id) }, { session: { instructorId: instructor.id } }] } },
-    select: { id: true, status: true, studentId: true, assignment: { select: { id: true, title: true, maxScore: true } } },
+    select: { id: true, status: true, submittedAt: true, gradedAt: true, studentId: true, assignment: { select: { id: true, title: true, maxScore: true } } },
   });
   if (!submission) return fail("Teslim bulunamadı.");
   if (!canGrade(submission.status)) return fail("Bu teslim için revizyon bekleniyor; öğrenci yeniden yükleyince puanlayabilirsiniz.");
@@ -142,16 +142,19 @@ export async function gradeSubmissionAction(input: unknown): Promise<ActionResul
   }
 
   const score = decision === "GRADED" ? grade : null;
-  await db.$transaction([
-    db.submission.update({
-      where: { id: submission.id },
+  // Claim the submission in the state this instructor reviewed: a second grader, or the student re-uploading
+  // in between, makes the claim match nothing instead of one review silently overwriting the other.
+  const claimed = await db.$transaction(async (tx) => {
+    const { count } = await tx.submission.updateMany({
+      where: { id: submission.id, status: submission.status, submittedAt: submission.submittedAt, gradedAt: submission.gradedAt },
       data: { status: decision, grade: score, feedback, gradedAt: new Date() },
-    }),
+    });
+    if (count === 0) return false;
     // Kept per round so the student sees the whole review history, not just the latest note.
-    db.assignmentFeedback.create({
+    await tx.assignmentFeedback.create({
       data: { submissionId: submission.id, reviewerId: instructor.id, decision, score, comment: feedback },
-    }),
-    db.notification.create({
+    });
+    await tx.notification.create({
       data: {
         userId: submission.studentId,
         type: "SUBMISSION_GRADED",
@@ -159,8 +162,10 @@ export async function gradeSubmissionAction(input: unknown): Promise<ActionResul
         body: submission.assignment.title,
         href: `/assignments/${submission.assignment.id}`,
       },
-    }),
-  ]);
+    });
+    return true;
+  });
+  if (!claimed) return fail("Bu teslim az önce güncellendi; sayfayı yenileyip tekrar deneyin.");
 
   await recordAudit({
     action: "submission.graded",

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/server/db";
+import { db, lockKeys } from "@/server/db";
 import { ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
@@ -30,14 +30,23 @@ export async function startQuizAttemptAction(quizId: unknown): Promise<ActionRes
   const running = open.find((a) => !isLate(a.startedAt, quiz.timeLimitMinutes));
   if (running) return ok({ attemptId: running.id, startedAt: running.startedAt, deadline: attemptDeadline(running.startedAt, quiz.timeLimitMinutes) });
   for (const expired of open) {
-    await db.quizAttempt.update({
-      where: { id: expired.id },
+    await db.quizAttempt.updateMany({
+      where: { id: expired.id, finishedAt: null },
       data: { finishedAt: attemptDeadline(expired.startedAt, quiz.timeLimitMinutes) ?? new Date(), score: 0, earnedPoints: 0, isPassed: false },
     });
   }
 
-  if (attemptsRemaining(quiz.retriesAllowed, quiz.attempts.length) === 0) return fail("Deneme hakkın kalmadı.");
-  const attempt = await db.quizAttempt.create({ data: { quizId: quiz.id, userId: student.id }, select: { id: true, startedAt: true } });
+  // One start at a time per student and quiz, with the attempts re-read under the lock: a double click or two
+  // tabs would otherwise both pass the count and open two attempts, one past the retry limit.
+  const attempt = await db.$transaction(async (tx) => {
+    await lockKeys(tx, `quiz:${quiz.id}:${student.id}`);
+    const attempts = await tx.quizAttempt.findMany({ where: { quizId: quiz.id, userId: student.id }, select: { id: true, startedAt: true, finishedAt: true } });
+    const started = attempts.find((a) => !a.finishedAt && !isLate(a.startedAt, quiz.timeLimitMinutes));
+    if (started) return started;
+    if (attemptsRemaining(quiz.retriesAllowed, attempts.length) === 0) return null;
+    return tx.quizAttempt.create({ data: { quizId: quiz.id, userId: student.id }, select: { id: true, startedAt: true } });
+  });
+  if (!attempt) return fail("Deneme hakkın kalmadı.");
   return ok({ attemptId: attempt.id, startedAt: attempt.startedAt, deadline: attemptDeadline(attempt.startedAt, quiz.timeLimitMinutes) });
 }
 
@@ -86,10 +95,12 @@ export async function submitQuizAttemptAction(input: unknown): Promise<ActionRes
   const score = late ? 0 : scored.percent;
   const isPassed = !late && score >= quiz.passingScore;
 
-  await db.quizAttempt.update({
-    where: { id: attempt.id },
+  // Only an unfinished attempt is scored: a second submit (double click, two tabs) changes nothing.
+  const { count } = await db.quizAttempt.updateMany({
+    where: { id: attempt.id, finishedAt: null },
     data: { answers, score, earnedPoints: late ? 0 : scored.earnedPoints, maxPoints: scored.maxPoints, isPassed, finishedAt: new Date() },
   });
+  if (count === 0) return fail("Bu deneme zaten gönderildi.");
 
   const completion = isPassed ? await completeLesson(student.id, quiz.lesson.id) : null;
   revalidatePath(`/courses/${quiz.lesson.module.course.slug}`);

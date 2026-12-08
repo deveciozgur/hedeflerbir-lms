@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
-import { db } from "@/server/db";
+import { db, lockKeys } from "@/server/db";
 import { requireRole } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
 import { emailDeliveryConfigured } from "@/server/email";
@@ -26,26 +26,47 @@ import { enrollInProgram } from "@/modules/learning/application/program.service"
 import { teamCleanupFor } from "@/modules/people/domain/team-membership";
 import { ownedCourseWhere } from "@/modules/learning/domain/program";
 
-const activeAdminCount = () => db.user.count({ where: { role: "ADMIN", isActive: true } });
+type Tx = Prisma.TransactionClient;
 
-const loadTarget = (userId: string) =>
-  db.user.findUnique({ where: { id: userId }, select: { id: true, role: true, isActive: true, teamId: true } });
+const activeAdminCount = (tx: Tx) => tx.user.count({ where: { role: "ADMIN", isActive: true } });
+
+const loadTarget = (tx: Tx, userId: string) =>
+  tx.user.findUnique({ where: { id: userId }, select: { id: true, role: true, isActive: true, teamId: true } });
+
+/** Thrown inside an account-change transaction to roll it back and answer the admin with `message`. */
+class AccountChangeRefused extends Error {}
+
+/**
+ * Role and suspension changes run one at a time (an advisory lock on "admins"), and the target and the active
+ * admin count are read inside that lock: two admins demoting or suspending each other at the same moment
+ * could otherwise both see "another admin is left" and lock everyone out.
+ */
+async function withAdminLock<T>(userId: string, change: (tx: Tx, target: NonNullable<Awaited<ReturnType<typeof loadTarget>>>) => Promise<T>) {
+  try {
+    return await db.$transaction(async (tx) => {
+      await lockKeys(tx, "admins");
+      const target = await loadTarget(tx, userId);
+      if (!target) throw new AccountChangeRefused("Kullanıcı bulunamadı.");
+      return { ok: true as const, value: await change(tx, target) };
+    });
+  } catch (error) {
+    if (error instanceof AccountChangeRefused) return { ok: false as const, message: error.message };
+    throw error;
+  }
+}
 
 /**
  * Writes an admin's account change together with the team invariants (`people/domain/team-membership.ts`):
  * a former participant leaves their team, and a suspended or former participant stops being its representative.
  */
-async function updateAccount(target: { id: string; teamId: string | null }, next: { role: Role; isActive: boolean }) {
+async function updateAccount(tx: Tx, target: { id: string; teamId: string | null }, next: { role: Role; isActive: boolean }) {
   const { leaveTeam, dropRepresentative } = teamCleanupFor(next);
-  const update = db.user.update({
+  await tx.user.update({
     where: { id: target.id },
     data: { role: next.role, isActive: next.isActive, ...(leaveTeam ? { teamId: null } : {}) },
   });
-  if (!dropRepresentative) {
-    await update;
-    return { leftTeamId: null, representativeCleared: false };
-  }
-  const [, cleared] = await db.$transaction([update, db.team.updateMany({ where: { representativeId: target.id }, data: { representativeId: null } })]);
+  if (!dropRepresentative) return { leftTeamId: null, representativeCleared: false };
+  const cleared = await tx.team.updateMany({ where: { representativeId: target.id }, data: { representativeId: null } });
   return { leftTeamId: leaveTeam ? target.teamId : null, representativeCleared: cleared.count > 0 };
 }
 
@@ -56,13 +77,13 @@ const teamChangeMetadata = (change: Awaited<ReturnType<typeof updateAccount>>) =
 });
 
 /** Data-dependent guards: a role can't be removed while the user still owns work tied to it. */
-async function roleDependencyError(userId: string, from: Role): Promise<string | null> {
-  if (from === "INSTRUCTOR" && (await db.course.count({ where: ownedCourseWhere(userId) })) > 0) {
+async function roleDependencyError(tx: Tx, userId: string, from: Role): Promise<string | null> {
+  if (from === "INSTRUCTOR" && (await tx.course.count({ where: ownedCourseWhere(userId) })) > 0) {
     return "Bu eğitmenin atanmış eğitimleri var. Önce eğitimleri başka bir eğitmene atayın.";
   }
   if (
     from === "MENTOR" &&
-    (await db.appointment.count({ where: { mentorId: userId, status: { in: ["PENDING", "CONFIRMED"] }, slot: { startTime: { gt: new Date() } } } })) > 0
+    (await tx.appointment.count({ where: { mentorId: userId, status: { in: ["PENDING", "CONFIRMED"] }, slot: { startTime: { gt: new Date() } } } })) > 0
   ) {
     return "Bu mentorun yaklaşan ya da onay bekleyen seansları var. Önce seansları iptal edin.";
   }
@@ -102,16 +123,15 @@ export async function changeRoleAction(input: unknown): Promise<ActionResult> {
   const parsed = roleChangeSchema.safeParse(input);
   if (!parsed.success) return fail("Geçersiz istek.");
 
-  const target = await loadTarget(parsed.data.userId);
-  if (!target) return fail("Kullanıcı bulunamadı.");
-
-  const eligibility = canChangeRole({ actorId: admin.id, target, activeAdminCount: await activeAdminCount() }, parsed.data.role);
-  if (!eligibility.allowed) return fail(eligibility.reason);
-
-  const dependency = await roleDependencyError(target.id, target.role);
-  if (dependency) return fail(dependency);
-
-  const change = await updateAccount(target, { role: parsed.data.role, isActive: target.isActive });
+  const result = await withAdminLock(parsed.data.userId, async (tx, target) => {
+    const eligibility = canChangeRole({ actorId: admin.id, target, activeAdminCount: await activeAdminCount(tx) }, parsed.data.role);
+    if (!eligibility.allowed) throw new AccountChangeRefused(eligibility.reason);
+    const dependency = await roleDependencyError(tx, target.id, target.role);
+    if (dependency) throw new AccountChangeRefused(dependency);
+    return { target, change: await updateAccount(tx, target, { role: parsed.data.role, isActive: target.isActive }) };
+  });
+  if (!result.ok) return fail(result.message);
+  const { target, change } = result.value;
   await recordAudit({
     action: "user.role_changed",
     actorId: admin.id,
@@ -128,14 +148,14 @@ export async function setUserActiveAction(input: unknown): Promise<ActionResult>
   const parsed = activationSchema.safeParse(input);
   if (!parsed.success) return fail("Geçersiz istek.");
 
-  const target = await loadTarget(parsed.data.userId);
-  if (!target) return fail("Kullanıcı bulunamadı.");
-
-  const eligibility = canSetActive({ actorId: admin.id, target, activeAdminCount: await activeAdminCount() }, parsed.data.active);
-  if (!eligibility.allowed) return fail(eligibility.reason);
-
   // Suspended users are signed out on their next request: getViewer() redirects inactive accounts to /logout.
-  const change = await updateAccount(target, { role: target.role, isActive: parsed.data.active });
+  const result = await withAdminLock(parsed.data.userId, async (tx, target) => {
+    const eligibility = canSetActive({ actorId: admin.id, target, activeAdminCount: await activeAdminCount(tx) }, parsed.data.active);
+    if (!eligibility.allowed) throw new AccountChangeRefused(eligibility.reason);
+    return { target, change: await updateAccount(tx, target, { role: target.role, isActive: parsed.data.active }) };
+  });
+  if (!result.ok) return fail(result.message);
+  const { target, change } = result.value;
   await recordAudit({
     action: parsed.data.active ? "user.activated" : "user.deactivated",
     actorId: admin.id,

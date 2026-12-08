@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { db, isRestrictViolation } from "@/server/db";
+import { db, isRestrictViolation, lockKeys } from "@/server/db";
 import { requireRole } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
@@ -108,6 +108,7 @@ export async function removeSlotAction(slotId: unknown): Promise<ActionResult> {
 // ───────────────────────────── Admin: team sessions ─────────────────────────────
 
 class BookingConflict extends Error {}
+class SessionClashError extends Error {}
 
 const ACTIVE_STATUSES = ["PENDING", "CONFIRMED"] as const;
 
@@ -151,20 +152,21 @@ export async function bookForTeamAction(input: unknown): Promise<ActionResult<{ 
   const eligibility = canBook(slot);
   if (!eligibility.allowed) return fail(eligibility.reason);
 
-  const clash = await db.appointment.findFirst({
-    where: {
-      teamId: team.id,
-      status: { in: [...ACTIVE_STATUSES] },
-      slot: { startTime: { lt: slot.endTime }, endTime: { gt: slot.startTime } },
-    },
-    select: { id: true },
-  });
-  if (clash) return fail("Bu ekibin bu saatte başka bir seansı var.");
-
   const meetingLink = parsed.data.meetingLink;
   let appointmentId: string;
   try {
     appointmentId = await db.$transaction(async (tx) => {
+      // One booking per mentor and team at a time: the clash check below then sees every session committed before it.
+      await lockKeys(tx, `mentor:${slot.mentor.id}`, `team:${team.id}`);
+      const clash = await tx.appointment.findFirst({
+        where: {
+          teamId: team.id,
+          status: { in: [...ACTIVE_STATUSES] },
+          slot: { startTime: { lt: slot.endTime }, endTime: { gt: slot.startTime } },
+        },
+        select: { id: true },
+      });
+      if (clash) throw new SessionClashError();
       // Conditional claim — exactly one concurrent request can flip isBooked.
       const claim = await tx.mentorSlot.updateMany({
         where: { id: slot.id, isBooked: false, startTime: { gt: new Date() } },
@@ -180,6 +182,7 @@ export async function bookForTeamAction(input: unknown): Promise<ActionResult<{ 
     });
   } catch (error) {
     if (error instanceof BookingConflict) return fail("Bu saat az önce başka bir ekibe verildi.");
+    if (error instanceof SessionClashError) return fail("Bu ekibin bu saatte başka bir seansı var.");
     throw error;
   }
 
@@ -193,8 +196,6 @@ export async function bookForTeamAction(input: unknown): Promise<ActionResult<{ 
   revalidateMentoring();
   return ok({ appointmentId });
 }
-
-class SessionClashError extends Error {}
 
 /**
  * Admin defines a session between a team and a mentor at any date/time, independent of the mentor's
@@ -230,7 +231,9 @@ export async function scheduleSessionAction(input: unknown): Promise<ActionResul
   let appointmentId: string;
   try {
     appointmentId = await db.$transaction(async (tx) => {
-      // Re-checked inside the transaction: two admins scheduling the same mentor or team at once must not both succeed.
+      // Re-checked under the mentor and team locks: two admins scheduling the same mentor or team at once must not
+      // both succeed (without the lock, both READ COMMITTED transactions would see no clash).
+      await lockKeys(tx, `mentor:${mentor.id}`, `team:${team.id}`);
       const clash = await tx.appointment.findFirst({
         where: { OR: [{ mentorId: mentor.id }, { teamId: team.id }], status: { in: [...ACTIVE_STATUSES] }, slot: overlap },
         select: { id: true },
@@ -465,7 +468,9 @@ export async function setMeetingLinkAction(input: unknown): Promise<ActionResult
   if (!appointment) return fail("Seans bulunamadı.");
   if (appointment.meetingLink === parsed.data.meetingLink) return ok(undefined);
 
-  await db.appointment.update({ where: { id: appointment.id }, data: { meetingLink: parsed.data.meetingLink } });
+  // Conditional on the status just read: a session cancelled or completed in the meantime keeps its link.
+  const { count } = await db.appointment.updateMany({ where: { id: appointment.id, status: appointment.status }, data: { meetingLink: parsed.data.meetingLink } });
+  if (count === 0) return fail("Seans az önce güncellendi; sayfayı yenileyin.");
   // Teams only see approved sessions, so a PENDING one stays silent until "Onayla".
   if (appointment.status === "CONFIRMED" && parsed.data.meetingLink) {
     const memberIds = appointment.team?.members.map((m) => m.id) ?? [appointment.studentId];
