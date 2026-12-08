@@ -66,7 +66,7 @@ export async function syncTemplateSlots(mentorId: string, { prune }: { prune: bo
   return { created: count, removed };
 }
 
-/** Keeps every templated mentor's slots filled up to the rolling window (called when students browse mentors). */
+/** Keeps every templated mentor's slots filled up to the rolling window (called when an admin opens the mentor directory to book a session). */
 export async function topUpTemplateSlots(mentorIds?: readonly string[]): Promise<void> {
   const mentors = await db.mentorAvailability.findMany({
     where: mentorIds ? { mentorId: { in: [...mentorIds] } } : {},

@@ -14,13 +14,13 @@ import { listTeams } from "@/modules/people/application/teams.queries";
 
 export const metadata: Metadata = { title: "Mentorlar" };
 
-function SessionGrid({ sessions }: { sessions: MentorAppointmentRow[] }) {
+function SessionGrid({ sessions, now }: { sessions: MentorAppointmentRow[]; now: Date }) {
   return (
     <div className="grid gap-4 xl:grid-cols-2">
       {sessions.map((session) => (
         <div key={session.id} className="flex flex-col gap-1.5">
           <p className="px-1 text-xs text-muted-foreground">Mentor: {session.mentorName}</p>
-          <MentorAppointmentCard appointment={session} />
+          <MentorAppointmentCard appointment={session} now={now} />
         </div>
       ))}
     </div>
@@ -30,6 +30,7 @@ function SessionGrid({ sessions }: { sessions: MentorAppointmentRow[] }) {
 export default async function AdminMentorsPage({ searchParams }: { searchParams: Promise<{ phase?: string }> }) {
   const [{ phase: rawPhase }] = await Promise.all([searchParams, getViewer("ADMIN")]);
   const phase = rawPhase === "past" ? "past" : "upcoming";
+  const now = new Date(); // one clock for the session cards' buttons (server and hydration agree)
   const [mentors, pending, sessions, teams] = await Promise.all([listMentors(), listAppointments("pending"), listAppointments(phase), listTeams()]);
   const completed = phase === "past" ? sessions.filter((s) => s.status === "COMPLETED").length : null;
   const teamOptions = teams.map((t) => ({ id: t.id, name: t.name }));
@@ -49,7 +50,7 @@ export default async function AdminMentorsPage({ searchParams }: { searchParams:
         {pending.length === 0 ? (
           <EmptyState icon={Hourglass} title="Onay bekleyen seans yok" description="Yeni seans ile ya da bir mentorun müsait saatinden ekip adına seans tanımlayabilirsin." />
         ) : (
-          <SessionGrid sessions={pending} />
+          <SessionGrid now={now} sessions={pending} />
         )}
       </section>
 
@@ -76,7 +77,7 @@ export default async function AdminMentorsPage({ searchParams }: { searchParams:
         {sessions.length === 0 ? (
           <EmptyState icon={CalendarClock} title={phase === "upcoming" ? "Yaklaşan onaylı seans yok" : "Geçmiş seans yok"} description="Onayladığın seanslar burada listelenir." />
         ) : (
-          <SessionGrid sessions={sessions} />
+          <SessionGrid now={now} sessions={sessions} />
         )}
       </section>
 

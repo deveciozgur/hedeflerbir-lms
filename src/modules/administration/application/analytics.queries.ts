@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/server/db";
+import { announcedAppointmentWhere } from "@/modules/mentoring/application/appointment-scope";
 import { fullName } from "@/lib/utils";
 import { attendanceRate } from "@/modules/learning/domain/attendance";
 import {
@@ -51,14 +52,14 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
   const since = new Date(now.getTime() - WEEKS * 7 * DAY);
   const buckets = trailingWeeks(now, WEEKS);
 
-  const [roleCounts, courseCount, views, submissions, appointments, attendances, mentors, courses, activity, lessonEvents, quizEvents] = await Promise.all([
+  const [roleCounts, activeStudents, courseCount, views, submissions, attendances, mentors, courses, activity, lessonEvents, quizEvents] = await Promise.all([
     db.user.groupBy({ by: ["role"], where: { isActive: true }, _count: { _all: true } }),
+    db.user.findMany({ where: { role: "STUDENT", isActive: true }, select: { id: true } }),
     db.course.count(),
     db.lessonView.findMany({ where: { updatedAt: { gt: since }, user: { role: "STUDENT" } }, select: { userId: true, updatedAt: true } }),
     db.submission.findMany({
       select: { studentId: true, submittedAt: true, status: true, grade: true, assignment: { select: { maxScore: true } } },
     }),
-    db.appointment.findMany({ where: { createdAt: { gt: since } }, select: { studentId: true, createdAt: true } }),
     db.sessionAttendance.findMany({ select: { studentId: true, status: true, session: { select: { scheduleDate: true } } } }),
     db.user.findMany({
       where: { role: "MENTOR" },
@@ -67,7 +68,7 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
         id: true,
         name: true,
         surname: true,
-        appointmentsAsMentor: { select: { status: true, slot: { select: { startTime: true, endTime: true } } } },
+        appointmentsAsMentor: { where: announcedAppointmentWhere, select: { status: true, slot: { select: { startTime: true, endTime: true } } } },
       },
     }),
     db.course.findMany({
@@ -95,7 +96,6 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
   const events: ActivityEvent[] = [
     ...views.map((v) => ({ userId: v.userId, at: v.updatedAt })),
     ...submissions.filter((s) => s.submittedAt > since).map((s) => ({ userId: s.studentId, at: s.submittedAt })),
-    ...appointments.map((a) => ({ userId: a.studentId, at: a.createdAt })),
     ...attendances
       .filter((a) => a.status === "PRESENT" && a.session.scheduleDate > since)
       .map((a) => ({ userId: a.studentId, at: a.session.scheduleDate })),
@@ -145,7 +145,7 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
 
   return {
     totals: { students, instructors: countOf("INSTRUCTOR"), mentors: countOf("MENTOR"), courses: courseCount },
-    retention: retentionRate(events, students, new Date(now.getTime() - RETENTION_WINDOW_DAYS * DAY)),
+    retention: retentionRate(events, new Set(activeStudents.map((u) => u.id)), new Date(now.getTime() - RETENTION_WINDOW_DAYS * DAY)),
     attendance: attendanceRate(attendances.map((a) => a.status)),
     submissionRate: percentage(dueSlots.submitted, dueSlots.expected),
     averageScore: average(gradedPercentages),

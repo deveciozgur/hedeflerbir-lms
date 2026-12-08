@@ -351,7 +351,12 @@ export async function cancelAppointmentAction(appointmentId: unknown): Promise<A
   if (!id.success) return fail("Geçersiz randevu.");
 
   const appointment = await db.appointment.findFirst({
-    where: { id: id.data, ...(user.role === "MENTOR" ? { mentorId: user.id } : user.role === "STUDENT" ? { studentId: user.id } : {}) },
+    // Mentors and representatives only ever see approved sessions, so they may only cancel those; a PENDING
+    // one is the admin's to withdraw (otherwise a guessed id would cancel a session they can't see).
+    where: {
+      id: id.data,
+      ...(user.role === "MENTOR" ? { mentorId: user.id, status: { not: "PENDING" } } : user.role === "STUDENT" ? { studentId: user.id, status: { not: "PENDING" } } : {}),
+    },
     select: {
       id: true,
       status: true,

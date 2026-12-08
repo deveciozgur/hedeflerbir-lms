@@ -67,9 +67,9 @@ export function ExportBuilder({ courses }: { courses: Array<{ id: string; title:
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <FormField id="export-course" label="Eğitim">
+          <FormField id="export-course" label="Program">
             <NativeSelect id="export-course" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
-              <option value="">Tüm eğitimler</option>
+              <option value="">Tüm programlar</option>
               {courses.map((course) => (
                 <option key={course.id} value={course.id}>
                   {course.title}

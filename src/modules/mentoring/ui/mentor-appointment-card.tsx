@@ -22,22 +22,25 @@ const STATUS_VARIANT = { PENDING: "warning", CONFIRMED: "brand", COMPLETED: "suc
 /**
  * Session card with the requesting team's brief (members, departments, focus area). Sessions run on external links.
  * `briefFolded`: the team already appeared higher in the list, so its brief sits behind a "Ekip özeti" disclosure.
+ * `now` comes from the server page, so the buttons rendered on the server and on hydration always agree.
  */
 export function MentorAppointmentCard({
   appointment: a,
   showActions = true,
   briefFolded = false,
+  now,
 }: {
   appointment: MentorAppointmentRow;
   showActions?: boolean;
   briefFolded?: boolean;
+  now: Date;
 }) {
   const { team } = a;
   const title = team.name ?? fullName(team.members[0] ?? { name: "Katılımcı", surname: "" });
-  const cancellable = showActions && canCancel(a).allowed;
-  const completable = showActions && canComplete(a).allowed;
+  const cancellable = showActions && canCancel(a, now).allowed;
+  const completable = showActions && canComplete(a, now).allowed;
   // Only admins load PENDING sessions, so the approve button appears on the admin page alone.
-  const approvable = showActions && canApprove(a).allowed;
+  const approvable = showActions && canApprove(a, now).allowed;
 
   const focus = (
     <div className="flex flex-col gap-2">
@@ -64,7 +67,7 @@ export function MentorAppointmentCard({
         </div>
       ) : null}
       {a.status === "PENDING" || a.status === "CONFIRMED" ? (
-        <MeetingLinkField appointmentId={a.id} link={a.meetingLink} editable={showActions && a.endTime > new Date()} />
+        <MeetingLinkField appointmentId={a.id} link={a.meetingLink} editable={showActions && a.endTime > now} />
       ) : null}
     </>
   );
@@ -143,7 +146,7 @@ export function MentorAppointmentCard({
         )}
 
         <div className="flex flex-wrap gap-2 border-t pt-4">
-          {a.status === "CONFIRMED" && a.startTime > new Date() ? (
+          {a.status === "CONFIRMED" && a.startTime > now ? (
             <AddToCalendar
               event={appointmentCalendarEvent({ id: a.id, startTime: a.startTime, endTime: a.endTime, meetingLink: a.meetingLink, withName: title })}
               icsHref={appointmentIcsHref(a.id)}

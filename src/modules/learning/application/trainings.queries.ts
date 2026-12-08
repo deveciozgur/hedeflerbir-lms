@@ -6,6 +6,7 @@ import { fullName } from "@/lib/utils";
 import { badgeByCode } from "@/modules/engagement/domain/badges";
 import type { SubmissionStatus } from "@/modules/assignments/domain/submission-status";
 import { parseResources, type SessionResource } from "../domain/resources";
+import type { AttendanceStatus } from "../domain/attendance";
 import { parseTopics, trainingCompletion } from "../domain/trainings";
 import { participantEnrollmentWhere } from "../domain/program";
 
@@ -59,6 +60,8 @@ const enrolledSessions = (studentId: string): Prisma.CourseSessionWhereInput => 
 
 export interface StudentTrainingCard extends TrainingCard {
   completed: boolean;
+  /** The participant's roll-call result; null until the roll call is taken. */
+  attendance: AttendanceStatus | null;
   openAssignments: number;
 }
 
@@ -75,6 +78,7 @@ export async function getStudentTrainings(studentId: string): Promise<StudentTra
   return rows.map(({ attendances, assignments, ...row }) => ({
     ...toCard(row),
     completed: attendances[0]?.status === "PRESENT",
+    attendance: attendances[0]?.status ?? null,
     openAssignments: assignments.filter((a) => !a.submissions[0] || a.submissions[0].status === "RETURNED").length,
   }));
 }
@@ -141,6 +145,7 @@ export async function getStudentTraining(studentId: string, sessionId: string): 
     resources: parseResources(resources),
     instructorName: fullName(card.instructor),
     completed: attendances[0]?.status === "PRESENT",
+    attendance: attendances[0]?.status ?? null,
     openAssignments: assignments.filter((a) => !a.submissions[0] || a.submissions[0].status === "RETURNED").length,
     assignments: assignments.map(({ submissions, ...a }) => ({ ...a, submission: submissions[0] ?? null })),
   };

@@ -39,9 +39,13 @@ export const percentage = (part: number, whole: number): number | null =>
   whole > 0 ? Math.round((part / whole) * 100) : null;
 
 /** Share of students with any learning activity inside the window. */
-export function retentionRate(events: readonly ActivityEvent[], totalStudents: number, since: Date): number | null {
-  const active = new Set(events.filter((e) => e.at > since).map((e) => e.userId));
-  return percentage(active.size, totalStudents);
+/**
+ * Share of current participants active since `since`. Events from anyone outside `studentIds` (suspended or
+ * former participants, staff) are ignored, so the rate can't pass 100%.
+ */
+export function retentionRate(events: readonly ActivityEvent[], studentIds: ReadonlySet<string>, since: Date): number | null {
+  const active = new Set(events.filter((e) => e.at > since && studentIds.has(e.userId)).map((e) => e.userId));
+  return percentage(active.size, studentIds.size);
 }
 
 export const SCORE_BANDS = [

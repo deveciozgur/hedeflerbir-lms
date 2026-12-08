@@ -1,5 +1,4 @@
 import "server-only";
-import { notFound } from "next/navigation";
 import { db } from "@/server/db";
 import { parseSocialLinks } from "@/modules/identity/domain/profile";
 import { BOOKING_HORIZON_DAYS } from "../domain/availability";
@@ -84,16 +83,6 @@ export async function listMentors(): Promise<MentorProfileModel[]> {
     select: mentorSelect(now),
   });
   return mentors.map(toModel);
-}
-
-export async function getMentorDetail(mentorId: string): Promise<MentorProfileModel> {
-  await topUpTemplateSlots([mentorId]);
-  const mentor = await db.user.findFirst({
-    where: { id: mentorId, role: "MENTOR", isActive: true },
-    select: mentorSelect(new Date()),
-  });
-  if (!mentor) notFound();
-  return toModel(mentor);
 }
 
 export interface StudentAppointment {

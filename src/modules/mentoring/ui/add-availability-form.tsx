@@ -14,13 +14,16 @@ import { generateSlots, MAX_REPEAT_WEEKS, SLOT_LENGTHS, validateWindow, type Slo
 
 // The platform runs on Istanbul time (fixed UTC+3), whatever the mentor's browser or the server's zone:
 // "today" is the Istanbul calendar day and the picked hours are Istanbul hours.
-const todayInput = () => dayKey(new Date());
 const istanbulInstant = (date: string, time: string) => new Date(`${date}T${time}:00+03:00`);
 
-/** Working-hours window → consecutive slots, optionally repeated weekly. */
-export function AddAvailabilityForm() {
+/**
+ * Working-hours window → consecutive slots, optionally repeated weekly.
+ * `now` comes from the server page so the first render matches on both sides; the action re-checks the time.
+ */
+export function AddAvailabilityForm({ now }: { now: Date }) {
+  const today = dayKey(now);
   const [pending, startTransition] = useTransition();
-  const [date, setDate] = useState(todayInput);
+  const [date, setDate] = useState(today);
   const [startTime, setStartTime] = useState("10:00");
   const [endTime, setEndTime] = useState("12:00");
   const [slotMinutes, setSlotMinutes] = useState<SlotLength>(60);
@@ -31,7 +34,7 @@ export function AddAvailabilityForm() {
     [date, startTime, endTime],
   );
   const validWindow = !Number.isNaN(window.start.getTime()) && !Number.isNaN(window.end.getTime());
-  const problem = validWindow ? validateWindow(window, slotMinutes) : "Tarih ve saat seçin.";
+  const problem = validWindow ? validateWindow(window, slotMinutes, now) : "Tarih ve saat seçin.";
   const slotCount = problem ? 0 : generateSlots(window, slotMinutes, repeatWeeks).length;
 
   const submit = () => {
@@ -72,7 +75,7 @@ export function AddAvailabilityForm() {
           }}
         >
           <FormField id="slot-date" label="Tarih">
-            <Input id="slot-date" type="date" min={todayInput()} value={date} onChange={(e) => setDate(e.target.value)} />
+            <Input id="slot-date" type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} />
           </FormField>
           <div className="grid gap-3 sm:grid-cols-2">
             <FormField id="slot-start" label="Başlangıç">

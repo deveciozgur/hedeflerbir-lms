@@ -23,7 +23,9 @@ export function ProgressRing({ value, size = 128, strokeWidth = 8, label }: Prog
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
 
-  const progress = useMotionValue(reduceMotion ? pct : 0);
+  // Always 0 on the first render: useReducedMotion is null on the server but reads matchMedia on the
+  // client, so starting from it would make the server and client markup differ (hydration error).
+  const progress = useMotionValue(0);
   const dashOffset = useTransform(progress, (p) => circumference * (1 - p / 100));
   const display = useTransform(progress, (p) => Math.round(p).toString());
 

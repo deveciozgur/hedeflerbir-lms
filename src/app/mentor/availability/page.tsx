@@ -19,7 +19,7 @@ export default async function AvailabilityPage() {
       <WeeklyPlanner ranges={template.ranges} slotMinutes={template.slotMinutes} />
       <div className="grid gap-4 lg:grid-cols-[22rem_1fr]">
         <div className="lg:sticky lg:top-20 lg:self-start">
-          <AddAvailabilityForm />
+          <AddAvailabilityForm now={new Date()} />
         </div>
         <MentorSchedule slots={slots} />
       </div>

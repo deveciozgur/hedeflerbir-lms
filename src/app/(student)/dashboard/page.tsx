@@ -12,7 +12,8 @@ import { BadgeShowcase } from "@/modules/engagement/ui/badge-showcase";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { getStudentDashboard } from "@/modules/learning/application/student-dashboard.queries";
 import { getStudentTrainings } from "@/modules/learning/application/trainings.queries";
-import { trainingCompletion, trainingTiming } from "@/modules/learning/domain/trainings";
+import { attendanceRate } from "@/modules/learning/domain/attendance";
+import { trainingTiming } from "@/modules/learning/domain/trainings";
 import { AnnouncementsCard } from "@/modules/learning/ui/announcements-card";
 import { AssignmentChecklist, NextSessionCard, TeamMentoringCard, TimelineWidget } from "@/modules/learning/ui/student-home";
 import { getStudentUpcomingAppointments } from "@/modules/mentoring/application/mentor-directory.queries";
@@ -37,6 +38,8 @@ export default async function StudentDashboardPage() {
   const now = Date.now();
   const next = trainings.find((t) => trainingTiming(t.scheduleDate, t.durationMinutes) !== "past") ?? null;
   const completed = trainings.filter((t) => t.completed).length;
+  // Roll calls taken so far (excused absences left out), like the profile page: upcoming trainings don't lower it.
+  const attendance = attendanceRate(trainings.flatMap((t) => (t.attendance ? [t.attendance] : [])));
   const held = trainings.filter((t) => trainingTiming(t.scheduleDate, t.durationMinutes) !== "upcoming").length;
   const submitted = assignments.filter((a) => a.status === "SUBMITTED" || a.status === "GRADED").length;
   const earned = showcase.badges.filter((b) => b.awardedAt);
@@ -50,7 +53,7 @@ export default async function StudentDashboardPage() {
       <BentoGrid>
         <section aria-label="Göstergeler" className="contents">
           <div className={BENTO_SPAN.kpi}>
-            <StatTile icon={Percent} tone="brand" label="Toplam devam oranı" value={`%${trainingCompletion(completed, trainings.length)}`} hint="Yoklamada katıldı işaretlenen eğitimler" />
+            <StatTile icon={Percent} tone="brand" label="Toplam devam oranı" value={attendance === null ? "-" : `%${attendance}`} hint="Yoklaması alınan eğitimlere göre, mazeretliler hariç" />
           </div>
           <div className={BENTO_SPAN.kpi}>
             <StatTile

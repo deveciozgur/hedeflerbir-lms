@@ -18,6 +18,7 @@ const PHASES = [
 export default async function MentorAppointmentsPage({ searchParams }: { searchParams: Promise<{ phase?: string }> }) {
   const [{ phase: rawPhase }, viewer] = await Promise.all([searchParams, getViewer("MENTOR")]);
   const phase = rawPhase === "past" ? "past" : "upcoming";
+  const now = new Date(); // one clock for the session cards' buttons (server and hydration agree)
   const appointments = await getMentorAppointments(viewer.id, phase);
   const folded = repeatedBriefIds(appointments);
 
@@ -42,7 +43,7 @@ export default async function MentorAppointmentsPage({ searchParams }: { searchP
         <ul className="flex flex-col gap-4">
           {appointments.map((appointment) => (
             <li key={appointment.id}>
-              <MentorAppointmentCard appointment={appointment} briefFolded={folded.has(appointment.id)} />
+              <MentorAppointmentCard appointment={appointment} briefFolded={folded.has(appointment.id)} now={now} />
             </li>
           ))}
         </ul>

@@ -20,6 +20,7 @@ export const metadata: Metadata = { title: "Genel Bakış" };
 export default async function MentorOverviewPage() {
   const viewer = await getViewer("MENTOR");
   const o = await getMentorOverview(viewer.id);
+  const now = new Date(); // one clock for the session cards' buttons (server and hydration agree)
   const nextSession = o.next[0] ?? null;
   const all = o.completedTotal + o.upcomingCount;
   const completedPct = all === 0 ? 0 : (o.completedTotal / all) * 100;
@@ -102,7 +103,7 @@ export default async function MentorOverviewPage() {
             <ul className="flex flex-col gap-4">
               {o.next.map((appointment) => (
                 <li key={appointment.id}>
-                  <MentorAppointmentCard appointment={appointment} briefFolded={folded.has(appointment.id)} />
+                  <MentorAppointmentCard appointment={appointment} briefFolded={folded.has(appointment.id)} now={now} />
                 </li>
               ))}
             </ul>

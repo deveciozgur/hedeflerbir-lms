@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/server/db";
+import { announcedAppointmentWhere } from "@/modules/mentoring/application/appointment-scope";
 import { fullName } from "@/lib/utils";
 import { APPOINTMENT_STATUS_LABELS } from "@/modules/mentoring/domain/appointment-policy";
 import { attendanceRate } from "@/modules/learning/domain/attendance";
@@ -134,6 +135,7 @@ async function mentoringRows(f: ExportFilters): Promise<Rows> {
   const range = dateRange(f);
   const appointments = await db.appointment.findMany({
     where: {
+      ...announcedAppointmentWhere,
       ...(range ? { slot: { startTime: range } } : {}),
       ...(f.courseId ? { student: { enrollments: { some: { courseId: f.courseId } } } } : {}),
     },
@@ -172,7 +174,7 @@ export async function buildExportTable(dataset: DatasetId, filters: ExportFilter
   ]);
 
   const scope = [
-    course ? `Eğitim: ${course.title}` : "Tüm eğitimler",
+    course ? `Program: ${course.title}` : "Tüm programlar",
     definition.usesDateRange && filters.from ? `Başlangıç: ${formatFullDate(filters.from)}` : null,
     definition.usesDateRange && filters.until ? `Bitiş: ${formatFullDate(new Date(filters.until.getTime() - 1))}` : null,
     `${rows.length} kayıt`,

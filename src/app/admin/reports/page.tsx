@@ -158,7 +158,7 @@ export default async function AdminReportsPage() {
           <CardHeader>
             <div>
               <CardTitle>Haftalık aktif katılımcı</CardTitle>
-              <CardDescription>Kayıt izleme, ödev teslimi, canlı derse katılım veya mentor randevusu · son 8 hafta</CardDescription>
+              <CardDescription>Kayıt izleme, ders ve quiz, ödev teslimi veya canlı derse katılım · son 8 hafta</CardDescription>
             </div>
           </CardHeader>
           <CardContent>
