@@ -6,6 +6,8 @@ import { recordAudit } from "@/server/audit";
 import { signIn } from "@/server/auth";
 import { fail, ok } from "@/lib/action-result";
 import { changePasswordSchema } from "@/modules/identity/domain/password";
+import { LOGIN_THROTTLE_LIMITS, PASSWORD_CHANGE_LOCKED_MESSAGE } from "@/modules/identity/domain/login-throttle";
+import { loginThrottle } from "@/server/auth/login-throttle";
 import { portalFor } from "@/modules/identity/domain/role";
 
 export const runtime = "nodejs";
@@ -37,9 +39,22 @@ export async function POST(request: Request) {
   const parsed = changePasswordSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json(fail("Lütfen alanları kontrol edin.", z.flattenError(parsed.error).fieldErrors), { status: 400 });
 
+  // Same in-memory throttle as the login: a stolen session must not be able to guess the password here.
+  const throttleKey = `password-change:${user.id}`;
+  if (loginThrottle.isLocked(throttleKey, LOGIN_THROTTLE_LIMITS.passwordChange)) {
+    return Response.json(fail(PASSWORD_CHANGE_LOCKED_MESSAGE), { status: 429 });
+  }
+
   const account = await db.user.findUnique({ where: { id: user.id }, select: { passwordHash: true, email: true } });
   const valid = account?.passwordHash ? await bcrypt.compare(parsed.data.currentPassword, account.passwordHash) : false;
-  if (!account || !valid) return Response.json(fail("Mevcut şifre hatalı.", { currentPassword: ["Mevcut şifre hatalı."] }), { status: 400 });
+  if (!account || !valid) {
+    if (loginThrottle.recordFailure(throttleKey, LOGIN_THROTTLE_LIMITS.passwordChange)) {
+      await recordAudit({ action: "auth.login_locked", actorId: user.id, actorEmail: account?.email, targetType: "user", targetId: user.id, metadata: { by: "password_change" } });
+      return Response.json(fail(PASSWORD_CHANGE_LOCKED_MESSAGE), { status: 429 });
+    }
+    return Response.json(fail("Mevcut şifre hatalı.", { currentPassword: ["Mevcut şifre hatalı."] }), { status: 400 });
+  }
+  loginThrottle.reset(throttleKey);
 
   // Signs out every session, including other devices that knew the old password...
   await db.user.update({

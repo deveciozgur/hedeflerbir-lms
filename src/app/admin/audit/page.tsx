@@ -30,7 +30,7 @@ function describe(action: string, metadata: Record<string, unknown>): string | n
     case "auth.login_failed":
       return REASON_LABELS[str("reason") ?? ""] ?? null;
     case "auth.login_locked":
-      return str("by") === "ip" ? "IP adresi 15 dakika kilitlendi" : "e-posta 15 dakika kilitlendi";
+      return str("by") === "ip" ? "IP adresi 15 dakika kilitlendi" : str("by") === "password_change" ? "profilden şifre değiştirme 15 dakika kilitlendi" : "e-posta 15 dakika kilitlendi";
     case "user.role_changed":
       return [`${str("from")} → ${str("to")}`, team].filter(Boolean).join(" · ");
     case "user.deactivated":

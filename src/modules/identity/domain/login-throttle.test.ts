@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createLoginThrottle, maskEmail } from "./login-throttle";
+import { LOGIN_THROTTLE_LIMITS, createLoginThrottle, maskEmail } from "./login-throttle";
 
 describe("createLoginThrottle", () => {
   const setup = () => {
@@ -32,6 +32,17 @@ describe("createLoginThrottle", () => {
     throttle.recordFailure("k", 2);
     throttle.reset("k");
     expect(throttle.recordFailure("k", 2)).toBe(false);
+  });
+});
+
+describe("password change throttle", () => {
+  it("locks the profile password change on the 5th wrong current password, separately from the login keys", () => {
+    const throttle = createLoginThrottle({ now: () => 0 });
+    const limit = LOGIN_THROTTLE_LIMITS.passwordChange;
+    for (let i = 1; i < limit; i++) expect(throttle.recordFailure("password-change:u1", limit)).toBe(false);
+    expect(throttle.recordFailure("password-change:u1", limit)).toBe(true);
+    expect(throttle.isLocked("password-change:u1", limit)).toBe(true);
+    expect(throttle.isLocked("email:u1@ornek.com", LOGIN_THROTTLE_LIMITS.email)).toBe(false);
   });
 });
 
