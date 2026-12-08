@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
 import { useForm } from "react-hook-form";
@@ -18,6 +18,10 @@ const EMPTY: ChangePasswordInput = { currentPassword: "", newPassword: "", confi
 export function PasswordForm() {
   const [pending, startTransition] = useTransition();
   const router = useRouter();
+  // The first-login dialog links to `#sifre`; the profile streams in after navigation, so scroll here once mounted.
+  useEffect(() => {
+    if (window.location.hash === "#sifre") document.getElementById("sifre")?.scrollIntoView({ block: "start" });
+  }, []);
   const {
     register,
     handleSubmit,

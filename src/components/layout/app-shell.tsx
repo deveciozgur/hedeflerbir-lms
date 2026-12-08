@@ -64,7 +64,7 @@ export async function AppShell({ variant, viewer, children }: AppShellProps) {
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-12 lg:py-12">
           {children}
         </main>
-        {viewer.mustChangePassword ? <PasswordReminder userId={viewer.id} passwordHref={`${PROFILE_HREF[variant]}#sifre`} /> : null}
+        {viewer.mustChangePassword ? <PasswordReminder profileHref={PROFILE_HREF[variant]} /> : null}
       </div>
     </div>
   );

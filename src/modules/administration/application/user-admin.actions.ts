@@ -148,7 +148,7 @@ export async function setUserActiveAction(input: unknown): Promise<ActionResult>
   const parsed = activationSchema.safeParse(input);
   if (!parsed.success) return fail("Geçersiz istek.");
 
-  // Suspended users are signed out on their next request: getViewer() redirects inactive accounts to /logout.
+  // Suspended users are signed out on their next request: requireRole() sends inactive accounts to /logout, then to the login page with a suspension notice.
   const result = await withAdminLock(parsed.data.userId, async (tx, target) => {
     const eligibility = canSetActive({ actorId: admin.id, target, activeAdminCount: await activeAdminCount(tx) }, parsed.data.active);
     if (!eligibility.allowed) throw new AccountChangeRefused(eligibility.reason);

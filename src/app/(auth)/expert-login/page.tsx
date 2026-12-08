@@ -3,13 +3,13 @@ import Link from "next/link";
 import { GraduationCap, Sparkles } from "lucide-react";
 import { demoCredentialsFor } from "@/modules/identity/application/demo-login";
 import { LoginForm } from "@/modules/identity/ui/login-form";
-import { ForgotPasswordLink, ResetSuccessNotice } from "@/modules/identity/ui/login-notices";
+import { ForgotPasswordLink, ResetSuccessNotice, SuspendedNotice } from "@/modules/identity/ui/login-notices";
 import { cn, focusRing } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Uzman Girişi" };
 
-export default async function ExpertLoginPage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string; reset?: string }> }) {
-  const { callbackUrl, reset } = await searchParams;
+export default async function ExpertLoginPage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string; reset?: string; suspended?: string }> }) {
+  const { callbackUrl, reset, suspended } = await searchParams;
 
   return (
     <div className="flex flex-col gap-8">
@@ -23,6 +23,7 @@ export default async function ExpertLoginPage({ searchParams }: { searchParams: 
           Eğitmen ve mentorlar için ortak giriş. Rolüne göre doğru panele yönlendirileceksin.
         </p>
       </div>
+      <SuspendedNotice show={suspended === "1"} />
       <ResetSuccessNotice show={reset === "success"} />
       <div className="flex flex-col gap-3">
         <LoginForm portal="expert" callbackUrl={callbackUrl} demoAccounts={demoCredentialsFor("expert")} />

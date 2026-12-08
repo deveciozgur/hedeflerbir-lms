@@ -1,58 +1,55 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { KeyRound } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { KeyRound, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-
-const dismissKey = (userId: string) => `hb:password-reminder:${userId}`;
+import { signOutAction } from "@/modules/identity/application/auth.actions";
 
 /**
- * First-login prompt for users still on an admin-issued temporary password. "Anladım" hides it for
- * the rest of the browser session; it stops for good once the password is changed (mustChangePassword).
- * Mounted after hydration (Radix dialog + sessionStorage).
+ * Users on a password someone else chose (admin reset, account creation, CSV import) must change it before
+ * using the panel. This dialog can't be dismissed (no close button, Escape or outside click) on any page but the
+ * profile page, where the password form lives; it goes away once a password change clears mustChangePassword.
+ * A UI gate: the signed-in person is the account owner, so server actions stay available.
+ * Mounted after hydration (Radix dialog).
  */
-export function PasswordReminder({ userId, passwordHref }: { userId: string; passwordHref: string }) {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    let dismissed = false;
-    try {
-      dismissed = sessionStorage.getItem(dismissKey(userId)) === "1";
-    } catch {
-      // storage blocked: show the reminder
-    }
-    setOpen(!dismissed);
-  }, [userId]);
-
-  const dismiss = () => {
-    try {
-      sessionStorage.setItem(dismissKey(userId), "1");
-    } catch {
-      // storage blocked: the reminder simply returns on the next page load
-    }
-    setOpen(false);
-  };
+export function PasswordReminder({ profileHref }: { profileHref: string }) {
+  const pathname = usePathname();
+  const [mounted, setMounted] = useState(false);
+  const primaryRef = useRef<HTMLAnchorElement>(null);
+  useEffect(() => setMounted(true), []);
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && dismiss()}>
-      <DialogContent className="max-w-md">
+    <Dialog open={mounted && pathname !== profileHref}>
+      <DialogContent
+        hideClose
+        className="max-w-md"
+        onEscapeKeyDown={(event) => event.preventDefault()}
+        onInteractOutside={(event) => event.preventDefault()}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          primaryRef.current?.focus();
+        }}
+      >
         <DialogHeader>
           <span className="mb-1 grid size-10 place-items-center rounded-full bg-amber/20 text-foreground" aria-hidden>
             <KeyRound className="size-5" />
           </span>
-          <DialogTitle>Şifreni değiştir</DialogTitle>
-          <DialogDescription>Güvenliğiniz için lütfen ilk girişte şifrenizi profil sayfanızdan değiştirin.</DialogDescription>
+          <DialogTitle>Önce şifreni değiştir</DialogTitle>
+          <DialogDescription>
+            Hesabın sana verilen geçici bir şifreyle açıldı. Devam etmeden önce yalnızca senin bildiğin yeni bir şifre belirle.
+          </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" onClick={dismiss}>
-            Anladım
+          <Button variant="outline" onClick={() => void signOutAction()}>
+            <LogOut aria-hidden /> Çıkış yap
           </Button>
           <Button asChild>
-            {/* A document navigation, so the browser scrolls to the #sifre card (client routing skips the hash here). */}
-            <a href={passwordHref} onClick={dismiss}>
+            <Link ref={primaryRef} href={`${profileHref}#sifre`}>
               Şifremi Değiştir
-            </a>
+            </Link>
           </Button>
         </DialogFooter>
       </DialogContent>

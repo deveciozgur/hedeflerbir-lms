@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { homeFor } from "@/modules/identity/domain/access-policy";
-import { PORTAL_LOGIN_PATH, type Role } from "@/modules/identity/domain/role";
+import { PORTAL_LOGIN_PATH, portalFor, type Role } from "@/modules/identity/domain/role";
 
 export interface SessionUser {
   id: string;
@@ -13,7 +13,11 @@ export interface SessionUser {
   sessionVersion: number;
 }
 
-type SessionState = { status: "anonymous" } | { status: "revoked" } | { status: "active"; user: SessionUser };
+type SessionState =
+  | { status: "anonymous" }
+  /** `suspended`: the account was deactivated (the login page says so); otherwise role or password changed. */
+  | { status: "revoked"; suspended: boolean; role: Role }
+  | { status: "active"; user: SessionUser };
 
 /**
  * JWTs can't be revoked on their own, so each request re-checks the account:
@@ -31,10 +35,14 @@ const getSessionState = cache(async (): Promise<SessionState> => {
   });
   const tokenVersion = claims.sessionVersion ?? 0;
   if (!account?.isActive || account.sessionVersion !== tokenVersion || account.role !== claims.role) {
-    return { status: "revoked" };
+    return { status: "revoked", suspended: account?.isActive === false, role: claims.role };
   }
   return { status: "active", user: { id: claims.id, role: claims.role, sessionVersion: tokenVersion } };
 });
+
+/** Where a rejected session goes: /logout clears the cookie, then the right login page explains a suspension. */
+const revokedLogoutPath = (state: { suspended: boolean; role: Role }) =>
+  `/logout?portal=${portalFor(state.role)}${state.suspended ? "&reason=suspended" : ""}`;
 
 /** For route handlers: the authenticated, non-revoked user or null. */
 export const getSessionUser = async (): Promise<SessionUser | null> => {
@@ -50,7 +58,7 @@ export async function requireRole(...roles: Role[]): Promise<SessionUser> {
   const state = await getSessionState();
   if (state.status === "anonymous") redirect(PORTAL_LOGIN_PATH.student);
   // Clear the cookie; a plain /login redirect would loop, since middleware still trusts the JWT.
-  if (state.status === "revoked") redirect("/logout");
+  if (state.status === "revoked") redirect(revokedLogoutPath(state));
   if (!roles.includes(state.user.role)) redirect(homeFor(state.user.role));
   return state.user;
 }

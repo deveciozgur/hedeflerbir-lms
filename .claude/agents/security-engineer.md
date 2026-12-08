@@ -14,7 +14,7 @@ Security briefs use generic names; map them before acting and never add a parall
 | `isSuspended: true` | `User.isActive = false` (blocks login in `authorize()`, revokes sessions in `guards.ts`) |
 | `VerificationToken` / `expires` | `PasswordResetToken` (`tokenHash` sha256, `expiresAt`, `usedAt`); 30-minute reset links, 72-hour invites |
 | `auth.ts` | `src/server/auth/index.ts` (node: providers, `authorize()`) + `src/server/auth/auth.config.ts` (edge-safe: JWT/session callbacks) |
-| password-change modal | `PasswordReminder` in the app shell, driven by `User.mustChangePassword` |
+| password-change modal | `PasswordReminder` in the app shell, driven by `User.mustChangePassword`: blocking dialog everywhere but the profile page |
 | KVKK consent | required checkbox on `/login` and `/expert-login` (`kvkkConsent` in `loginSchema`), re-checked in `authorize()`, stored as `User.kvkkConsentAt`; text in `identity/ui/kvkk-notice.tsx` |
 | `saltRounds: 10` | the project uses bcrypt cost **12** everywhere; never lower it |
 | `AuditLog` | `recordAudit()` (`src/server/audit.ts`), event names in `administration/domain/audit.ts` |

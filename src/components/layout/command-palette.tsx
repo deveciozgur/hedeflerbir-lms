@@ -27,6 +27,7 @@ import {
 import { NAVIGATION, PROFILE_HREF, type ShellVariant } from "@/config/navigation";
 import { cn, focusRing } from "@/lib/utils";
 import { searchAction, type SearchGroup, type SearchResult } from "@/modules/search/application/search.actions";
+import { signOutAction } from "@/modules/identity/application/auth.actions";
 
 const GROUP_ICON: Record<SearchGroup, LucideIcon> = {
   Eğitimler: BookOpen,
@@ -207,7 +208,7 @@ export function CommandPalette({ variant }: { variant: ShellVariant }) {
                     </Command.Item>
                     <Command.Item
                       value="çıkış yap oturumu kapat logout"
-                      onSelect={() => window.location.assign("/logout")}
+                      onSelect={() => void signOutAction()}
                       className={cn(itemClass, "text-destructive")}
                     >
                       <LogOut className="size-4 shrink-0" aria-hidden /> Çıkış yap
