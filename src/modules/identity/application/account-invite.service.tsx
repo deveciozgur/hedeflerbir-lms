@@ -13,13 +13,16 @@ interface Invitee {
   email: string;
 }
 
-/** Creates a one-time "set your password" link, reusing the password reset flow. */
-export async function createInviteLink(user: Invitee): Promise<string> {
-  const { token, hash } = generateToken();
-  await db.passwordResetToken.create({
-    data: { userId: user.id, tokenHash: hash, expiresAt: new Date(Date.now() + INVITE_TOKEN_TTL_HOURS * 3_600_000) },
-  });
-  return appUrl(`/reset-password?token=${encodeURIComponent(token)}`);
+/**
+ * Creates one-time "set your password" links, reusing the password reset flow. One insert for the whole batch
+ * (a CSV import can invite up to 500 people), returned in the order of `users`.
+ */
+export async function createInviteLinks<T extends Invitee>(users: T[]): Promise<Array<{ user: T; link: string }>> {
+  if (users.length === 0) return [];
+  const expiresAt = new Date(Date.now() + INVITE_TOKEN_TTL_HOURS * 3_600_000);
+  const invites = users.map((user) => ({ user, ...generateToken() }));
+  await db.passwordResetToken.createMany({ data: invites.map(({ user, hash }) => ({ userId: user.id, tokenHash: hash, expiresAt })) });
+  return invites.map(({ user, token }) => ({ user, link: appUrl(`/reset-password?token=${encodeURIComponent(token)}`) }));
 }
 
 export function sendAccountInviteEmail(to: Invitee, link: string) {

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { db, lockKeys } from "@/server/db";
+import { recordId } from "@/lib/ids";
 import { ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
@@ -20,7 +21,7 @@ export interface StartedAttempt {
 export async function startQuizAttemptAction(quizId: unknown): Promise<ActionResult<StartedAttempt>> {
   const student = await requireRole("STUDENT");
   const quiz = await db.quiz.findFirst({
-    where: { id: String(quizId), lesson: { module: { course: { status: { not: "DRAFT" }, enrollments: { some: { studentId: student.id } } } } } },
+    where: { id: recordId(quizId), lesson: { module: { course: { status: { not: "DRAFT" }, enrollments: { some: { studentId: student.id } } } } } },
     select: { id: true, timeLimitMinutes: true, retriesAllowed: true, attempts: { where: { userId: student.id }, select: { id: true, startedAt: true, finishedAt: true } } },
   });
   if (!quiz) return fail("Quiz bulunamadı.");
@@ -131,7 +132,7 @@ export async function saveQuizAction(lessonId: unknown, input: unknown): Promise
   if (problems.length > 0) return fail(problems[0]!);
 
   const lesson = await db.lesson.findFirst({
-    where: { id: String(lessonId), type: "QUIZ", module: { course: ownedCourseWhere(instructor.id) } },
+    where: { id: recordId(lessonId), type: "QUIZ", module: { course: ownedCourseWhere(instructor.id) } },
     select: { id: true, module: { select: { courseId: true } }, quiz: { select: { id: true, questions: { select: { id: true, options: { select: { id: true } } } } } } },
   });
   if (!lesson) return fail("Quiz dersi bulunamadı.");

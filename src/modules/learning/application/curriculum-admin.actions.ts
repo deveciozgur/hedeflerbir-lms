@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/server/db";
+import { recordId } from "@/lib/ids";
 import { ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
@@ -25,7 +26,7 @@ export async function createModuleAction(courseId: unknown, input: unknown): Pro
   const instructor = await requireRole("INSTRUCTOR");
   const parsed = moduleInputSchema.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Geçersiz bölüm adı.");
-  const course = await ownedCourse(String(courseId), instructor.id);
+  const course = await ownedCourse(recordId(courseId), instructor.id);
   if (!course) return fail("Bu eğitimi düzenleme yetkiniz yok.");
 
   const last = await db.courseModule.findFirst({ where: { courseId: course.id }, orderBy: { orderIndex: "desc" }, select: { orderIndex: true } });
@@ -41,7 +42,7 @@ export async function renameModuleAction(moduleId: unknown, input: unknown): Pro
   const instructor = await requireRole("INSTRUCTOR");
   const parsed = moduleInputSchema.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Geçersiz bölüm adı.");
-  const courseModule = await db.courseModule.findFirst({ where: { id: String(moduleId), course: ownedCourseWhere(instructor.id) }, select: { id: true, courseId: true } });
+  const courseModule = await db.courseModule.findFirst({ where: { id: recordId(moduleId), course: ownedCourseWhere(instructor.id) }, select: { id: true, courseId: true } });
   if (!courseModule) return fail("Bölüm bulunamadı.");
 
   await db.courseModule.update({ where: { id: courseModule.id }, data: { title: parsed.data.title } });
@@ -53,7 +54,7 @@ export async function renameModuleAction(moduleId: unknown, input: unknown): Pro
 export async function deleteModuleAction(moduleId: unknown): Promise<ActionResult> {
   const instructor = await requireRole("INSTRUCTOR");
   const courseModule = await db.courseModule.findFirst({
-    where: { id: String(moduleId), course: ownedCourseWhere(instructor.id) },
+    where: { id: recordId(moduleId), course: ownedCourseWhere(instructor.id) },
     select: { id: true, courseId: true, title: true, _count: { select: { lessons: true } } },
   });
   if (!courseModule) return fail("Bölüm bulunamadı.");
@@ -76,7 +77,7 @@ export async function saveCurriculumOrderAction(courseId: unknown, input: unknow
   const parsed = curriculumOrderSchema.safeParse(input);
   if (!parsed.success) return fail("Geçersiz sıralama.");
   const course = await db.course.findFirst({
-    where: { id: String(courseId), ...ownedCourseWhere(instructor.id) },
+    where: { id: recordId(courseId), ...ownedCourseWhere(instructor.id) },
     select: { id: true, modules: { select: { id: true, lessons: { select: { id: true } } } } },
   });
   if (!course) return fail("Bu eğitimi düzenleme yetkiniz yok.");
@@ -104,11 +105,16 @@ export async function saveCurriculumOrderAction(courseId: unknown, input: unknow
 
 // ───────────────────────────── Lessons ─────────────────────────────
 
+const BACKFILL_BATCH = 10;
+
 /** Students who submitted the linked assignment before the lesson existed get the lesson completed too. */
 async function backfillAssignmentLesson(lessonId: string, assignmentId: string | null) {
   if (!assignmentId) return;
   const submitters = await db.submission.findMany({ where: { assignmentId }, select: { studentId: true } });
-  for (const { studentId } of submitters) await completeLesson(studentId, lessonId);
+  // Each student's completion is independent; run them a few at a time instead of one after another.
+  for (let i = 0; i < submitters.length; i += BACKFILL_BATCH) {
+    await Promise.all(submitters.slice(i, i + BACKFILL_BATCH).map(({ studentId }) => completeLesson(studentId, lessonId)));
+  }
 }
 
 type LessonFields = Omit<z.infer<typeof lessonInputSchema>, "resources" | "content"> & {
@@ -151,7 +157,7 @@ async function parseLesson(input: unknown, courseId: string, lessonId: string | 
 
 export async function createLessonAction(moduleId: unknown, input: unknown): Promise<ActionResult<{ id: string }>> {
   const instructor = await requireRole("INSTRUCTOR");
-  const courseModule = await db.courseModule.findFirst({ where: { id: String(moduleId), course: ownedCourseWhere(instructor.id) }, select: { id: true, courseId: true } });
+  const courseModule = await db.courseModule.findFirst({ where: { id: recordId(moduleId), course: ownedCourseWhere(instructor.id) }, select: { id: true, courseId: true } });
   if (!courseModule) return fail("Bölüm bulunamadı.");
   const fields = await parseLesson(input, courseModule.courseId, null);
   if (!fields.ok) return fields;
@@ -174,7 +180,7 @@ export async function createLessonAction(moduleId: unknown, input: unknown): Pro
 export async function updateLessonAction(lessonId: unknown, input: unknown): Promise<ActionResult> {
   const instructor = await requireRole("INSTRUCTOR");
   const lesson = await db.lesson.findFirst({
-    where: { id: String(lessonId), module: { course: ownedCourseWhere(instructor.id) } },
+    where: { id: recordId(lessonId), module: { course: ownedCourseWhere(instructor.id) } },
     select: { id: true, type: true, module: { select: { courseId: true } } },
   });
   if (!lesson) return fail("Ders bulunamadı.");
@@ -192,7 +198,7 @@ export async function updateLessonAction(lessonId: unknown, input: unknown): Pro
 export async function deleteLessonAction(lessonId: unknown): Promise<ActionResult> {
   const instructor = await requireRole("INSTRUCTOR");
   const lesson = await db.lesson.findFirst({
-    where: { id: String(lessonId), module: { course: ownedCourseWhere(instructor.id) } },
+    where: { id: recordId(lessonId), module: { course: ownedCourseWhere(instructor.id) } },
     select: { id: true, title: true, module: { select: { courseId: true } } },
   });
   if (!lesson) return fail("Ders bulunamadı.");
@@ -223,7 +229,7 @@ export interface QuizResultRow {
 export async function getQuizResultsAction(lessonId: unknown): Promise<ActionResult<QuizResultRow[]>> {
   const instructor = await requireRole("INSTRUCTOR");
   const quiz = await db.quiz.findFirst({
-    where: { lessonId: String(lessonId), lesson: { module: { course: ownedCourseWhere(instructor.id) } } },
+    where: { lessonId: recordId(lessonId), lesson: { module: { course: ownedCourseWhere(instructor.id) } } },
     select: {
       questions: { where: { type: "OPEN_ENDED" }, orderBy: { orderIndex: "asc" }, select: { id: true, prompt: true } },
       attempts: {

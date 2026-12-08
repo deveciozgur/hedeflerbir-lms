@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { db } from "@/server/db";
+import { recordId } from "@/lib/ids";
 import { requireRole } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
@@ -31,8 +32,11 @@ const duplicateName = (error: unknown) =>
  * Creates or updates a team with its members and representative (admin only; participants see it
  * read-only on "Ekibim"). Members join from any team; a representative who moves loses that role.
  */
-export async function saveTeamAction(teamId: string | null, input: unknown): Promise<ActionResult<{ id: string }>> {
+export async function saveTeamAction(rawTeamId: unknown, input: unknown): Promise<ActionResult<{ id: string }>> {
   const admin = await requireRole("ADMIN");
+  // null creates a team; anything else must be a valid id (a bound client argument is not type-checked at runtime).
+  const teamId = rawTeamId === null ? null : recordId(rawTeamId);
+  if (teamId === "") return fail("Ekip bulunamadı.");
   const parsed = teamSchema.safeParse(input);
   if (!parsed.success) return fail("Lütfen alanları kontrol edin.", z.flattenError(parsed.error).fieldErrors);
   const { name, focusArea, representativeId } = parsed.data;
@@ -78,7 +82,7 @@ export async function saveTeamAction(teamId: string | null, input: unknown): Pro
 export async function deleteTeamAction(teamId: unknown): Promise<ActionResult> {
   const admin = await requireRole("ADMIN");
   const team = await db.team.findUnique({
-    where: { id: String(teamId) },
+    where: { id: recordId(teamId) },
     select: { id: true, name: true, _count: { select: { appointments: { where: { status: { in: ["PENDING", "CONFIRMED"] } } } } } },
   });
   if (!team) return fail("Ekip bulunamadı.");

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { db, isRestrictViolation } from "@/server/db";
+import { recordId } from "@/lib/ids";
 import { requireRole } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
@@ -67,7 +68,7 @@ export async function updateTrainingAction(sessionId: unknown, input: unknown): 
   const admin = await requireRole("ADMIN");
   const fields = await parseTraining(input);
   if (!fields.ok) return fields;
-  const existing = await db.courseSession.findUnique({ where: { id: String(sessionId) }, select: { id: true } });
+  const existing = await db.courseSession.findUnique({ where: { id: recordId(sessionId) }, select: { id: true } });
   if (!existing) return fail("Eğitim bulunamadı.");
 
   await db.courseSession.update({ where: { id: existing.id }, data: fields.data });
@@ -79,7 +80,7 @@ export async function updateTrainingAction(sessionId: unknown, input: unknown): 
 export async function deleteTrainingAction(sessionId: unknown): Promise<ActionResult> {
   const admin = await requireRole("ADMIN");
   const training = await db.courseSession.findUnique({
-    where: { id: String(sessionId) },
+    where: { id: recordId(sessionId) },
     select: {
       id: true,
       title: true,
