@@ -1,4 +1,5 @@
 import { db } from "@/server/db";
+import { recordId } from "@/lib/ids";
 import { getSessionUser } from "@/server/auth/guards";
 import { buildIcs } from "@/lib/calendar";
 import { sessionCalendarEvent } from "@/modules/learning/domain/calendar-event";
@@ -9,7 +10,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ ses
   const user = await getSessionUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
 
-  const { sessionId } = await params;
+  const sessionId = recordId((await params).sessionId);
+  // An id that can't be a record never reaches the database.
+  if (!sessionId) return new Response("Not found", { status: 404 });
   const session = await db.courseSession.findFirst({
     where: {
       id: sessionId,

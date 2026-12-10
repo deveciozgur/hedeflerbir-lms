@@ -1,4 +1,5 @@
 import { db } from "@/server/db";
+import { recordId } from "@/lib/ids";
 import { getSessionUser } from "@/server/auth/guards";
 import { buildIcs } from "@/lib/calendar";
 import { fullName } from "@/lib/utils";
@@ -9,7 +10,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ app
   const user = await getSessionUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
 
-  const { appointmentId } = await params;
+  const appointmentId = recordId((await params).appointmentId);
+  // An id that can't be a record never reaches the database.
+  if (!appointmentId) return new Response("Not found", { status: 404 });
   const me = await db.user.findUnique({ where: { id: user.id }, select: { teamId: true } });
   const appointment = await db.appointment.findFirst({
     where: {

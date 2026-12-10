@@ -9,6 +9,7 @@ import { changePasswordSchema } from "@/modules/identity/domain/password";
 import { LOGIN_THROTTLE_LIMITS, PASSWORD_CHANGE_LOCKED_MESSAGE } from "@/modules/identity/domain/login-throttle";
 import { loginThrottle } from "@/server/auth/login-throttle";
 import { portalFor } from "@/modules/identity/domain/role";
+import { isSameOrigin } from "@/modules/identity/domain/same-origin";
 
 export const runtime = "nodejs";
 
@@ -22,16 +23,12 @@ export const runtime = "nodejs";
  */
 export async function POST(request: Request) {
   // Same-origin only (server actions get this check from Next.js; a route handler has to do it itself).
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  const originHost = (() => {
-    try {
-      return origin ? new URL(origin).host : null;
-    } catch {
-      return null; // "null" (sandboxed frames, some redirects) or a malformed header
-    }
-  })();
-  if (!originHost || !host || originHost !== host) return Response.json(fail("Geçersiz istek."), { status: 403 });
+  const sameOrigin = isSameOrigin({
+    origin: request.headers.get("origin"),
+    host: request.headers.get("host"),
+    forwardedHost: request.headers.get("x-forwarded-host"),
+  });
+  if (!sameOrigin) return Response.json(fail("Geçersiz istek."), { status: 403 });
 
   const user = await getSessionUser();
   if (!user) return Response.json(fail("Oturumun sona erdi; tekrar giriş yap."), { status: 401 });
