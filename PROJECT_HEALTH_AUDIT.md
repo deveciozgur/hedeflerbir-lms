@@ -29,7 +29,9 @@
 - P2-8 (SEC-7, SEC-8, SEC-9): provider errors mask addresses; the password-change re-sign-in records no consent; exports and admin thread reads are audited. The legal review of the consent basis is still open;
 - P2-7 (DB-4 to DB-9): unique `lower(email)`; `Restrict` on the user side of history and on certificates; teams with session history can't be deleted; team members checked under the `admins` lock; approval and meeting-link notifications in the status transaction; same-start slot reuse keeps the length of cancelled history. Not changed: lesson and module deletes still remove progress on the hidden self-paced course (a product decision);
 - P2-5 (CQ-1 to CQ-3): one attendance rule and status type; shared `percentage`/`average`/`gradedShares`; active-participant scope for submission rates and scores; DRAFT excluded from badge stats;
-- P2-9 (API-2, API-3, API-5): in-memory rate limits on messaging, uploads, exports and public certificates; one JSON error body for route handlers; S3 and Resend timeouts. Limits are per process: with more than one instance they would need a shared store.
+- P2-9 (API-2, API-3, API-5): in-memory rate limits on messaging, uploads, exports and public certificates; one JSON error body for route handlers; S3 and Resend timeouts. Limits are per process: with more than one instance they would need a shared store;
+- P2-3 (OPS-7, part of OPS-6 and DB-12): `POST /api/cron` with a secret runs due reminders, slot top-up, badge re-sync and reset-token cleanup hourly; it needs `CRON_SECRET` and an hPanel cron job. Still open: e-mailed reminders, retention for notifications, audit log and learning activity (a KVKK retention decision), retries for other `after()` work;
+- P2-10 (SEC-10, SEC-11): nonce-based CSP with 'strict-dynamic' on every page (styles still 'unsafe-inline'); `mustChangePassword` enforced server-side for every server action.
 
 The findings below describe the code as audited at `a029d23`.
 

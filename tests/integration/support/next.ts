@@ -1,6 +1,9 @@
 /** `after()` callbacks queued by the code under test (see setup.ts). */
 export const afterQueue: unknown[] = [];
 
+/** Request headers `next/headers` returns; set `next-action` to make a call look like a server action request. */
+export const requestHeaders = new Headers();
+
 /** E-mails the code under test sent (recipient and subject only). */
 export const sentEmails: Array<{ to: string; subject: string }> = [];
 

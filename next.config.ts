@@ -1,31 +1,9 @@
 import type { NextConfig } from "next";
+import { contentSecurityPolicy } from "./src/lib/csp";
 
 const isDev = process.env.NODE_ENV !== "production";
 
-/**
- * Next.js injects inline bootstrap scripts and components set inline styles, so script/style need
- * 'unsafe-inline' until a nonce-based setup exists (dev also needs eval + websockets for Fast Refresh).
- * R2 serves avatars/submissions through presigned redirects; recordings may be any https video file and
- * YouTube/Vimeo links are embedded.
- */
-const R2 = "https://*.r2.cloudflarestorage.com";
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${R2}`,
-  "font-src 'self'",
-  "media-src 'self' https:",
-  `frame-src 'self' ${R2} https://www.youtube-nocookie.com https://player.vimeo.com`,
-  `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
-
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -69,7 +47,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "**.r2.cloudflarestorage.com" }],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Pages get a nonce-based CSP per request from the middleware (src/lib/csp.ts); route handlers serve
+      // JSON, files and PDFs and keep the policy without a nonce.
+      { source: "/api/:path*", headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy({ dev: isDev }) }] },
+    ];
   },
   // Retired routes; old links and bookmarks keep working (permanent: false so they can come back).
   async redirects() {

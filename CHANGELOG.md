@@ -4,6 +4,9 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-11
 
+- feat: hourly scheduled jobs (`POST /api/cron`, secured with `CRON_SECRET`): due-assignment reminders for every participant, mentor slot top-up, badge re-sync and cleanup of expired reset links. Needs a cron job in hPanel (see README).
+- fix: until an admin-issued password is changed, the account can't save anything; any action leads to the password form.
+- fix: pages use a per-request nonce Content-Security-Policy instead of allowing every inline script.
 - fix: attendance rate, averages and grade percentages come from one rule everywhere; the profile's attendance rate and badges ignore the hidden self-paced course; submission rates and score averages count active participants only, like programme progress.
 - feat: rate limits on messages and support tickets, file uploads, report exports and public certificate PDFs ("Kısa sürede çok fazla istek gönderildi" (too many requests in a short time)); every API error now returns the same JSON body; S3/R2 and Resend calls give up instead of hanging.
 - feat: the audit log records every report export (dataset, format, row count) and every time an admin opens someone else's conversation from "Tüm platform" (all conversations).

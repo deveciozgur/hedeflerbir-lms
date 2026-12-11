@@ -100,5 +100,10 @@ After a deploy, `GET /api/health` returns `{"status":"ok","database":"ok","build
 5. **First admin account (only on an empty database, once):** `npm run db:seed:prod`. The seed refuses any database that isn't on this machine unless `SEED_ALLOW_PRODUCTION=true` (the script sets it), and then needs a custom `SEED_PASSWORD` of at least 12 characters. It resets the demo accounts' passwords on every run, so don't run it again on a live database. Afterwards, delete or suspend the demo accounts and change the admin password.
 6. **Domain:** while testing on a temporary domain, set `AUTH_URL` to that address; when you switch to `app.hedeflerbir.com`, set it back to that address.
 7. **Uploads:** until S3/R2 is configured, files stay on the server disk and may be deleted on redeploy. For persistence, enter the R2 details or point `UPLOADS_DIR` at a persistent directory outside the app folder.
+8. **Scheduled jobs:** set `CRON_SECRET` in hPanel (at least 32 random characters, e.g. from `openssl rand -hex 32`), redeploy, then add an hourly cron job in hPanel (Advanced → Cron Jobs) that runs:
+   ```bash
+   curl -fsS -X POST -H "Authorization: Bearer <CRON_SECRET>" https://app.hedeflerbir.com/api/cron
+   ```
+   It sends due-assignment reminders to every participant, keeps mentors' weekly slots generated, re-syncs badges and deletes expired reset links. The answer lists each job with `ok` and a count; a failed job returns HTTP 500 and is logged as `[cron] <job> failed`. Without the cron job, reminders still reach participants when they open their dashboard.
 
 For a Docker/self-contained setup, build with `NEXT_OUTPUT=standalone` and run `node .next/standalone/server.js`.

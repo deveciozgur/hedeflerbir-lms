@@ -17,6 +17,7 @@ for (const key of ["SMTP_HOST", "RESEND_API_KEY", "S3_BUCKET", "S3_ACCESS_KEY_ID
 /**
  * Next.js and Auth.js runtime stand-ins. Everything else (Prisma, the actions, guards, domain rules) is the real code.
  * - `after()` callbacks are queued; `flushAfter()` (support/next.ts) runs them, as Next.js would after the response.
+ * - `headers()` returns `requestHeaders` (support/next.ts).
  * - `redirect()` / `notFound()` throw a `NavigationError` the tests can assert on.
  * - `NextAuth(config)` keeps the config (so tests call the real `authorize()`), and `auth()` returns the session
  *   set with `signInAs()` (support/session.ts).
@@ -25,6 +26,10 @@ for (const key of ["SMTP_HOST", "RESEND_API_KEY", "S3_BUCKET", "S3_ACCESS_KEY_ID
 vi.mock("next/server", async (importOriginal) => {
   const { afterQueue } = await import("./next");
   return { ...(await importOriginal<typeof NextServer>()), after: (task: unknown) => afterQueue.push(task) };
+});
+vi.mock("next/headers", async () => {
+  const { requestHeaders } = await import("./next");
+  return { headers: async () => requestHeaders, cookies: async () => ({ get: () => undefined, getAll: () => [], has: () => false }) };
 });
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined, unstable_cache: <T>(fn: T) => fn }));
 vi.mock("next/navigation", async () => {

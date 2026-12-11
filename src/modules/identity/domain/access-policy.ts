@@ -35,6 +35,16 @@ const HOME_BY_ROLE: Record<Role, string> = {
 /** Smart dynamic routing: where a role lands after authentication. */
 export const homeFor = (role: Role): string => HOME_BY_ROLE[role];
 
+const PROFILE_BY_ROLE: Record<Role, string> = {
+  STUDENT: "/profile",
+  INSTRUCTOR: "/instructor/profile",
+  MENTOR: "/mentor/profile",
+  ADMIN: "/admin/profile",
+};
+
+/** The role's profile page, where the password form (`#sifre`) lives. */
+export const profileFor = (role: Role): string => PROFILE_BY_ROLE[role];
+
 const AUTH_PAGES = new Set(Object.values(PORTAL_LOGIN_PATH));
 
 const matchesPrefix = (pathname: string, prefix: string) =>
