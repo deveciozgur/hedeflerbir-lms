@@ -30,6 +30,9 @@ export class LocalFileStorage implements FileStorage {
           "Content-Type": options.inline.contentType,
           "Cache-Control": `private, max-age=${options.inline.maxAgeSeconds}, immutable`,
           "X-Content-Type-Options": "nosniff",
+          // User-uploaded content opened directly must not run as our origin. PDFs are exempt: Chrome's
+          // viewer refuses to render a sandboxed PDF document.
+          ...(options.inline.contentType === "application/pdf" ? {} : { "Content-Security-Policy": "sandbox" }),
         }
       : {
           "Content-Type": "application/octet-stream",

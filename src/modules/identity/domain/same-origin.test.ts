@@ -16,6 +16,11 @@ describe("isSameOrigin", () => {
     expect(isSameOrigin({ origin: "https://internal:3000", host: "internal:3000", forwardedHost: "app.example" })).toBe(false);
   });
 
+  it("compares hosts case-insensitively", () => {
+    expect(isSameOrigin({ origin: "https://app.example", host: "App.Example" })).toBe(true);
+    expect(isSameOrigin({ origin: "https://APP.example", host: "internal:3000", forwardedHost: "APP.EXAMPLE" })).toBe(true);
+  });
+
   it("rejects a 'null' origin", () => {
     expect(isSameOrigin({ origin: "null", host: "app.example" })).toBe(false);
   });

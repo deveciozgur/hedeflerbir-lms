@@ -2,6 +2,12 @@
 
 All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entries before 6 Dec 2026 are summarized from the git history by week; see `git log` for every commit.
 
+## 2026-12-11
+
+- security: a Content-Security-Policy header on every page (self only, plus R2 for images and files, YouTube nocookie and Vimeo frames; inline scripts stay allowed until nonces exist). Files served inline from local storage get `Content-Security-Policy: sandbox`, except PDFs.
+- fix: the same-origin check compares hosts case-insensitively.
+- fix: a certificate PDF that fails to render returns a Turkish error (500) instead of an unhandled exception; certificate PDFs are cached publicly for an hour.
+
 ## 2026-12-08
 
 - feat(admin): "Raporlar" (reports) now shows only the live-training programme. The hidden self-paced demo course no longer appears in "Program bazında" (per programme), and the video metrics are replaced: "Program ilerlemesi" (programme progress, the participants' average of attended / all trainings, as on their home page) and "Bu hafta katılım" (attended this week) instead of "Eğitim tamamlama" (lesson-based completion) and "Bu hafta izlenme" (watch time), and a "Haftalık canlı eğitim katılımı" (weekly live-training attendance) chart instead of weekly watch hours. "Retention (14 gün)" is now "Aktif katılımcı (14 gün)" (active participants, 14 days) and counts submissions and attended trainings.
