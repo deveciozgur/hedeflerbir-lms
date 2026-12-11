@@ -1,0 +1,24 @@
+-- Enable Row Level Security on the tables the init migration created without it.
+-- Supabase exposes the public schema over its REST API; the app connects as the table owner, so RLS with no
+-- policies only locks out anon/authenticated API access. ENABLE is idempotent: tables already switched on by hand stay on.
+ALTER TABLE "Announcement" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Appointment" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Assignment" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Badge" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Course" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "CourseSession" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Enrollment" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "LessonView" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "MentorSlot" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Message" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Notification" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "PasswordResetToken" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Profile" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Project" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "SessionAttendance" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "StudentProjectProgress" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Submission" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "SupportTicket" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "User" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "UserBadge" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "_prisma_migrations" ENABLE ROW LEVEL SECURITY;

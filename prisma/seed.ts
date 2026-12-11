@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { PrismaClient, Role, type Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { DEFAULT_DEMO_PASSWORD, DEMO_ACCOUNTS, demoPassword } from "../src/modules/identity/domain/demo-accounts";
+import { DEFAULT_DEMO_PASSWORD, DEMO_ACCOUNTS, demoPassword, seedRefusal } from "../src/modules/identity/domain/demo-accounts";
 import { BADGES } from "../src/modules/engagement/domain/badges";
 import { partitionConflicts } from "../src/modules/mentoring/domain/availability";
 import { cellsToRanges, materializeTemplate } from "../src/modules/mentoring/domain/weekly-template";
@@ -74,12 +74,8 @@ const USERS: DemoUser[] = [
 ];
 
 function assertSafeEnvironment() {
-  if (process.env.NODE_ENV === "production" && process.env.SEED_ALLOW_PRODUCTION !== "true") {
-    throw new Error(
-      "Seed production ortamında çalıştırılmadı: demo hesapların şifrelerini sıfırlar. " +
-        "Boş bir production veritabanında bilerek çalıştırmak için SEED_ALLOW_PRODUCTION=true verin.",
-    );
-  }
+  const refusal = seedRefusal(process.env);
+  if (refusal) throw new Error(refusal);
 }
 
 async function upsertUsers(passwordHash: string) {
@@ -95,8 +91,9 @@ async function upsertUsers(passwordHash: string) {
         surname: user.surname,
         role: user.role,
         passwordHash,
-        isActive: true,
-        // A password reset bumps sessionVersion; keep it so old sessions stay revoked.
+        // The password changed: sign out sessions that used the old one. A suspended account stays suspended
+        // (isActive is left alone), so re-running the seed can't bring a disabled demo account back.
+        sessionVersion: { increment: 1 },
         profile: { upsert: { create: profile, update: profile } },
       },
       select: { id: true },

@@ -4,6 +4,11 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-11
 
+- security: Row Level Security is enabled on the 20 tables the first migration created without it, so the Supabase REST API can't read them with the anon key.
+- security: the seed refuses any non-local database without `SEED_ALLOW_PRODUCTION=true` and a custom `SEED_PASSWORD` (12+ characters), and no longer reactivates suspended demo accounts.
+- security: changing an account's role or suspending/reactivating it signs that account out everywhere.
+- fix: re-uploading an assignment can no longer overwrite a grade given in the meantime; a parallel double submit is refused and its file removed.
+- fix: booking a session for a team on an open slot checks the mentor's other sessions too, not only the team's.
 - security: a Content-Security-Policy header on every page (self only, plus R2 for images and files, YouTube nocookie and Vimeo frames; inline scripts stay allowed until nonces exist). Files served inline from local storage get `Content-Security-Policy: sandbox`, except PDFs.
 - fix: the same-origin check compares hosts case-insensitively.
 - fix: a certificate PDF that fails to render returns a Turkish error (500) instead of an unhandled exception; certificate PDFs are cached publicly for an hour.

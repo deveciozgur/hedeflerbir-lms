@@ -158,9 +158,11 @@ export async function bookForTeamAction(input: unknown): Promise<ActionResult<{ 
     appointmentId = await db.$transaction(async (tx) => {
       // One booking per mentor and team at a time: the clash check below then sees every session committed before it.
       await lockKeys(tx, `mentor:${slot.mentor.id}`, `team:${team.id}`);
+      // Neither the mentor nor the team may already have an overlapping session (an admin's ad-hoc session can
+      // overlap a slot the mentor published later).
       const clash = await tx.appointment.findFirst({
         where: {
-          teamId: team.id,
+          OR: [{ mentorId: slot.mentor.id }, { teamId: team.id }],
           status: { in: [...ACTIVE_STATUSES] },
           slot: { startTime: { lt: slot.endTime }, endTime: { gt: slot.startTime } },
         },
@@ -182,7 +184,7 @@ export async function bookForTeamAction(input: unknown): Promise<ActionResult<{ 
     });
   } catch (error) {
     if (error instanceof BookingConflict) return fail("Bu saat az önce başka bir ekibe verildi.");
-    if (error instanceof SessionClashError) return fail("Bu ekibin bu saatte başka bir seansı var.");
+    if (error instanceof SessionClashError) return fail("Mentorun veya ekibin bu saatte başka bir seansı var.");
     throw error;
   }
 

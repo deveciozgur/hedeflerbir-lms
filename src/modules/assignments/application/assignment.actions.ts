@@ -3,6 +3,7 @@
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { db } from "@/server/db";
 import { participantEnrollmentWhere, ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
@@ -32,7 +33,7 @@ export async function submitAssignmentAction(formData: FormData): Promise<Action
       id: true,
       dueDate: true,
       acceptedFileTypes: true,
-      submissions: { where: { studentId: student.id }, select: { status: true, fileUrl: true }, take: 1 },
+      submissions: { where: { studentId: student.id }, select: { status: true, fileUrl: true, submittedAt: true }, take: 1 },
     },
   });
   if (!assignment) return fail("Ödev bulunamadı.");
@@ -58,11 +59,28 @@ export async function submitAssignmentAction(formData: FormData): Promise<Action
     gradedAt: null,
     submittedAt: new Date(),
   };
-  await db.submission.upsert({
-    where: { assignmentId_studentId: { assignmentId: assignment.id, studentId: student.id } },
-    create: { assignmentId: assignment.id, studentId: student.id, ...fields },
-    update: fields,
-  });
+  // Conditional claim on the state this request checked: a grade given (or another upload finished) since then
+  // must not be overwritten. The loser gets a refusal and its uploaded file is removed again.
+  let claimed: boolean;
+  if (previous) {
+    const { count } = await db.submission.updateMany({
+      where: { assignmentId: assignment.id, studentId: student.id, status: previous.status, submittedAt: previous.submittedAt },
+      data: fields,
+    });
+    claimed = count === 1;
+  } else {
+    try {
+      await db.submission.create({ data: { assignmentId: assignment.id, studentId: student.id, ...fields } });
+      claimed = true;
+    } catch (error) {
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) throw error;
+      claimed = false; // a parallel first submission won
+    }
+  }
+  if (!claimed) {
+    await storage.delete(key).catch((error: unknown) => console.warn("Unclaimed submission cleanup failed", error));
+    return fail("Bu teslim az önce güncellendi; sayfayı yenileyip tekrar deneyin.");
+  }
 
   if (previous && previous.fileUrl !== key) {
     await storage.delete(previous.fileUrl).catch((error: unknown) => console.warn("Old submission cleanup failed", error));

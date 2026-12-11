@@ -59,11 +59,23 @@ async function withAdminLock<T>(userId: string, change: (tx: Tx, target: NonNull
  * Writes an admin's account change together with the team invariants (`people/domain/team-membership.ts`):
  * a former participant leaves their team, and a suspended or former participant stops being its representative.
  */
-async function updateAccount(tx: Tx, target: { id: string; teamId: string | null }, next: { role: Role; isActive: boolean }) {
+async function updateAccount(
+  tx: Tx,
+  target: { id: string; teamId: string | null; role: Role; isActive: boolean },
+  next: { role: Role; isActive: boolean },
+) {
   const { leaveTeam, dropRepresentative } = teamCleanupFor(next);
+  // Any change of role or active state signs the account out everywhere: otherwise a session issued before a
+  // suspension (or under the old role) would work again once the account is reactivated or the role reverted.
+  const changed = next.role !== target.role || next.isActive !== target.isActive;
   await tx.user.update({
     where: { id: target.id },
-    data: { role: next.role, isActive: next.isActive, ...(leaveTeam ? { teamId: null } : {}) },
+    data: {
+      role: next.role,
+      isActive: next.isActive,
+      ...(leaveTeam ? { teamId: null } : {}),
+      ...(changed ? { sessionVersion: { increment: 1 } } : {}),
+    },
   });
   if (!dropRepresentative) return { leftTeamId: null, representativeCleared: false };
   const cleared = await tx.team.updateMany({ where: { representativeId: target.id }, data: { representativeId: null } });

@@ -80,7 +80,7 @@ The build succeeds without any environment variables; external services kick in 
    ```bash
    DATABASE_URL="postgresql://…:6543/postgres?pgbouncer=true" DIRECT_URL="postgresql://…:5432/postgres" npx prisma migrate deploy
    ```
-4. **First admin account (only on an empty database, once):** `DATABASE_URL="postgresql://…" DIRECT_URL="postgresql://…" SEED_PASSWORD="…" SEED_ALLOW_PRODUCTION=true npm run db:seed` (the seed doesn't run with `NODE_ENV=production` without this flag). Afterwards, delete or suspend the demo accounts and change the admin password.
+4. **First admin account (only on an empty database, once):** `DATABASE_URL="postgresql://…" DIRECT_URL="postgresql://…" SEED_PASSWORD="…" SEED_ALLOW_PRODUCTION=true npm run db:seed` (the seed refuses any database that isn't on this machine without this flag, and then needs a custom `SEED_PASSWORD` of at least 12 characters). Afterwards, delete or suspend the demo accounts and change the admin password.
 5. **Domain:** while testing on a temporary domain, set `AUTH_URL` to that address; when you switch to `app.hedeflerbir.com`, set it back to that address.
 6. **Uploads:** until S3/R2 is configured, files stay on the server disk and may be deleted on redeploy. For persistence, enter the R2 details or point `UPLOADS_DIR` at a persistent directory outside the app folder.
 
