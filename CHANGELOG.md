@@ -4,6 +4,8 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-11
 
+- fix: a roll call is no longer limited to 1,000 participants (up to 10,000). Editing a roll call sends only the changed rows ("Yoklama güncellendi (1 değişiklik)" (roll call updated, 1 change)), and the server writes them in bulk instead of one query per participant.
+- perf: the badge sync after a roll call runs only for participants whose status changed, in batches of 500 with a fixed number of queries per batch, and can no longer send the same badge notification twice.
 - ops: `GET /api/health` reports whether the app and the database answer, plus the running build id (503 when the database is down), for uptime monitors and deploy checks.
 - ops: every unhandled server error is logged as one JSON line with the error code (`digest`) users see, so a reported error can be found in the hosting logs.
 - ops: GitHub Actions CI runs migrations, the seed, typecheck, lint, tests, the build and a dependency audit on every push to `main` and on pull requests.

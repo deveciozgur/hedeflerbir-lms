@@ -17,7 +17,7 @@ import {
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn, focusRing, fullName } from "@/lib/utils";
 import { saveAttendanceAction } from "../application/learning.actions";
-import { ATTENDANCE_LABELS, type AttendanceStatus } from "../domain/attendance";
+import { ATTENDANCE_LABELS, rollCallChanges, type AttendanceStatus } from "../domain/attendance";
 
 type RollSession = { id: string; title: string; attendance: Array<{ studentId: string; status: AttendanceStatus }> };
 type RollStudent = { id: string; name: string; surname: string; avatarUrl: string | null };
@@ -37,15 +37,22 @@ export function AttendanceDialog({ session, roster }: { session: RollSession; ro
 
   const save = () =>
     startTransition(async () => {
-      const result = await saveAttendanceAction({
-        sessionId: session.id,
-        records: Object.entries(records).map(([studentId, status]) => ({ studentId, status })),
-      });
+      // Only new and changed rows: the request stays small however large the cohort is.
+      const changes = rollCallChanges(
+        session.attendance,
+        Object.entries(records).map(([studentId, status]) => ({ studentId, status })),
+      );
+      if (changes.length === 0) {
+        toast.info("Yoklamada değişiklik yok.");
+        setOpen(false);
+        return;
+      }
+      const result = await saveAttendanceAction({ sessionId: session.id, records: changes });
       if (!result.ok) {
         toast.error(result.error);
         return;
       }
-      toast.success(`Yoklama kaydedildi (${result.data.saved} katılımcı)`);
+      toast.success(taken ? `Yoklama güncellendi (${result.data.saved} değişiklik)` : `Yoklama kaydedildi (${result.data.saved} katılımcı)`);
       setOpen(false);
     });
 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_ROLL_CALL_RECORDS } from "./attendance";
 
 const optionalUrl = z
   .union([z.literal(""), z.url({ protocol: /^https?$/, error: "Geçerli bir https bağlantısı girin." })])
@@ -33,6 +34,7 @@ export const lessonProgressSchema = z.object({
 
 export const attendanceInputSchema = z.object({
   sessionId: z.string().min(1),
-  records: z.array(z.object({ studentId: z.string().min(1), status: z.enum(["PRESENT", "ABSENT", "EXCUSED"]) })).max(1000),
+  // The dialog sends only new and changed rows (`rollCallChanges`); the first roll call sends everyone.
+  records: z.array(z.object({ studentId: z.string().min(1), status: z.enum(["PRESENT", "ABSENT", "EXCUSED"]) })).max(MAX_ROLL_CALL_RECORDS),
 });
 export type AttendanceInput = z.infer<typeof attendanceInputSchema>;

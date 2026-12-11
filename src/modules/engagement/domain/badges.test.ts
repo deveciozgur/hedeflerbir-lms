@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attendanceRate, badgeChanges, BADGES, badgeByCode, badgeProgress, earnedBadgeCodes, TRAINING_BADGES, type StudentStats } from "./badges";
+import { attendanceRate, badgeChanges, BADGES, badgeByCode, badgeProgress, earnedBadgeCodes, planBadgeSync, TRAINING_BADGES, type StudentStats } from "./badges";
 
 const stats = (overrides: Partial<StudentStats> = {}): StudentStats => ({
   attendedBadgeCodes: [],
@@ -48,5 +48,25 @@ describe("badgeChanges", () => {
 
   it("changes nothing when held matches earned", () => {
     expect(badgeChanges([{ code: "sosyal_inovasyon", manual: false }], ["sosyal_inovasyon"])).toEqual({ grant: [], revoke: [] });
+  });
+});
+
+describe("planBadgeSync", () => {
+  it("grants and revokes per participant with the same rules as badgeChanges", () => {
+    const plan = planBadgeSync([
+      { studentId: "a", attendedBadgeCodes: ["girisimcilik"], completedMentorSessions: 1, held: [] },
+      { studentId: "b", attendedBadgeCodes: [], completedMentorSessions: 0, held: [{ code: "girisimcilik", manual: false }, { code: "sosyal_inovasyon", manual: true }] },
+      { studentId: "c", attendedBadgeCodes: ["girisimcilik"], completedMentorSessions: 0, held: [{ code: "girisimcilik", manual: false }] },
+    ]);
+    expect(plan.grants).toEqual([
+      { studentId: "a", code: "girisimcilik" },
+      { studentId: "a", code: "mentorluk_seansi_1" },
+    ]);
+    // b's roll call was corrected to ABSENT: the rule-earned badge goes, the admin-given one stays.
+    expect(plan.revokes).toEqual([{ studentId: "b", code: "girisimcilik" }]);
+  });
+
+  it("plans nothing when everyone is in sync", () => {
+    expect(planBadgeSync([{ studentId: "a", attendedBadgeCodes: [], completedMentorSessions: 0, held: [] }])).toEqual({ grants: [], revokes: [] });
   });
 });

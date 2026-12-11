@@ -72,3 +72,34 @@ export function badgeChanges(
     revoke: held.filter((h) => !h.manual && !earned.includes(h.code)).map((h) => h.code),
   };
 }
+
+export interface BadgeSyncInput {
+  studentId: string;
+  /** Badge codes of trainings attended (PRESENT). */
+  attendedBadgeCodes: readonly string[];
+  completedMentorSessions: number;
+  held: ReadonlyArray<{ code: string; manual: boolean }>;
+}
+
+/**
+ * `badgeChanges` for many participants at once: what a batched sync grants and revokes. Pure, so the batch path
+ * follows exactly the same rules as the single-participant one.
+ */
+export function planBadgeSync(inputs: readonly BadgeSyncInput[]): {
+  grants: Array<{ studentId: string; code: string }>;
+  revokes: Array<{ studentId: string; code: string }>;
+} {
+  const grants: Array<{ studentId: string; code: string }> = [];
+  const revokes: Array<{ studentId: string; code: string }> = [];
+  for (const input of inputs) {
+    const earned = earnedBadgeCodes({
+      attendedBadgeCodes: [...input.attendedBadgeCodes],
+      completedMentorSessions: input.completedMentorSessions,
+      attendance: { present: 0, counted: 0 }, // not used by the earning rules
+    });
+    const { grant, revoke } = badgeChanges(input.held, earned);
+    grants.push(...grant.map((code) => ({ studentId: input.studentId, code })));
+    revokes.push(...revoke.map((code) => ({ studentId: input.studentId, code })));
+  }
+  return { grants, revokes };
+}

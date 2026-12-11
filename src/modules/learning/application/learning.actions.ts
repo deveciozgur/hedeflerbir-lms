@@ -14,6 +14,11 @@ import { COMPLETION_RULE } from "../domain/lessons";
 import { isWatched } from "../domain/recording";
 import { parseResourceLines } from "../domain/resources";
 import { attendanceInputSchema, lessonProgressSchema, sessionInputSchema, watchProgressSchema } from "../domain/schemas";
+import { rollCallChanges, type RollCallRecord } from "../domain/attendance";
+import { chunk } from "@/lib/chunk";
+
+/** Roll-call rows per bulk query: about 3,000 bind parameters, far under Postgres's 32,767. */
+const ROLL_CALL_CHUNK = 1_000;
 import { completeLesson, recordWatchTime } from "./course-completion.service";
 
 // ───────────────────────────── Student: watch progress ─────────────────────────────
@@ -227,32 +232,48 @@ export async function saveAttendanceAction(input: unknown): Promise<ActionResult
   if (session.scheduleDate > new Date()) return fail("Yoklama ders başladıktan sonra alınabilir.");
 
   const enrolled = new Set(session.course.enrollments.map((e) => e.studentId));
-  const records = parsed.data.records.filter((r) => enrolled.has(r.studentId));
+  const submitted = parsed.data.records.filter((r) => enrolled.has(r.studentId));
 
-  await db.$transaction(
-    records.map(({ studentId, status }) =>
-      db.sessionAttendance.upsert({
-        where: { sessionId_studentId: { sessionId: session.id, studentId } },
-        create: { sessionId: session.id, studentId, status },
-        update: { status },
-      }),
-    ),
+  // Bulk writes, a few queries per 1,000 rows whatever the cohort size. Rows whose saved status already matches
+  // are skipped, so a re-sent roll call writes nothing and syncs no badges.
+  const changed = await db.$transaction(
+    async (tx) => {
+      const rows: RollCallRecord[] = [];
+      for (const part of chunk(submitted, ROLL_CALL_CHUNK)) {
+        const saved = await tx.sessionAttendance.findMany({
+          where: { sessionId: session.id, studentId: { in: part.map((r) => r.studentId) } },
+          select: { studentId: true, status: true },
+        });
+        const diff = rollCallChanges(saved, part);
+        if (diff.length === 0) continue;
+        // New rows first (a concurrent roll call may have created some: skipped here, set by the update below).
+        await tx.sessionAttendance.createMany({ data: diff.map((r) => ({ sessionId: session.id, ...r })), skipDuplicates: true });
+        for (const status of ["PRESENT", "ABSENT", "EXCUSED"] as const) {
+          const ids = diff.filter((r) => r.status === status).map((r) => r.studentId);
+          if (ids.length) await tx.sessionAttendance.updateMany({ where: { sessionId: session.id, studentId: { in: ids } }, data: { status } });
+        }
+        rows.push(...diff);
+      }
+      return rows;
+    },
+    { timeout: 60_000, maxWait: 10_000 },
   );
 
-  const count = (status: string) => records.filter((r) => r.status === status).length;
+  const totals = await db.sessionAttendance.groupBy({ by: ["status"], where: { sessionId: session.id }, _count: true });
+  const total = (status: string) => totals.find((t) => t.status === status)?._count ?? 0;
   await recordAudit({
     action: "attendance.saved",
     actorId: user.id,
     targetType: "session",
     targetId: session.id,
-    metadata: { present: count("PRESENT"), absent: count("ABSENT"), excused: count("EXCUSED") },
+    metadata: { changed: changed.length, present: total("PRESENT"), absent: total("ABSENT"), excused: total("EXCUSED") },
   });
-  // Everyone on the roll call: a correction to ABSENT takes back the rule-earned badge.
-  after(() => awardBadgesSafely(records.map((r) => r.studentId)));
+  // Only students whose status changed: a correction to ABSENT takes back the rule-earned badge.
+  if (changed.length) after(() => awardBadgesSafely(changed.map((r) => r.studentId)));
   revalidatePath(`/instructor/courses/${session.course.id}`);
   revalidatePath("/instructor"); // dashboard quick roll call
   revalidatePath("/admin", "layout");
   revalidatePath("/trainings", "layout");
   revalidatePath("/dashboard");
-  return ok({ saved: records.length });
+  return ok({ saved: changed.length });
 }

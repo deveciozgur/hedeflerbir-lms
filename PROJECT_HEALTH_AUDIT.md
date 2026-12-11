@@ -19,7 +19,9 @@
 - SEC-3: the IP comes from `X-Real-IP`, which live probes showed Hostinger's proxy sets and overwrites;
 - OPS-1: GitHub Actions CI (branch protection on `main` is still a GitHub setting to turn on);
 - OPS-2 partly: structured error logging with the digest (no external tracker yet);
-- OPS-3: `GET /api/health` (an external uptime monitor still has to be pointed at it).
+- OPS-3: `GET /api/health` (an external uptime monitor still has to be pointed at it);
+- PERF-1: roll call up to 10,000 participants, changed rows only, bulk writes (tested with 1,200);
+- PERF-3 and CQ-4: the badge sync is batched (500 per transaction) under one advisory lock.
 
 The findings below describe the code as audited at `a029d23`.
 
