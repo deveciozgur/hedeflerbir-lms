@@ -1,4 +1,5 @@
 import "server-only";
+import type { AttendanceStatus } from "../domain/attendance";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/server/db";
 import { ownedCourseWhere, ownsCourse, participantEnrollmentWhere } from "@/modules/learning/domain/program";
@@ -38,7 +39,7 @@ export interface InstructorRollCall {
   id: string;
   title: string;
   scheduleDate: Date;
-  attendance: Array<{ studentId: string; status: "PRESENT" | "ABSENT" | "EXCUSED" }>;
+  attendance: Array<{ studentId: string; status: AttendanceStatus }>;
   roster: Array<{ id: string; name: string; surname: string; avatarUrl: string | null }>;
 }
 

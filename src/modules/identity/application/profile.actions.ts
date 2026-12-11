@@ -6,6 +6,7 @@ import { db } from "@/server/db";
 import { requireRole } from "@/server/auth/guards";
 import { getStorage } from "@/server/storage";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
+import { RATE_LIMITED_MESSAGE, rateLimited } from "@/server/rate-limit";
 import { avatarKey, avatarUrlFor, keyFromAvatarUrl, sniffImage, validateAvatar } from "../domain/avatar-policy";
 import { adminProfileSchema, compactSocialLinks, expertProfileSchema, studentProfileSchema } from "../domain/profile";
 import { ROLES } from "../domain/role";
@@ -60,6 +61,7 @@ export async function updateAdminProfileAction(input: unknown): Promise<ActionRe
 
 export async function uploadAvatarAction(formData: FormData): Promise<ActionResult<{ avatarUrl: string }>> {
   const user = await requireRole(...ROLES);
+  if (rateLimited("upload", user.id)) return fail(RATE_LIMITED_MESSAGE);
   const file = formData.get("avatar");
   if (!(file instanceof File)) return fail("Bir görsel seçin.");
 

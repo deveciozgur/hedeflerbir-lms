@@ -12,6 +12,17 @@ export async function mapPool<T, R>(items: readonly T[], limit: number, fn: (ite
   return results;
 }
 
+export class TimeoutError extends Error {}
+
+/** Rejects with a TimeoutError when `promise` hasn't settled after `ms`; the work itself is not cancelled. */
+export function withTimeout<R>(promise: Promise<R>, ms: number, label: string): Promise<R> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new TimeoutError(`${label} did not answer within ${ms} ms`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 /** Calls `fn` up to `attempts` times, waiting `delayMs * attempt` between tries; rethrows the last error. */
 export async function retry<R>(fn: () => Promise<R>, attempts: number, delayMs: number, wait = (ms: number) => new Promise((r) => setTimeout(r, ms))): Promise<R> {
   let lastError: unknown;

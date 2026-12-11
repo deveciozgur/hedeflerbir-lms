@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { StatTile } from "@/components/ui/stat-tile";
 import { formatDate } from "@/lib/format";
 import { fullName } from "@/lib/utils";
-import { attendanceRate } from "@/modules/engagement/domain/badges";
+import { tallyRate } from "@/modules/learning/domain/attendance";
 import { BadgeGrid } from "@/modules/engagement/ui/badge-grid";
 import { getOwnProfile, getStudentProfileOverview } from "@/modules/identity/application/profile.queries";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
@@ -28,7 +28,7 @@ export default async function StudentProfilePage() {
     getMyTeam(viewer.id),
   ]);
   const earned = overview.badges.filter((b) => b.awardedAt).length;
-  const attendance = attendanceRate(overview.stats.attendance);
+  const attendance = tallyRate(overview.stats.attendance);
 
   return (
     <div className="flex flex-col gap-8">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attendanceRate, rollCallChanges } from "./attendance";
+import { attendanceRate, attendanceTally, rollCallChanges, tallyRate } from "./attendance";
 
 describe("rollCallChanges", () => {
   it("sends everyone on the first roll call", () => {
@@ -36,5 +36,7 @@ describe("attendanceRate", () => {
   it("leaves excused absences out", () => {
     expect(attendanceRate(["PRESENT", "ABSENT", "EXCUSED"])).toBe(50);
     expect(attendanceRate(["EXCUSED"])).toBeNull();
+    expect(attendanceTally(["PRESENT", "ABSENT", "EXCUSED", "PRESENT"])).toEqual({ present: 2, counted: 3 });
+    expect(tallyRate({ present: 2, counted: 3 })).toBe(67);
   });
 });

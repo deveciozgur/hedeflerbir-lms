@@ -10,6 +10,7 @@ import { requireRole } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
 import { getStorage } from "@/server/storage";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
+import { RATE_LIMITED_MESSAGE, rateLimited } from "@/server/rate-limit";
 import { awardBadgesSafely } from "@/modules/engagement/application/badges.service";
 import { completeAssignmentLesson } from "@/modules/learning/application/course-completion.service";
 import { sanitizeFileName, validateSubmissionFile } from "../domain/file-policy";
@@ -20,6 +21,7 @@ import { canGrade, canSubmit, type SubmissionStatus } from "../domain/submission
 
 export async function submitAssignmentAction(formData: FormData): Promise<ActionResult<{ status: SubmissionStatus }>> {
   const student = await requireRole("STUDENT");
+  if (rateLimited("upload", student.id)) return fail(RATE_LIMITED_MESSAGE);
 
   const assignmentId = formData.get("assignmentId");
   const file = formData.get("file");

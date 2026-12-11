@@ -1,6 +1,8 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { db } from "@/server/db";
+import { average } from "@/lib/stats";
+import { gradedShares } from "@/modules/assignments/domain/submission-status";
 import { ownedCourseWhere } from "@/modules/learning/domain/program";
 import { attendanceRate, type AttendanceStatus } from "../domain/attendance";
 import { sessionEnd } from "../domain/curriculum";
@@ -112,7 +114,7 @@ export async function getInstructorCourse(instructorId: string, courseId: string
               attendances: { where: { session: { courseId } }, select: { status: true } },
               submissions: {
                 where: { status: "GRADED", assignment: { courseId } },
-                select: { grade: true, assignment: { select: { maxScore: true } } },
+                select: { status: true, grade: true, assignment: { select: { maxScore: true } } },
               },
             },
           },
@@ -123,7 +125,7 @@ export async function getInstructorCourse(instructorId: string, courseId: string
   if (!course) notFound();
 
   const roster = course.enrollments.map(({ student }) => {
-    const scores = student.submissions.filter((s) => s.grade !== null).map((s) => ((s.grade ?? 0) / s.assignment.maxScore) * 100);
+    const scores = gradedShares(student.submissions.map((s) => ({ ...s, maxScore: s.assignment.maxScore })));
     return {
       id: student.id,
       name: student.name,
@@ -132,7 +134,7 @@ export async function getInstructorCourse(instructorId: string, courseId: string
       avatarUrl: student.avatarUrl,
       watched: student.lessonViews.length,
       attendanceRate: attendanceRate(student.attendances.map((a) => a.status)),
-      averageScore: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null,
+      averageScore: average(scores),
     };
   });
 

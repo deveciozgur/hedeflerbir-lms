@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapPool, retry } from "./concurrency";
+import { mapPool, retry, TimeoutError, withTimeout } from "./concurrency";
 
 describe("mapPool", () => {
   it("keeps order and never exceeds the limit", async () => {
@@ -41,5 +41,13 @@ describe("retry", () => {
       throw new Error(`fail ${calls}`);
     }, 2, 10, noWait)).rejects.toThrow("fail 2");
     expect(calls).toBe(2);
+  });
+});
+
+describe("withTimeout", () => {
+  it("passes a prompt answer through and rejects a late one", async () => {
+    await expect(withTimeout(Promise.resolve(7), 50, "Test")).resolves.toBe(7);
+    const late = new Promise((resolve) => setTimeout(resolve, 200));
+    await expect(withTimeout(late, 20, "Resend")).rejects.toThrow(TimeoutError);
   });
 });

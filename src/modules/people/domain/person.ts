@@ -1,4 +1,5 @@
 import type { Role } from "@/modules/identity/domain/role";
+import type { AttendanceStatus } from "@/modules/learning/domain/attendance";
 
 /**
  * What a person card and its detail modal show. The card itself is name + photo only; the modal
@@ -29,7 +30,7 @@ export interface PersonRecord extends PersonSummary {
   team: { name: string; focusArea: string | null } | null;
   isRepresentative: boolean;
   /** Roll-call history, newest first (admin view only). */
-  attendance: Array<{ title: string; date: Date; status: "PRESENT" | "ABSENT" | "EXCUSED" }>;
+  attendance: Array<{ title: string; date: Date; status: AttendanceStatus }>;
 }
 
 export const SOCIAL_LABELS: Record<string, string> = { linkedin: "LinkedIn", github: "GitHub", x: "X", website: "Web sitesi" };

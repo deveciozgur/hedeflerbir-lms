@@ -1,3 +1,4 @@
+import type { AttendanceTally } from "@/modules/learning/domain/attendance";
 /**
  * HedeflerBir programme badges: the single source of truth. DB Badge rows are synced from it on demand
  * (they exist only so UserBadge has a foreign key).
@@ -13,7 +14,7 @@ export interface StudentStats {
   attendedBadgeCodes: string[];
   /** Completed mentoring sessions booked for the student or their team. */
   completedMentorSessions: number;
-  attendance: { present: number; counted: number };
+  attendance: AttendanceTally;
 }
 
 export type BadgeIcon = "globe" | "lightbulb" | "chart" | "sparkles" | "rocket" | "presentation" | "compass";
@@ -54,9 +55,6 @@ export const badgeProgress = (badge: BadgeDefinition, stats: StudentStats): numb
     : Math.min(1, stats.completedMentorSessions / (badge.sessions ?? 1));
 
 export const earnedBadgeCodes = (stats: StudentStats): string[] => BADGES.filter((b) => isBadgeEarned(b, stats)).map((b) => b.code);
-
-/** Attendance rate from live-training roll calls; excused absences don't count. null before the first roll call. */
-export const attendanceRate = (a: StudentStats["attendance"]): number | null => (a.counted ? Math.round((a.present / a.counted) * 100) : null);
 
 /**
  * Brings a participant's held badges in line with the rules. Earned but not held → grant; held, not earned and

@@ -160,7 +160,7 @@ export interface AdminTrainingCard extends TrainingCard {
   enrolled: number;
   present: number;
   rollTaken: boolean;
-  attendance: Array<{ studentId: string; status: "PRESENT" | "ABSENT" | "EXCUSED" }>;
+  attendance: Array<{ studentId: string; status: AttendanceStatus }>;
   roster: Array<{ id: string; name: string; surname: string; avatarUrl: string | null }>;
 }
 

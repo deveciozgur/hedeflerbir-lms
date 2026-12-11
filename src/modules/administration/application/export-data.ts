@@ -5,7 +5,8 @@ import { fullName, splitTags } from "@/lib/utils";
 import { ROLE_LABELS } from "@/modules/identity/domain/role";
 import { APPOINTMENT_STATUS_LABELS } from "@/modules/mentoring/domain/appointment-policy";
 import { attendanceRate } from "@/modules/learning/domain/attendance";
-import { percentage } from "../domain/analytics";
+import { average, percentage } from "@/lib/stats";
+import { gradedShares } from "@/modules/assignments/domain/submission-status";
 import { DATASETS, type DatasetId, type ExportFilters, type ExportTable } from "../domain/export-datasets";
 import { formatFullDate } from "@/lib/format";
 
@@ -15,7 +16,8 @@ type Rows = ExportTable["rows"];
 const published = { status: { not: "DRAFT" } } as const;
 const accountLabel = (isActive: boolean) => (isActive ? "Aktif" : "Askıda");
 
-const average = (values: number[]) => (values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null);
+/** Rates over participants (submissions, scores) count active accounts, like the admin reports. */
+const activeStudent = { student: { isActive: true } } as const;
 
 const dateRange = (f: ExportFilters) =>
   f.from || f.until ? { ...(f.from ? { gte: f.from } : {}), ...(f.until ? { lt: f.until } : {}) } : undefined;
@@ -48,9 +50,7 @@ async function participantRows(f: ExportFilters): Promise<Rows> {
     present: s.attendances.filter((a) => a.status === "PRESENT").length,
     attendanceRate: attendanceRate(s.attendances.map((a) => a.status)),
     submitted: s.submissions.length,
-    averageScore: average(
-      s.submissions.filter((x) => x.status === "GRADED" && x.grade !== null).map((x) => ((x.grade ?? 0) / x.assignment.maxScore) * 100),
-    ),
+    averageScore: average(gradedShares(s.submissions.map((x) => ({ ...x, maxScore: x.assignment.maxScore })))),
     mentorSessions: s.mentoringAttendances.length,
     badges: s._count.badges,
   }));
@@ -123,13 +123,13 @@ async function assignmentRows(f: ExportFilters): Promise<Rows> {
       title: true,
       dueDate: true,
       maxScore: true,
-      course: { select: { title: true, _count: { select: { enrollments: true } } } },
-      submissions: { select: { status: true, grade: true } },
+      course: { select: { title: true, _count: { select: { enrollments: { where: activeStudent } } } } },
+      submissions: { where: activeStudent, select: { status: true, grade: true } },
     },
   });
 
   return assignments.map((a) => {
-    const graded = a.submissions.filter((s) => s.status === "GRADED" && s.grade !== null);
+    const graded = gradedShares(a.submissions.map((s) => ({ ...s, maxScore: a.maxScore })));
     return {
       course: a.course.title,
       title: a.title,
@@ -139,7 +139,7 @@ async function assignmentRows(f: ExportFilters): Promise<Rows> {
       submissionRate: percentage(a.submissions.length, a.course._count.enrollments),
       graded: graded.length,
       returned: a.submissions.filter((s) => s.status === "RETURNED").length,
-      averageScore: average(graded.map((s) => ((s.grade ?? 0) / a.maxScore) * 100)),
+      averageScore: average(graded),
     };
   });
 }

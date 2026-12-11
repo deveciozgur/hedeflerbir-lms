@@ -2,12 +2,13 @@ import "server-only";
 import { db } from "@/server/db";
 import { announcedAppointmentWhere } from "@/modules/mentoring/application/appointment-scope";
 import { fullName } from "@/lib/utils";
+import { average, percentage } from "@/lib/stats";
+import { gradedShares } from "@/modules/assignments/domain/submission-status";
 import { attendanceRate } from "@/modules/learning/domain/attendance";
 import { trainingCompletion } from "@/modules/learning/domain/trainings";
 import {
   activeUsersPerWeek,
   mentoringCompletionRate,
-  percentage,
   retentionRate,
   scoreDistribution,
   sumPerWeek,
@@ -53,12 +54,14 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
 
   // Live-training programme only: the self-paced demo course is DRAFT and stays out of every report.
   const published = { status: { not: "DRAFT" } } as const;
+  // Rates over participants (submissions, scores, progress) count active accounts, like the participant totals.
+  const activeStudent = { student: { isActive: true } } as const;
   const [roleCounts, activeStudents, courseCount, submissions, attendances, mentors, courses] = await Promise.all([
     db.user.groupBy({ by: ["role"], where: { isActive: true }, _count: { _all: true } }),
     db.user.findMany({ where: { role: "STUDENT", isActive: true }, select: { id: true } }),
     db.course.count({ where: published }),
     db.submission.findMany({
-      where: { assignment: { course: published } },
+      where: { assignment: { course: published }, ...activeStudent },
       select: { studentId: true, submittedAt: true, status: true, grade: true, assignment: { select: { maxScore: true } } },
     }),
     db.sessionAttendance.findMany({ where: { session: { course: published } }, select: { studentId: true, status: true, session: { select: { scheduleDate: true } } } }),
@@ -78,11 +81,11 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
       select: {
         id: true,
         title: true,
-        _count: { select: { enrollments: true } },
+        _count: { select: { enrollments: { where: activeStudent } } },
         enrollments: { select: { studentId: true } },
         sessions: { select: { attendances: { select: { studentId: true, status: true } } } },
         assignments: {
-          select: { dueDate: true, maxScore: true, submissions: { select: { status: true, grade: true } } },
+          select: { dueDate: true, maxScore: true, submissions: { where: activeStudent, select: { status: true, grade: true } } },
         },
       },
     }),
@@ -117,8 +120,7 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
   }
   const progressValues = [...progressByStudent.values()].filter((r) => r.total > 0).map((r) => trainingCompletion(r.present, r.total));
 
-  const graded = submissions.filter((s) => s.status === "GRADED" && s.grade !== null);
-  const gradedPercentages = graded.map((s) => ((s.grade ?? 0) / s.assignment.maxScore) * 100);
+  const gradedPercentages = gradedShares(submissions.map((s) => ({ ...s, maxScore: s.assignment.maxScore })));
 
   // Submission rate only counts assignments whose deadline has passed.
   const dueSlots = courses.reduce(
@@ -149,8 +151,6 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
     { completed: 0, cancelled: 0, unmarked: 0 },
   );
 
-  const average = (values: number[]) => (values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null);
-
   return {
     totals: { students, instructors: countOf("INSTRUCTOR"), mentors: countOf("MENTOR"), courses: courseCount },
     retention: retentionRate(events, activeIds, new Date(now.getTime() - RETENTION_WINDOW_DAYS * DAY)),
@@ -174,9 +174,7 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
     courses: courses.map((c) => {
       const pastAssignments = c.assignments.filter((a) => a.dueDate <= now);
       const submittedCount = pastAssignments.reduce((sum, a) => sum + a.submissions.length, 0);
-      const courseGraded = c.assignments.flatMap((a) =>
-        a.submissions.filter((s) => s.status === "GRADED" && s.grade !== null).map((s) => ((s.grade ?? 0) / a.maxScore) * 100),
-      );
+      const courseGraded = c.assignments.flatMap((a) => gradedShares(a.submissions.map((s) => ({ ...s, maxScore: a.maxScore }))));
       return {
         id: c.id,
         title: c.title,

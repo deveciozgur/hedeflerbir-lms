@@ -1,3 +1,4 @@
+import { HTTP_ERRORS, jsonError } from "@/server/http";
 import { db } from "@/server/db";
 import { recordId } from "@/lib/ids";
 import { getSessionUser } from "@/server/auth/guards";
@@ -8,11 +9,11 @@ import { ownsCourse } from "@/modules/learning/domain/program";
 /** Authorized submission download: the owning student, the course instructor, or an admin. */
 export async function GET(request: Request, { params }: { params: Promise<{ submissionId: string }> }) {
   const user = await getSessionUser();
-  if (!user) return new Response("Unauthorized", { status: 401 });
+  if (!user) return jsonError(401, HTTP_ERRORS.unauthorized);
 
   const submissionId = recordId((await params).submissionId);
   // An id that can't be a record never reaches the database.
-  if (!submissionId) return new Response("Not found", { status: 404 });
+  if (!submissionId) return jsonError(404, HTTP_ERRORS.notFound);
   const submission = await db.submission.findUnique({
     where: { id: submissionId },
     select: {
@@ -30,7 +31,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ subm
       ownsCourse(submission.assignment.course, user.id) ||
       // The instructor giving the training the assignment belongs to.
       submission.assignment.session?.instructorId === user.id);
-  if (!allowed) return new Response("Not found", { status: 404 });
+  if (!allowed) return jsonError(404, HTTP_ERRORS.notFound);
 
   // ?inline=1 lets the grading desk preview PDFs/images in place; other types always download.
   const preview = new URL(request.url).searchParams.get("inline") === "1" ? previewOf(submission.fileName) : null;
@@ -43,6 +44,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ subm
   } catch (error) {
     // The record exists but the file doesn't (local uploads are lost on every deploy until S3/R2 or an outside UPLOADS_DIR is set).
     console.error("[files] submission file missing", { submissionId, error: error instanceof Error ? error.name : error });
-    return new Response("Dosya bulunamadı", { status: 404 });
+    return jsonError(404, "Dosya bulunamadı.");
   }
 }

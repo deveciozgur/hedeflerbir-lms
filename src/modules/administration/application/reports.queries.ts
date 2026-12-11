@@ -2,7 +2,8 @@ import "server-only";
 import { db } from "@/server/db";
 import { announcedAppointmentWhere } from "@/modules/mentoring/application/appointment-scope";
 import { fullName, splitTags } from "@/lib/utils";
-import { percentage } from "../domain/analytics";
+import { percentage } from "@/lib/stats";
+import { attendanceTally } from "@/modules/learning/domain/attendance";
 
 export interface Distribution {
   label: string;
@@ -54,9 +55,8 @@ export async function getProgramReports(now: Date = new Date()): Promise<Program
   ]);
 
   const attendance = sessions.map((s) => {
-    const counted = s.attendances.filter((a) => a.status !== "EXCUSED");
-    const present = counted.filter((a) => a.status === "PRESENT").length;
-    return { id: s.id, title: s.title, date: s.scheduleDate, present, counted: counted.length, rate: percentage(present, counted.length) };
+    const { present, counted } = attendanceTally(s.attendances.map((a) => a.status));
+    return { id: s.id, title: s.title, date: s.scheduleDate, present, counted, rate: percentage(present, counted) };
   });
   const totals = attendance.reduce((acc, a) => ({ present: acc.present + a.present, counted: acc.counted + a.counted }), { present: 0, counted: 0 });
 

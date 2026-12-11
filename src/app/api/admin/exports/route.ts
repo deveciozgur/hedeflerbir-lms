@@ -1,3 +1,5 @@
+import { HTTP_ERRORS, jsonError } from "@/server/http";
+import { RATE_LIMITED_MESSAGE, rateLimited, retryAfter } from "@/server/rate-limit";
 import { getSessionUser } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
 import { buildExportTable } from "@/modules/administration/application/export-data";
@@ -20,12 +22,13 @@ const WRITERS: Record<ExportFormat, { contentType: string; load: () => Promise<W
 /** GET /api/admin/exports?dataset=participants&format=xlsx&courseId=…&from=YYYY-MM-DD&to=YYYY-MM-DD */
 export async function GET(request: Request) {
   const user = await getSessionUser();
-  if (!user) return new Response("Unauthorized", { status: 401 });
-  if (user.role !== "ADMIN") return new Response("Forbidden", { status: 403 });
+  if (!user) return jsonError(401, HTTP_ERRORS.unauthorized);
+  if (user.role !== "ADMIN") return jsonError(403, HTTP_ERRORS.forbidden);
+  if (rateLimited("export", user.id)) return jsonError(429, RATE_LIMITED_MESSAGE, { "Retry-After": retryAfter("export") });
 
   const params = Object.fromEntries([...new URL(request.url).searchParams].filter(([, v]) => v !== ""));
   const query = exportQuerySchema.safeParse(params);
-  if (!query.success) return Response.json({ error: "Geçersiz dışa aktarma parametreleri." }, { status: 400 });
+  if (!query.success) return jsonError(400, "Geçersiz dışa aktarma parametreleri.");
 
   const writer = WRITERS[query.data.format];
   let body: Uint8Array;
@@ -36,7 +39,7 @@ export async function GET(request: Request) {
     body = await (await writer.load())(table);
   } catch (error) {
     console.error(`[exports] ${query.data.dataset}.${query.data.format} failed`, error);
-    return Response.json({ error: "Dışa aktarma dosyası oluşturulamadı. Başka bir biçim deneyin ya da daha sonra tekrar deneyin." }, { status: 500 });
+    return jsonError(500, "Dışa aktarma dosyası oluşturulamadı. Başka bir biçim deneyin ya da daha sonra tekrar deneyin.");
   }
 
   // Personal data left the system (KVKK): who exported which dataset, with which filters, how many rows.

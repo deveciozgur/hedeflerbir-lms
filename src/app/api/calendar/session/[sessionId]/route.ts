@@ -1,3 +1,4 @@
+import { HTTP_ERRORS, jsonError } from "@/server/http";
 import { db } from "@/server/db";
 import { recordId } from "@/lib/ids";
 import { getSessionUser } from "@/server/auth/guards";
@@ -8,11 +9,11 @@ import { ownedCourseWhere } from "@/modules/learning/domain/program";
 /** .ics for a live session: enrolled students, the course instructor or an admin. */
 export async function GET(_request: Request, { params }: { params: Promise<{ sessionId: string }> }) {
   const user = await getSessionUser();
-  if (!user) return new Response("Unauthorized", { status: 401 });
+  if (!user) return jsonError(401, HTTP_ERRORS.unauthorized);
 
   const sessionId = recordId((await params).sessionId);
   // An id that can't be a record never reaches the database.
-  if (!sessionId) return new Response("Not found", { status: 404 });
+  if (!sessionId) return jsonError(404, HTTP_ERRORS.notFound);
   const session = await db.courseSession.findFirst({
     where: {
       id: sessionId,
@@ -24,7 +25,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ ses
     },
     select: { id: true, title: true, scheduleDate: true, durationMinutes: true, meetingUrl: true, course: { select: { title: true } } },
   });
-  if (!session) return new Response("Not found", { status: 404 });
+  if (!session) return jsonError(404, HTTP_ERRORS.notFound);
 
   const ics = buildIcs(sessionCalendarEvent({ ...session, courseTitle: session.course.title }));
   return new Response(ics, {

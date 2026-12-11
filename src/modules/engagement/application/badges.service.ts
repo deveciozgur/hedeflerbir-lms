@@ -1,20 +1,23 @@
 import "server-only";
 import { db, lockKeys } from "@/server/db";
 import { chunk } from "@/lib/chunk";
+import { attendanceTally } from "@/modules/learning/domain/attendance";
 import { BADGES, badgeProgress, planBadgeSync, type BadgeIcon, type StudentStats } from "../domain/badges";
+
+/** Badges and rates count live trainings only: the self-paced demo course is DRAFT, as everywhere else. */
+const programmeSession = { course: { status: { not: "DRAFT" } } } as const;
 
 export async function computeStudentStats(studentId: string): Promise<StudentStats> {
   const [attendances, mentorSessions] = await Promise.all([
-    db.sessionAttendance.findMany({ where: { studentId }, select: { status: true, session: { select: { badgeCode: true } } } }),
+    db.sessionAttendance.findMany({ where: { studentId, session: programmeSession }, select: { status: true, session: { select: { badgeCode: true } } } }),
     // Sessions recorded for this student when they were completed (the team at that time), not the current team's.
     db.appointmentAttendee.count({ where: { userId: studentId, appointment: { status: "COMPLETED" } } }),
   ]);
 
-  const counted = attendances.filter((a) => a.status !== "EXCUSED");
   return {
     attendedBadgeCodes: attendances.flatMap((a) => (a.status === "PRESENT" && a.session.badgeCode ? [a.session.badgeCode] : [])),
     completedMentorSessions: mentorSessions,
-    attendance: { present: counted.filter((a) => a.status === "PRESENT").length, counted: counted.length },
+    attendance: attendanceTally(attendances.map((a) => a.status)),
   };
 }
 
@@ -94,7 +97,7 @@ async function syncBadgeChunk(ids: string[]): Promise<Map<string, string[]>> {
 
       const [present, mentoring, held] = await Promise.all([
         tx.sessionAttendance.findMany({
-          where: { studentId: { in: students }, status: "PRESENT", session: { badgeCode: { not: null } } },
+          where: { studentId: { in: students }, status: "PRESENT", session: { badgeCode: { not: null }, ...programmeSession } },
           select: { studentId: true, session: { select: { badgeCode: true } } },
         }),
         // Sessions recorded for the participant when they were completed (the team at that time), not the current team's.

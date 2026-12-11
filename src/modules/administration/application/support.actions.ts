@@ -6,6 +6,7 @@ import { db } from "@/server/db";
 import { requireRole } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
+import { RATE_LIMITED_MESSAGE, rateLimited } from "@/server/rate-limit";
 import { ROLES } from "@/modules/identity/domain/role";
 import { threadPath } from "@/modules/messaging/domain/contact-policy";
 import { previewOf } from "@/modules/messaging/domain/thread";
@@ -14,6 +15,7 @@ import { ticketInputSchema, ticketReplySchema, ticketStatusSchema } from "../dom
 /** Any signed-in user can open a ticket; every active admin is notified. */
 export async function createTicketAction(input: unknown): Promise<ActionResult<{ id: string }>> {
   const user = await requireRole(...ROLES);
+  if (rateLimited("message", user.id)) return fail(RATE_LIMITED_MESSAGE);
   const parsed = ticketInputSchema.safeParse(input);
   if (!parsed.success) return fail("Lütfen alanları kontrol edin.", z.flattenError(parsed.error).fieldErrors);
 

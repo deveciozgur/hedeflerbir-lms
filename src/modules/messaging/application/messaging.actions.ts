@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/server/db";
 import { requireRole } from "@/server/auth/guards";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
+import { RATE_LIMITED_MESSAGE, rateLimited } from "@/server/rate-limit";
 import { ROLES } from "@/modules/identity/domain/role";
 import { canMessage, MESSAGES_PATH, threadPath } from "../domain/contact-policy";
 import { newThreadSchema, replySchema, threadIdSchema } from "../domain/schemas";
@@ -16,6 +17,7 @@ const revalidateInboxes = () => {
 
 export async function startThreadAction(input: unknown): Promise<ActionResult<{ threadId: string }>> {
   const sender = await requireRole(...ROLES);
+  if (rateLimited("message", sender.id)) return fail(RATE_LIMITED_MESSAGE);
   const parsed = newThreadSchema.safeParse(input);
   if (!parsed.success) return fail("Lütfen alanları kontrol edin.", z.flattenError(parsed.error).fieldErrors);
 
@@ -49,6 +51,7 @@ export async function startThreadAction(input: unknown): Promise<ActionResult<{ 
 
 export async function replyAction(input: unknown): Promise<ActionResult<{ messageId: string }>> {
   const sender = await requireRole(...ROLES);
+  if (rateLimited("message", sender.id)) return fail(RATE_LIMITED_MESSAGE);
   const parsed = replySchema.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Mesaj geçersiz.");
 

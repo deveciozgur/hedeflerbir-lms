@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attendanceRate, badgeChanges, BADGES, badgeByCode, badgeProgress, earnedBadgeCodes, planBadgeSync, TRAINING_BADGES, type StudentStats } from "./badges";
+import { badgeChanges, BADGES, badgeByCode, badgeProgress, earnedBadgeCodes, planBadgeSync, TRAINING_BADGES, type StudentStats } from "./badges";
 
 const stats = (overrides: Partial<StudentStats> = {}): StudentStats => ({
   attendedBadgeCodes: [],
@@ -25,11 +25,6 @@ describe("badges", () => {
     expect(badgeProgress(third, stats({ completedMentorSessions: 1 }))).toBeCloseTo(1 / 3);
     expect(badgeProgress(third, stats({ completedMentorSessions: 5 }))).toBe(1);
     expect(badgeByCode("yok")).toBeNull();
-  });
-
-  it("computes the attendance rate, null before the first roll call", () => {
-    expect(attendanceRate({ present: 0, counted: 0 })).toBeNull();
-    expect(attendanceRate({ present: 2, counted: 3 })).toBe(67);
   });
 });
 

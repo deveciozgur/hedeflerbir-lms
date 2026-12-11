@@ -56,5 +56,10 @@ export function canSubmit(
 /** Instructors may grade fresh submissions and re-grade graded ones; returned work awaits the student. */
 export const canGrade = (status: SubmissionStatus): boolean => status !== "RETURNED";
 
+/** Grades of graded submissions as unrounded percentages, for averages; an assignment with no maximum is skipped. */
+export function gradedShares(rows: ReadonlyArray<{ status: string; grade: number | null; maxScore: number }>): number[] {
+  return rows.flatMap((r) => (r.status === "GRADED" && r.grade !== null && r.maxScore > 0 ? [(r.grade / r.maxScore) * 100] : []));
+}
+
 export const scorePercentage = (grade: number, maxScore: number): number =>
   maxScore > 0 ? Math.round((grade / maxScore) * 100) : 0;

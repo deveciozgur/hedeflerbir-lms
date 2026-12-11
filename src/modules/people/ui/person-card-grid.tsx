@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate } from "@/lib/format";
 import { cn, focusRing, focusRingPopover, fullName, initials, splitTags } from "@/lib/utils";
-import { ATTENDANCE_LABELS } from "@/modules/learning/domain/attendance";
+import { ATTENDANCE_LABELS, attendanceTally, type AttendanceTally } from "@/modules/learning/domain/attendance";
 import { ROLE_LABELS } from "@/modules/identity/domain/role";
 import { startThreadAction } from "@/modules/messaging/application/messaging.actions";
 import { avatarTone, SOCIAL_LABELS, type PersonRecord, type PersonSummary } from "../domain/person";
@@ -180,7 +180,7 @@ function PersonDetails({ person }: { person: PersonSummary | PersonRecord }) {
           <h3 className="flex items-baseline justify-between text-xs font-medium text-subtle">
             Yoklama geçmişi
             <span className="font-mono tabular-nums">
-              {record.attendance.filter((a) => a.status === "PRESENT").length}/{record.attendance.filter((a) => a.status !== "EXCUSED").length} katıldı
+              {tallyText(attendanceTally(record.attendance.map((a) => a.status)))} katıldı
             </span>
           </h3>
           {record.attendance.length === 0 ? (
@@ -296,3 +296,5 @@ export function PersonCardGrid({ people, canMessage = false, viewerId, details =
     </>
   );
 }
+
+const tallyText = (t: AttendanceTally) => `${t.present}/${t.counted}`;

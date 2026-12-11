@@ -4,6 +4,8 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-11
 
+- fix: attendance rate, averages and grade percentages come from one rule everywhere; the profile's attendance rate and badges ignore the hidden self-paced course; submission rates and score averages count active participants only, like programme progress.
+- feat: rate limits on messages and support tickets, file uploads, report exports and public certificate PDFs ("Kısa sürede çok fazla istek gönderildi" (too many requests in a short time)); every API error now returns the same JSON body; S3/R2 and Resend calls give up instead of hanging.
 - feat: the audit log records every report export (dataset, format, row count) and every time an admin opens someone else's conversation from "Tüm platform" (all conversations).
 - fix: changing your password no longer records a new KVKK consent you didn't give; if the notice changed since your last login, you are asked to log in again.
 - fix: a team with past mentoring sessions can no longer be deleted (reports would lose which team a session was for); an e-mail address can no longer be registered twice in different letter case; deleting a user or course with roll calls, submissions, sessions or certificates is refused by the database.

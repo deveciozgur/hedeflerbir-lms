@@ -1,3 +1,5 @@
+import { percentage } from "@/lib/stats";
+
 /** Pure metric calculations for the admin analytics panel. */
 
 const DAY = 86_400_000;
@@ -34,9 +36,6 @@ export function activeUsersPerWeek(events: readonly ActivityEvent[], buckets: re
 export function sumPerWeek(points: ReadonlyArray<{ at: Date; value: number }>, buckets: readonly WeekBucket[]): number[] {
   return buckets.map((bucket) => points.reduce((sum, p) => (p.at > bucket.start && p.at <= bucket.end ? sum + p.value : sum), 0));
 }
-
-export const percentage = (part: number, whole: number): number | null =>
-  whole > 0 ? Math.round((part / whole) * 100) : null;
 
 /** Share of students with any learning activity inside the window. */
 /**

@@ -22,6 +22,8 @@ export class S3FileStorage implements FileStorage {
       region: config.region,
       endpoint: config.endpoint || undefined,
       credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
+      // The SDK waits forever by default; a stalled bucket must fail the upload, not hang the request.
+      requestHandler: { connectionTimeout: 5_000, requestTimeout: 60_000 },
     });
   }
 

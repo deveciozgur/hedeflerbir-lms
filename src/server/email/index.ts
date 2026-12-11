@@ -4,7 +4,10 @@ import { render } from "@react-email/render";
 import { Resend } from "resend";
 import type { Transporter } from "nodemailer";
 import { appBaseUrl, configured, warnOnce } from "@/server/config";
+import { withTimeout } from "@/lib/concurrency";
 import { maskEmail, maskEmailsIn } from "@/modules/identity/domain/login-throttle";
+
+const RESEND_TIMEOUT_MS = 20_000;
 
 export interface EmailMessage {
   to: string;
@@ -95,7 +98,8 @@ export async function sendEmail({ to, subject, react }: EmailMessage): Promise<v
   }
 
   resendClient ??= new Resend(process.env.RESEND_API_KEY);
-  const { error } = await resendClient.emails.send({ from, to, subject, react });
+  // fetch has no deadline of its own: a hanging API would hold the request (or the invite batch) open.
+  const { error } = await withTimeout(resendClient.emails.send({ from, to, subject, react }), RESEND_TIMEOUT_MS, "Resend");
   // Typical causes: the sender domain (EMAIL_FROM) is not verified in Resend, or the key is restricted/revoked.
   if (error) throw new Error(`Resend rejected the message from ${bareFrom(from)}: ${maskEmailsIn(`${error.name}: ${error.message}`)}`);
 }
