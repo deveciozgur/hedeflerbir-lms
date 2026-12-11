@@ -126,9 +126,17 @@ describe("clientIpFrom", () => {
     expect(clientIpFrom({ forwardedFor: "198.51.100.9" }, 3)).toBe("198.51.100.9");
   });
 
-  it("falls back to the left-most entry, then X-Real-IP", () => {
+  it("prefers X-Real-IP (set by the proxy) over a forwarded chain the client can prefix", () => {
+    expect(clientIpFrom({ forwardedFor, realIp: " 198.51.100.9 " })).toBe("198.51.100.9");
+    expect(clientIpFrom({ forwardedFor: " , ", realIp: "192.0.2.5" })).toBe("192.0.2.5");
+  });
+
+  it("lets a configured hop count win over X-Real-IP", () => {
+    expect(clientIpFrom({ forwardedFor, realIp: "192.0.2.5" }, 1)).toBe("203.0.113.1");
+  });
+
+  it("falls back to the left-most entry without X-Real-IP", () => {
     expect(clientIpFrom({ forwardedFor })).toBe("1.2.3.4");
-    expect(clientIpFrom({ forwardedFor: " , ", realIp: " 192.0.2.5 " })).toBe("192.0.2.5");
     expect(clientIpFrom({})).toBeNull();
   });
 

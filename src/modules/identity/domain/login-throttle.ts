@@ -123,18 +123,16 @@ export function createLoginThrottle(options: { windowMs?: number; now?: () => nu
 }
 
 /**
- * The client IP from the proxy headers. Each proxy appends the address it received the request from to
- * `X-Forwarded-For`, so only the last `trustedHops` entries were written by our own proxies; the entry those
- * proxies saw is the client. Without `trustedHops` the left-most entry is used, which the client can set
- * itself: fine for a log, not for a limit (set `TRUSTED_PROXY_HOPS` once the live chain is known).
+ * The client IP from the proxy headers, in this order:
+ * 1. `TRUSTED_PROXY_HOPS` set: the `X-Forwarded-For` entry our last `trustedHops` proxies received the request from.
+ * 2. `X-Real-IP`. On Hostinger the proxy sets it to the real client and overwrites a value the client sends
+ *    (measured live on 11 Dec 2026), while `X-Forwarded-For` keeps whatever the client put in front.
+ * 3. The left-most `X-Forwarded-For` entry, which the client can set itself (hosts with neither of the above).
  */
 export function clientIpFrom(headers: { forwardedFor?: string | null; realIp?: string | null }, trustedHops?: number): string | null {
   const chain = forwardedChain(headers.forwardedFor);
-  if (chain.length) {
-    if (trustedHops && trustedHops > 0) return chain[Math.max(0, chain.length - trustedHops)] ?? null;
-    return chain[0] ?? null;
-  }
-  return headers.realIp?.trim() || null;
+  if (trustedHops && trustedHops > 0 && chain.length) return chain[Math.max(0, chain.length - trustedHops)] ?? null;
+  return headers.realIp?.trim() || chain[0] || null;
 }
 
 /** The non-empty `X-Forwarded-For` entries, in order. */

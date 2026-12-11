@@ -16,7 +16,7 @@
 - DB-3;
 - SEC-2 (the attempt is reserved before bcrypt);
 - SEC-4 (10 per e-mail and IP, 50 per e-mail);
-- SEC-3 partly: the IP source is configurable through `TRUSTED_PROXY_HOPS`, which still has to be set once the live `hops` value is known.
+- SEC-3: the IP comes from `X-Real-IP`, which live probes showed Hostinger's proxy sets and overwrites.
 
 The findings below describe the code as audited at `a029d23`.
 

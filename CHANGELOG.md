@@ -4,6 +4,7 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-11
 
+- security: the login and password-reset limits key on `X-Real-IP`, which Hostinger's proxy sets and a client can't forge, instead of the left-most `X-Forwarded-For` entry, which a client could prefix to slip past the per-IP limit.
 - security: the login throttle counts an attempt before checking the password, so parallel requests can no longer get past the limit; the same applies to the current-password check on the profile page. One address is locked from one IP after 10 failures and from all IPs after 50, so a stranger can't lock someone out with 10 wrong passwords. The IP source can be pinned with `TRUSTED_PROXY_HOPS`.
 - security: Row Level Security is enabled on the 20 tables the first migration created without it, so the Supabase REST API can't read them with the anon key.
 - security: the seed refuses any non-local database without `SEED_ALLOW_PRODUCTION=true` and a custom `SEED_PASSWORD` (12+ characters), and no longer reactivates suspended demo accounts.
