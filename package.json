@@ -24,7 +24,8 @@
     "db:deploy:prod": "dotenv -e .env.hostinger.local --no-expand -- prisma migrate deploy",
     "db:seed:prod": "dotenv -e .env.hostinger.local --no-expand -v SEED_ALLOW_PRODUCTION=true -- prisma db seed",
     "preflight": "prisma validate && npm run typecheck && npm run lint && npm test && npm run build",
-    "postinstall": "prisma generate && patch-package"
+    "postinstall": "prisma generate && patch-package",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

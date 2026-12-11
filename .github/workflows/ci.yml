@@ -53,5 +53,11 @@ jobs:
         run: npx prisma db seed
       - name: Preflight (validate, typecheck, lint, test, build)
         run: npm run preflight
+      - name: Integration tests (actions, guard, authorize, routes) against a separate database
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/hedeflerbir_test
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -c "CREATE DATABASE hedeflerbir_test"
+          npm run test:integration
       - name: Audit production dependencies (critical only; see PROJECT_HEALTH_AUDIT.md DEP-1)
         run: npm audit --omit=dev --audit-level=critical

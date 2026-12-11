@@ -30,6 +30,18 @@ The demo accounts below use the password from `SEED_PASSWORD`, or `HedeflerBir20
 | Mentor | Burak Demir | mentor@hedeflerbir.com | `/expert-login` |
 | Student | Can Öztürk | ogrenci@hedeflerbir.com | `/login` |
 
+## Integration tests
+
+`npm test` covers the pure domain rules. `npm run test:integration` runs the real server actions, the auth guard, the login `authorize()` and the file/calendar routes against a separate database that is **wiped on every run**:
+
+```bash
+npx prisma dev --name hedeflerbir-test --detach   # a second local PostgreSQL, apart from the dev one
+# put its TCP address in .env as TEST_DATABASE_URL="postgresql://...:<port>/template1?sslmode=disable"
+npm run test:integration
+```
+
+The suite refuses a database that isn't on this machine or that equals `DATABASE_URL`. CI runs it on every push against its own throwaway Postgres.
+
 ## Architecture
 
 ```

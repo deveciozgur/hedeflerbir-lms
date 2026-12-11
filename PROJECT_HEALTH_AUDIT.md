@@ -24,7 +24,8 @@
 - PERF-3 and CQ-4: the badge sync is batched (500 per transaction) under one advisory lock;
 - API-1 / P1-8: pooled, rate-limited SMTP; invitations sent three at a time with two retries; failures audited (`user.invite_email_failed`) and reported to the admin in one notification;
 - DOC-1 / DOC-2 / P1-9: README uses the `db:*:prod` scripts instead of inline production URLs; `.env.example` drops the unused `S3_PUBLIC_URL` and documents `NEXT_BUILD_CPUS`;
-- SEC-7 partly: the skipped-e-mail log line masks the recipient.
+- SEC-7 partly: the skipped-e-mail log line masks the recipient;
+- TEST-1 / P1-7: integration suite (`npm run test:integration`, 30 tests, run in CI) for the guard, `authorize()`, roll call and badge sync, the mentor session lifecycle, and the submission file and appointment `.ics` routes. Not yet covered: queries and pages, password reset and the CSV import action.
 
 The findings below describe the code as audited at `a029d23`.
 
