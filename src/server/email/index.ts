@@ -4,6 +4,7 @@ import { render } from "@react-email/render";
 import { Resend } from "resend";
 import type { Transporter } from "nodemailer";
 import { appBaseUrl, configured, warnOnce } from "@/server/config";
+import { maskEmail } from "@/modules/identity/domain/login-throttle";
 
 export interface EmailMessage {
   to: string;
@@ -31,6 +32,8 @@ let smtpTransport: Transporter | undefined;
 /**
  * SMTP_HOST, SMTP_PORT (default 465), SMTP_USER, SMTP_PASSWORD; SMTP_SECURE=false for STARTTLS on 587
  * (defaults to TLS on 465, STARTTLS otherwise). Loaded lazily: nodemailer is only needed when SMTP is used.
+ * Pooled: a CSV import's invitations reuse a few connections at a bounded rate instead of opening one each,
+ * which mail servers (Hostinger's included) throttle or refuse.
  */
 async function getSmtpTransport(): Promise<Transporter> {
   if (smtpTransport) return smtpTransport;
@@ -44,6 +47,11 @@ async function getSmtpTransport(): Promise<Transporter> {
     secure: secureEnv ? secureEnv === "true" : port === 465,
     requireTLS: port !== 25, // never send the password in clear text
     auth: configured(user) ? { user, pass: process.env.SMTP_PASSWORD ?? "" } : undefined,
+    pool: true,
+    maxConnections: 3,
+    maxMessages: 100,
+    rateDelta: 1_000,
+    rateLimit: 5, // messages per second across the pool
     connectionTimeout: 15_000,
     greetingTimeout: 10_000,
     socketTimeout: 30_000,
@@ -64,7 +72,7 @@ export async function sendEmail({ to, subject, react }: EmailMessage): Promise<v
   if (!via) {
     if (process.env.NODE_ENV === "production") {
       warnOnce("email", "Neither SMTP_HOST nor RESEND_API_KEY is set — transactional e-mails are skipped.");
-      console.info(`[email:skipped] → ${to} · ${subject}`);
+      console.info(`[email:skipped] → ${maskEmail(to)} · ${subject}`);
       return;
     }
     const text = await render(react, { plainText: true });

@@ -38,6 +38,8 @@ function describe(action: string, metadata: Record<string, unknown>): string | n
       return team || null;
     case "user.created":
       return [str("email"), str("role")].filter(Boolean).join(" · ") || null;
+    case "user.invite_email_failed":
+      return [str("email"), str("reason")].filter(Boolean).join(" · ") || null;
     case "user.imported":
       return `${str("created") ?? 0} oluşturuldu, ${str("skippedExisting") ?? 0} atlandı`;
     case "curriculum.module_deleted":

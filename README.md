@@ -68,6 +68,7 @@ After a deploy, `GET /api/health` returns `{"status":"ok","database":"ok","build
 | Service missing | Behavior |
 | --- | --- |
 | E-mail (SMTP or Resend) | E-mails are skipped; the log shows only the recipient and subject (reset links are not logged). The "Şifremi unuttum" (forgot password) form says e-mail is unavailable and to ask an admin, who can set a temporary password with "Şifre sıfırla" (reset password) on `/admin/users`. |
+| E-mail provider errors | CSV-import invitations go out a few at a time and are retried twice; any that still fail are logged as "Davet e-postası gönderilemedi" (invitation e-mail failed) in the audit log, and the admin who ran the import gets one notification with the count. Give those people a temporary password with "Şifre sıfırla" (reset password). |
 | S3/R2 | Uploads are written to the local disk (`UPLOADS_DIR`, default `.uploads`); a warning is logged on first use. |
 | Invalid `AUTH_URL` | `https://app.hedeflerbir.com` is used and a warning is logged. |
 
@@ -78,12 +79,14 @@ After a deploy, `GET /api/health` returns `{"status":"ok","database":"ok","build
    - `DIRECT_URL`: session pooler, port **5432** (used only by `prisma migrate`).
    - If the password contains characters such as `@ : / ? # %`, URL-encode them (e.g. `@` → `%40`).
 2. **Environment variables:** set them in hPanel. The build and start commands can stay at their defaults: `npm run build` (also generates the Prisma client) and `npm start`.
-3. **Migrations (on the first deploy and after every schema change):** from your own computer, with the production `DATABASE_URL`:
+3. **Production credentials on your computer:** put the production `DATABASE_URL`, `DIRECT_URL` and (for step 5 only) `SEED_PASSWORD` in `.env.hostinger.local` in the project folder. The file is git-ignored; the `:prod` scripts load it with `dotenv-cli`, so the connection strings never appear in a command line or your shell history.
+4. **Migrations (on the first deploy and after every schema change),** from your own computer; the Hostinger build doesn't run them:
    ```bash
-   DATABASE_URL="postgresql://…:6543/postgres?pgbouncer=true" DIRECT_URL="postgresql://…:5432/postgres" npx prisma migrate deploy
+   npm run db:status:prod   # which migrations are pending
+   npm run db:deploy:prod   # apply them
    ```
-4. **First admin account (only on an empty database, once):** `DATABASE_URL="postgresql://…" DIRECT_URL="postgresql://…" SEED_PASSWORD="…" SEED_ALLOW_PRODUCTION=true npm run db:seed` (the seed refuses any database that isn't on this machine without this flag, and then needs a custom `SEED_PASSWORD` of at least 12 characters). Afterwards, delete or suspend the demo accounts and change the admin password.
-5. **Domain:** while testing on a temporary domain, set `AUTH_URL` to that address; when you switch to `app.hedeflerbir.com`, set it back to that address.
-6. **Uploads:** until S3/R2 is configured, files stay on the server disk and may be deleted on redeploy. For persistence, enter the R2 details or point `UPLOADS_DIR` at a persistent directory outside the app folder.
+5. **First admin account (only on an empty database, once):** `npm run db:seed:prod`. The seed refuses any database that isn't on this machine unless `SEED_ALLOW_PRODUCTION=true` (the script sets it), and then needs a custom `SEED_PASSWORD` of at least 12 characters. It resets the demo accounts' passwords on every run, so don't run it again on a live database. Afterwards, delete or suspend the demo accounts and change the admin password.
+6. **Domain:** while testing on a temporary domain, set `AUTH_URL` to that address; when you switch to `app.hedeflerbir.com`, set it back to that address.
+7. **Uploads:** until S3/R2 is configured, files stay on the server disk and may be deleted on redeploy. For persistence, enter the R2 details or point `UPLOADS_DIR` at a persistent directory outside the app folder.
 
 For a Docker/self-contained setup, build with `NEXT_OUTPUT=standalone` and run `node .next/standalone/server.js`.

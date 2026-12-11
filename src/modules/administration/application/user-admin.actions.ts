@@ -9,7 +9,7 @@ import { db, lockKeys } from "@/server/db";
 import { requireRole } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
 import { emailDeliveryConfigured } from "@/server/email";
-import { createInviteLinks, sendAccountInviteEmail } from "@/modules/identity/application/account-invite.service";
+import { createInviteLinks, deliverInvites } from "@/modules/identity/application/account-invite.service";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import type { Role } from "@/modules/identity/domain/role";
 import {
@@ -270,9 +270,11 @@ export async function importUsersAction(csvText: unknown): Promise<ActionResult<
 
   const delivering = emailDeliveryConfigured();
   const inviteLinks: ImportUsersResult["inviteLinks"] = [];
-  for (const { user, link } of await createInviteLinks(created.filter((u) => !u.passwordHash))) {
-    if (delivering) after(() => sendAccountInviteEmail(user, link).catch((e: unknown) => console.error("Invite e-mail failed", e)));
-    else inviteLinks.push({ email: user.email, link });
+  const invites = await createInviteLinks(created.filter((u) => !u.passwordHash));
+  if (delivering) {
+    if (invites.length > 0) after(() => deliverInvites(invites, admin.id).then(() => undefined, (e: unknown) => console.error("[invite] delivery failed", e)));
+  } else {
+    for (const { user, link } of invites) inviteLinks.push({ email: user.email, link });
   }
 
   await recordAudit({

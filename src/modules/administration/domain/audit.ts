@@ -8,6 +8,7 @@ export const AUDIT_ACTIONS = {
   "auth.password_reset_email_failed": "Sıfırlama e-postası gönderilemedi",
   "user.created": "Kullanıcı oluşturuldu",
   "user.imported": "Toplu kullanıcı içe aktarımı",
+  "user.invite_email_failed": "Davet e-postası gönderilemedi",
   "user.role_changed": "Rol değiştirildi",
   "user.activated": "Hesap etkinleştirildi",
   "user.deactivated": "Hesap askıya alındı",
@@ -55,7 +56,7 @@ export const DELETION_ACTIONS: AuditAction[] = ["enrollment.removed", "curriculu
 
 /** Severity drives the row badge colour. */
 export function auditTone(action: string): "destructive" | "warning" | "success" | "outline" {
-  if (action === "auth.login_failed" || action === "auth.login_locked" || action === "auth.password_reset_email_failed") return "destructive";
+  if (action === "auth.login_failed" || action === "auth.login_locked" || action === "auth.password_reset_email_failed" || action === "user.invite_email_failed") return "destructive";
   if (DELETION_ACTIONS.includes(action as AuditAction) || action === "user.deactivated" || action === "user.role_changed" || action === "user.password_reset_by_admin") {
     return "warning";
   }

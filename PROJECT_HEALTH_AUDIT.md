@@ -9,7 +9,7 @@
 - **What was not touched:** no application code was changed. No production system was queried, and the production secrets file was not read.
 
 **Status update (11 December 2026, after the audit).** These were fixed in code and verified locally:
-- SEC-1/DB-1: migration `20261211120000_enable_rls_all_tables` (not yet applied to production);
+- SEC-1/DB-1: migration `20261211120000_enable_rls_all_tables`, applied to production on 11 December 2026 (a read-only check found no table without RLS);
 - SEC-5: `seedRefusal()`;
 - SEC-6;
 - DB-2;
@@ -21,7 +21,10 @@
 - OPS-2 partly: structured error logging with the digest (no external tracker yet);
 - OPS-3: `GET /api/health` (an external uptime monitor still has to be pointed at it);
 - PERF-1: roll call up to 10,000 participants, changed rows only, bulk writes (tested with 1,200);
-- PERF-3 and CQ-4: the badge sync is batched (500 per transaction) under one advisory lock.
+- PERF-3 and CQ-4: the badge sync is batched (500 per transaction) under one advisory lock;
+- API-1 / P1-8: pooled, rate-limited SMTP; invitations sent three at a time with two retries; failures audited (`user.invite_email_failed`) and reported to the admin in one notification;
+- DOC-1 / DOC-2 / P1-9: README uses the `db:*:prod` scripts instead of inline production URLs; `.env.example` drops the unused `S3_PUBLIC_URL` and documents `NEXT_BUILD_CPUS`;
+- SEC-7 partly: the skipped-e-mail log line masks the recipient.
 
 The findings below describe the code as audited at `a029d23`.
 
