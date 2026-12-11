@@ -1,5 +1,5 @@
 import "server-only";
-import { clientIpFrom, createLoginThrottle, forwardedChain, parseTrustedHops, type LoginThrottle } from "@/modules/identity/domain/login-throttle";
+import { clientIpFrom, createLoginThrottle, forwardedDiagnostics, parseTrustedHops, type LoginThrottle } from "@/modules/identity/domain/login-throttle";
 
 // One store per process; kept on globalThis so dev hot reloads don't reset it.
 const globalForThrottle = globalThis as unknown as { loginThrottle?: LoginThrottle };
@@ -14,7 +14,7 @@ export function clientIp(request: { headers: Headers } | undefined): string | nu
   );
 }
 
-/** How many `X-Forwarded-For` entries arrived: logged (never the addresses) to find the right `TRUSTED_PROXY_HOPS`. */
-export function forwardedHopCount(request: { headers: Headers } | undefined): number {
-  return forwardedChain(request?.headers.get("x-forwarded-for")).length;
+/** The proxy-chain shape (entry count, header positions; never addresses), logged to find the right `TRUSTED_PROXY_HOPS`. */
+export function forwardedShape(request: { headers: Headers } | undefined) {
+  return forwardedDiagnostics((name) => request?.headers.get(name));
 }

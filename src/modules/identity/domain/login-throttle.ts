@@ -168,3 +168,21 @@ export function maskEmail(email: string): string {
   if (at < 1) return "***";
   return `${email[0]}***${email.slice(at)}`;
 }
+
+/** Single-address headers a proxy or CDN may set with the client IP. */
+export const CLIENT_IP_HEADERS = ["x-real-ip", "true-client-ip", "x-client-ip", "cf-connecting-ip", "x-original-forwarded-for"] as const;
+
+/**
+ * Where each client-IP header's value sits in the `X-Forwarded-For` chain (-1: not in it), for the failed-login
+ * audit entry. Positions only, never addresses (KVKK): with a few test requests that is enough to tell which
+ * header our proxies set and which `TRUSTED_PROXY_HOPS` picks the same entry.
+ */
+export function forwardedDiagnostics(get: (name: string) => string | null | undefined): { hops: number; ipHeaders: Record<string, number> } {
+  const chain = forwardedChain(get("x-forwarded-for"));
+  const ipHeaders: Record<string, number> = {};
+  for (const name of CLIENT_IP_HEADERS) {
+    const value = get(name)?.trim();
+    if (value) ipHeaders[name] = chain.indexOf(value);
+  }
+  return { hops: chain.length, ipHeaders };
+}

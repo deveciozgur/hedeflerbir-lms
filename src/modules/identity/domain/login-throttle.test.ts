@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LOGIN_THROTTLE_LIMITS, clientIpFrom, createLoginThrottle, forwardedChain, loginThrottleRules, maskEmail, parseTrustedHops } from "./login-throttle";
+import { LOGIN_THROTTLE_LIMITS, clientIpFrom, createLoginThrottle, forwardedChain, forwardedDiagnostics, loginThrottleRules, maskEmail, parseTrustedHops } from "./login-throttle";
 
 describe("createLoginThrottle", () => {
   const setup = () => {
@@ -139,5 +139,18 @@ describe("clientIpFrom", () => {
     expect(parseTrustedHops("x")).toBeUndefined();
     expect(parseTrustedHops("9")).toBeUndefined();
     expect(forwardedChain("a, ,b")).toEqual(["a", "b"]);
+  });
+});
+
+describe("forwardedDiagnostics", () => {
+  it("reports the chain length and where each client-IP header sits in it, never the addresses", () => {
+    const headers: Record<string, string> = { "x-forwarded-for": "192.0.2.1, 198.51.100.9, 203.0.113.1", "x-real-ip": "198.51.100.9", "true-client-ip": "10.9.9.9" };
+    const result = forwardedDiagnostics((name) => headers[name]);
+    expect(result).toEqual({ hops: 3, ipHeaders: { "x-real-ip": 1, "true-client-ip": -1 } });
+    expect(JSON.stringify(result)).not.toMatch(/\d+\.\d+\.\d+\.\d+/);
+  });
+
+  it("is empty without proxy headers", () => {
+    expect(forwardedDiagnostics(() => null)).toEqual({ hops: 0, ipHeaders: {} });
   });
 });

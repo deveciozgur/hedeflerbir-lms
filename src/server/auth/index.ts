@@ -8,7 +8,7 @@ import { canUsePortal } from "@/modules/identity/domain/role";
 import { loginThrottleRules, maskEmail } from "@/modules/identity/domain/login-throttle";
 import { KVKK_NOTICE } from "@/modules/identity/domain/kvkk";
 import { authConfig } from "./auth.config";
-import { clientIp, forwardedHopCount, loginThrottle } from "./login-throttle";
+import { clientIp, forwardedShape, loginThrottle } from "./login-throttle";
 
 export class PortalMismatchError extends CredentialsSignin {
   override code = "portal_mismatch";
@@ -81,14 +81,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           throw new LoginLockedError();
         }
         const release = () => rules.forEach((rule) => loginThrottle.forgive(rule.key));
-        const hops = forwardedHopCount(request);
+        const { hops, ipHeaders } = forwardedShape(request);
         // `auditEmail` is masked for addresses with no account: the audit log keeps no personal data of people
         // who never registered (KVKK data minimisation); registered accounts keep the full address.
         const countFailure = async (auditEmail: string) => {
           const [first] = attempt.locked;
           if (first) {
             const by = first.key.startsWith("email-ip:") ? "email_ip" : first.key.startsWith("ip:") ? "ip" : "email";
-            await recordAudit({ action: "auth.login_locked", actorEmail: auditEmail, metadata: { by, portal: portal.data, hops } });
+            await recordAudit({ action: "auth.login_locked", actorEmail: auditEmail, metadata: { by, portal: portal.data, hops, ipHeaders } });
           }
         };
 
@@ -108,20 +108,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           await bcrypt.compare(credentials.data.password, DUMMY_PASSWORD_HASH); // same cost as a real check (timing)
           authLog("user not found", { email: masked });
           await countFailure(masked);
-          await recordAudit({ action: "auth.login_failed", actorEmail: masked, metadata: { reason: "unknown_email", portal: portal.data, hops } });
+          await recordAudit({ action: "auth.login_failed", actorEmail: masked, metadata: { reason: "unknown_email", portal: portal.data, hops, ipHeaders } });
           return null;
         }
         if (!user.passwordHash) {
           await bcrypt.compare(credentials.data.password, DUMMY_PASSWORD_HASH);
           authLog("user has no password hash", { email: masked });
           await countFailure(email);
-          await recordAudit({ action: "auth.login_failed", actorId: user.id, actorEmail: email, metadata: { reason: "no_password", portal: portal.data, hops } });
+          await recordAudit({ action: "auth.login_failed", actorId: user.id, actorEmail: email, metadata: { reason: "no_password", portal: portal.data, hops, ipHeaders } });
           return null;
         }
 
         const valid = await bcrypt.compare(credentials.data.password, user.passwordHash);
         const failed = (reason: string) =>
-          recordAudit({ action: "auth.login_failed", actorId: user.id, actorEmail: email, metadata: { reason, portal: portal.data, hops } });
+          recordAudit({ action: "auth.login_failed", actorId: user.id, actorEmail: email, metadata: { reason, portal: portal.data, hops, ipHeaders } });
         if (!valid) {
           authLog("password mismatch", { email: masked, bcrypt: false });
           await countFailure(email);
