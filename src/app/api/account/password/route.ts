@@ -37,15 +37,17 @@ export async function POST(request: Request) {
   if (!parsed.success) return Response.json(fail("Lütfen alanları kontrol edin.", z.flattenError(parsed.error).fieldErrors), { status: 400 });
 
   // Same in-memory throttle as the login: a stolen session must not be able to guess the password here.
+  // Counted before the bcrypt compare, so parallel requests can't all get past the check.
   const throttleKey = `password-change:${user.id}`;
-  if (loginThrottle.isLocked(throttleKey, LOGIN_THROTTLE_LIMITS.passwordChange)) {
+  const attempt = loginThrottle.attempt([{ key: throttleKey, limit: LOGIN_THROTTLE_LIMITS.passwordChange }]);
+  if (!attempt.allowed) {
     return Response.json(fail(PASSWORD_CHANGE_LOCKED_MESSAGE), { status: 429 });
   }
 
   const account = await db.user.findUnique({ where: { id: user.id }, select: { passwordHash: true, email: true } });
   const valid = account?.passwordHash ? await bcrypt.compare(parsed.data.currentPassword, account.passwordHash) : false;
   if (!account || !valid) {
-    if (loginThrottle.recordFailure(throttleKey, LOGIN_THROTTLE_LIMITS.passwordChange)) {
+    if (attempt.locked.length) {
       await recordAudit({ action: "auth.login_locked", actorId: user.id, actorEmail: account?.email, targetType: "user", targetId: user.id, metadata: { by: "password_change" } });
       return Response.json(fail(PASSWORD_CHANGE_LOCKED_MESSAGE), { status: 429 });
     }

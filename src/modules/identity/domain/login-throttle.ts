@@ -1,6 +1,9 @@
 /**
- * Brute-force guard for the credentials login: counts failed attempts per key
- * (e-mail, client IP) in a sliding window and locks the key once the limit is hit.
+ * Brute-force guard for the credentials login: counts attempts per key (e-mail + IP,
+ * e-mail, client IP) in a sliding window and locks the key once the limit is hit.
+ * Attempts are reserved synchronously before any await (`attempt`), so parallel
+ * requests can't all pass the check while the first bcrypt compare is still running;
+ * an attempt that turns out not to be a failure is given back (`forgive`).
  * Pure and in-memory: one store per server process, which fits the single Node
  * process on Hostinger. A restart clears it, which only ever unlocks early.
  */
@@ -8,8 +11,13 @@
 export const LOGIN_THROTTLE_WINDOW_MS = 15 * 60_000;
 
 export const LOGIN_THROTTLE_LIMITS = {
-  /** Failed attempts per e-mail address within the window. */
-  email: 10,
+  /** Failed attempts per e-mail address from one client IP within the window. */
+  emailIp: 10,
+  /**
+   * Failed attempts per e-mail address from all IPs together: bounds a guessing attack spread over many IPs,
+   * and is high enough that locking someone out of their own account takes a sustained effort.
+   */
+  email: 50,
   /** Failed attempts per client IP within the window (covers trying many addresses). */
   ip: 30,
   /** Wrong "current password" entries per signed-in account on the profile page (a stolen session guessing the password). */
@@ -27,48 +35,131 @@ export const PASSWORD_CHANGE_LOCKED_MESSAGE = "Mevcut şifre çok kez hatalı gi
 /** Hard cap on tracked keys so a flood of random keys cannot grow memory without bound. */
 const MAX_TRACKED_KEYS = 10_000;
 
+export interface ThrottleRule {
+  key: string;
+  limit: number;
+}
+
+export interface ThrottleAttempt {
+  /** False when one of the keys was already locked; nothing was recorded then. */
+  allowed: boolean;
+  /** Rules this attempt locked (it was the limit-th one), for the `auth.login_locked` audit event. */
+  locked: ThrottleRule[];
+}
+
 export interface LoginThrottle {
-  /** True while `key` has reached `limit` failures inside the window. */
+  /** True while `key` has reached `limit` attempts inside the window. */
   isLocked(key: string, limit: number): boolean;
+  /**
+   * Checks every rule and, when none is locked, records one attempt on each, in one synchronous step:
+   * call it before the first await so concurrent requests are counted before they run.
+   */
+  attempt(rules: readonly ThrottleRule[]): ThrottleAttempt;
+  /** Gives back the newest attempt on `key` (the request turned out not to be a failure). */
+  forgive(key: string): void;
   /** Records a failure; returns true when this failure is the one that locks the key. */
   recordFailure(key: string, limit: number): boolean;
   /** Forgets a key (after a successful login). */
   reset(key: string): void;
 }
 
-export function createLoginThrottle(options: { windowMs?: number; now?: () => number } = {}): LoginThrottle {
+interface Entry {
+  times: number[];
+  limit: number;
+}
+
+export function createLoginThrottle(options: { windowMs?: number; now?: () => number; maxKeys?: number } = {}): LoginThrottle {
   const windowMs = options.windowMs ?? LOGIN_THROTTLE_WINDOW_MS;
   const now = options.now ?? Date.now;
-  const failures = new Map<string, number[]>();
+  const maxKeys = options.maxKeys ?? MAX_TRACKED_KEYS;
+  const entries = new Map<string, Entry>();
 
   const recent = (key: string): number[] => {
+    const entry = entries.get(key);
+    if (!entry) return [];
     const cutoff = now() - windowMs;
-    const kept = (failures.get(key) ?? []).filter((at) => at > cutoff);
-    if (kept.length) failures.set(key, kept);
-    else failures.delete(key);
-    return kept;
+    entry.times = entry.times.filter((at) => at > cutoff);
+    if (!entry.times.length) entries.delete(key);
+    return entry.times;
   };
 
+  const locked = (key: string, limit: number) => recent(key).length >= limit;
+
   const prune = () => {
-    for (const key of failures.keys()) recent(key);
-    // Still too many: drop the oldest keys (Map keeps insertion order).
-    for (const key of failures.keys()) {
-      if (failures.size <= MAX_TRACKED_KEYS) break;
-      failures.delete(key);
+    for (const key of [...entries.keys()]) recent(key);
+    // Still too many: drop the oldest keys (Map keeps insertion order), unlocked ones first, so a flood of
+    // new keys can't evict an active lockout.
+    for (const pass of ["unlocked", "any"] as const) {
+      for (const [key, entry] of entries) {
+        if (entries.size < maxKeys) return;
+        if (pass === "unlocked" && entry.times.length >= entry.limit) continue;
+        entries.delete(key);
+      }
     }
   };
 
-  return {
-    isLocked: (key, limit) => recent(key).length >= limit,
-    recordFailure(key, limit) {
-      if (!failures.has(key) && failures.size >= MAX_TRACKED_KEYS) prune();
-      const list = recent(key);
-      list.push(now());
-      failures.set(key, list);
-      return list.length === limit;
-    },
-    reset: (key) => void failures.delete(key),
+  const record = (key: string, limit: number): boolean => {
+    if (!entries.has(key) && entries.size >= maxKeys) prune();
+    const times = recent(key);
+    times.push(now());
+    entries.set(key, { times, limit });
+    return times.length === limit;
   };
+
+  return {
+    isLocked: locked,
+    attempt(rules) {
+      if (rules.some((rule) => locked(rule.key, rule.limit))) return { allowed: false, locked: [] };
+      return { allowed: true, locked: rules.filter((rule) => record(rule.key, rule.limit)) };
+    },
+    forgive(key) {
+      const times = recent(key);
+      times.pop();
+      if (!times.length) entries.delete(key);
+    },
+    recordFailure: record,
+    reset: (key) => void entries.delete(key),
+  };
+}
+
+/**
+ * The client IP from the proxy headers. Each proxy appends the address it received the request from to
+ * `X-Forwarded-For`, so only the last `trustedHops` entries were written by our own proxies; the entry those
+ * proxies saw is the client. Without `trustedHops` the left-most entry is used, which the client can set
+ * itself: fine for a log, not for a limit (set `TRUSTED_PROXY_HOPS` once the live chain is known).
+ */
+export function clientIpFrom(headers: { forwardedFor?: string | null; realIp?: string | null }, trustedHops?: number): string | null {
+  const chain = forwardedChain(headers.forwardedFor);
+  if (chain.length) {
+    if (trustedHops && trustedHops > 0) return chain[Math.max(0, chain.length - trustedHops)] ?? null;
+    return chain[0] ?? null;
+  }
+  return headers.realIp?.trim() || null;
+}
+
+/** The non-empty `X-Forwarded-For` entries, in order. */
+export function forwardedChain(forwardedFor: string | null | undefined): string[] {
+  return (forwardedFor ?? "").split(",").map((part) => part.trim()).filter(Boolean);
+}
+
+/** Parses `TRUSTED_PROXY_HOPS`: a whole number from 1 to 5, otherwise undefined (left-most entry). */
+export function parseTrustedHops(value: string | undefined): number | undefined {
+  const hops = Number(value?.trim());
+  return Number.isInteger(hops) && hops >= 1 && hops <= 5 ? hops : undefined;
+}
+
+/** The three login keys for one attempt (the IP ones only when the IP is known). */
+export function loginThrottleRules(email: string, ip: string | null): ThrottleRule[] {
+  const address = email.toLowerCase();
+  return [
+    { key: `email:${address}`, limit: LOGIN_THROTTLE_LIMITS.email },
+    ...(ip
+      ? [
+          { key: `email-ip:${address}|${ip}`, limit: LOGIN_THROTTLE_LIMITS.emailIp },
+          { key: `ip:${ip}`, limit: LOGIN_THROTTLE_LIMITS.ip },
+        ]
+      : []),
+  ];
 }
 
 /** "ayse.yilmaz@example.com" → "a***@example.com": enough to correlate logs, not a full address. */

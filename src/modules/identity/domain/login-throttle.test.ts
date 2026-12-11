@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LOGIN_THROTTLE_LIMITS, createLoginThrottle, maskEmail } from "./login-throttle";
+import { LOGIN_THROTTLE_LIMITS, clientIpFrom, createLoginThrottle, forwardedChain, loginThrottleRules, maskEmail, parseTrustedHops } from "./login-throttle";
 
 describe("createLoginThrottle", () => {
   const setup = () => {
@@ -65,5 +65,79 @@ describe("password reset request throttle", () => {
     expect(throttle.isLocked("reset-request:198.51.100.1", limit)).toBe(false);
     clock += 15 * 60_000 + 1;
     expect(throttle.isLocked(key, limit)).toBe(false);
+  });
+});
+
+describe("attempt / forgive", () => {
+  const rules = (email: string, ip: string | null) => loginThrottleRules(email, ip);
+
+  it("counts parallel attempts before any of them finishes, so a burst can't exceed the limit", () => {
+    const throttle = createLoginThrottle({ now: () => 0 });
+    const burst = Array.from({ length: 25 }, () => throttle.attempt(rules("a@ornek.com", "203.0.113.7")));
+    expect(burst.filter((a) => a.allowed)).toHaveLength(LOGIN_THROTTLE_LIMITS.emailIp);
+    expect(burst[LOGIN_THROTTLE_LIMITS.emailIp - 1]?.locked.map((r) => r.key)).toEqual(["email-ip:a@ornek.com|203.0.113.7"]);
+  });
+
+  it("records nothing for a refused attempt", () => {
+    const throttle = createLoginThrottle({ now: () => 0 });
+    for (let i = 0; i < LOGIN_THROTTLE_LIMITS.emailIp; i++) throttle.attempt(rules("a@ornek.com", "203.0.113.7"));
+    throttle.attempt(rules("a@ornek.com", "203.0.113.7"));
+    // Only the 10 allowed attempts reached the e-mail-wide and IP counters.
+    expect(throttle.isLocked("ip:203.0.113.7", LOGIN_THROTTLE_LIMITS.emailIp + 1)).toBe(false);
+  });
+
+  it("gives an attempt back with forgive (a right password is not a failure)", () => {
+    const throttle = createLoginThrottle({ now: () => 0 });
+    const keys = rules("a@ornek.com", "203.0.113.7");
+    for (let i = 0; i < 20; i++) {
+      expect(throttle.attempt(keys).allowed).toBe(true);
+      keys.forEach((rule) => throttle.forgive(rule.key));
+    }
+  });
+
+  it("locks one address from one IP without locking it from another IP", () => {
+    const throttle = createLoginThrottle({ now: () => 0 });
+    for (let i = 0; i < LOGIN_THROTTLE_LIMITS.emailIp; i++) throttle.attempt(rules("a@ornek.com", "203.0.113.7"));
+    expect(throttle.attempt(rules("a@ornek.com", "203.0.113.7")).allowed).toBe(false);
+    expect(throttle.attempt(rules("a@ornek.com", "198.51.100.1")).allowed).toBe(true);
+  });
+
+  it("still locks an address guessed from many IPs once the e-mail-wide limit is hit", () => {
+    const throttle = createLoginThrottle({ now: () => 0 });
+    for (let i = 0; i < LOGIN_THROTTLE_LIMITS.email; i++) throttle.attempt(rules("a@ornek.com", `10.0.0.${i}`));
+    expect(throttle.attempt(rules("a@ornek.com", "198.51.100.1")).allowed).toBe(false);
+    expect(throttle.attempt(rules("b@ornek.com", "198.51.100.1")).allowed).toBe(true);
+  });
+
+  it("keeps an active lockout when a flood of new keys fills the store", () => {
+    const throttle = createLoginThrottle({ now: () => 0, maxKeys: 50 });
+    for (let i = 0; i < 3; i++) throttle.recordFailure("email:victim", 3);
+    for (let i = 0; i < 500; i++) throttle.recordFailure(`ip:spoofed-${i}`, 30);
+    expect(throttle.isLocked("email:victim", 3)).toBe(true);
+  });
+});
+
+describe("clientIpFrom", () => {
+  const forwardedFor = "1.2.3.4, 198.51.100.9, 203.0.113.1";
+
+  it("takes the entry our own proxies saw when the hop count is configured", () => {
+    expect(clientIpFrom({ forwardedFor }, 1)).toBe("203.0.113.1");
+    expect(clientIpFrom({ forwardedFor }, 2)).toBe("198.51.100.9");
+    expect(clientIpFrom({ forwardedFor: "198.51.100.9" }, 3)).toBe("198.51.100.9");
+  });
+
+  it("falls back to the left-most entry, then X-Real-IP", () => {
+    expect(clientIpFrom({ forwardedFor })).toBe("1.2.3.4");
+    expect(clientIpFrom({ forwardedFor: " , ", realIp: " 192.0.2.5 " })).toBe("192.0.2.5");
+    expect(clientIpFrom({})).toBeNull();
+  });
+
+  it("accepts TRUSTED_PROXY_HOPS from 1 to 5 only", () => {
+    expect(parseTrustedHops("2")).toBe(2);
+    expect(parseTrustedHops(undefined)).toBeUndefined();
+    expect(parseTrustedHops("0")).toBeUndefined();
+    expect(parseTrustedHops("x")).toBeUndefined();
+    expect(parseTrustedHops("9")).toBeUndefined();
+    expect(forwardedChain("a, ,b")).toEqual(["a", "b"]);
   });
 });

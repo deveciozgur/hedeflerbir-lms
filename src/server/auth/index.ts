@@ -5,10 +5,10 @@ import { db } from "@/server/db";
 import { recordAudit } from "@/server/audit";
 import { credentialsSchema, portalSchema } from "@/modules/identity/domain/credentials";
 import { canUsePortal } from "@/modules/identity/domain/role";
-import { LOGIN_THROTTLE_LIMITS, maskEmail } from "@/modules/identity/domain/login-throttle";
+import { loginThrottleRules, maskEmail } from "@/modules/identity/domain/login-throttle";
 import { KVKK_NOTICE } from "@/modules/identity/domain/kvkk";
 import { authConfig } from "./auth.config";
-import { clientIp, loginThrottle } from "./login-throttle";
+import { clientIp, forwardedHopCount, loginThrottle } from "./login-throttle";
 
 export class PortalMismatchError extends CredentialsSignin {
   override code = "portal_mismatch";
@@ -71,21 +71,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           throw new ConsentRequiredError();
         }
 
-        // Brute-force guard: checked before any DB or bcrypt work, also for direct POSTs to the callback route.
-        const emailKey = `email:${email.toLowerCase()}`;
-        const ip = clientIp(request);
-        const ipKey = ip ? `ip:${ip}` : null;
-        if (loginThrottle.isLocked(emailKey, LOGIN_THROTTLE_LIMITS.email) || (ipKey && loginThrottle.isLocked(ipKey, LOGIN_THROTTLE_LIMITS.ip))) {
+        // Brute-force guard, also for direct POSTs to the callback route: the attempt is counted before any DB or
+        // bcrypt work, in one synchronous step, so parallel requests can't all pass while the first compare runs.
+        // Outcomes that aren't a wrong password give the attempt back (`release`).
+        const rules = loginThrottleRules(email, clientIp(request));
+        const attempt = loginThrottle.attempt(rules);
+        if (!attempt.allowed) {
           authLog("locked out", { email: masked });
           throw new LoginLockedError();
         }
+        const release = () => rules.forEach((rule) => loginThrottle.forgive(rule.key));
+        const hops = forwardedHopCount(request);
         // `auditEmail` is masked for addresses with no account: the audit log keeps no personal data of people
         // who never registered (KVKK data minimisation); registered accounts keep the full address.
         const countFailure = async (auditEmail: string) => {
-          const emailLocked = loginThrottle.recordFailure(emailKey, LOGIN_THROTTLE_LIMITS.email);
-          const ipLocked = ipKey ? loginThrottle.recordFailure(ipKey, LOGIN_THROTTLE_LIMITS.ip) : false;
-          if (emailLocked || ipLocked) {
-            await recordAudit({ action: "auth.login_locked", actorEmail: auditEmail, metadata: { by: emailLocked ? "email" : "ip", portal: portal.data } });
+          const [first] = attempt.locked;
+          if (first) {
+            const by = first.key.startsWith("email-ip:") ? "email_ip" : first.key.startsWith("ip:") ? "ip" : "email";
+            await recordAudit({ action: "auth.login_locked", actorEmail: auditEmail, metadata: { by, portal: portal.data, hops } });
           }
         };
 
@@ -97,6 +100,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             select: { id: true, email: true, name: true, surname: true, role: true, passwordHash: true, isActive: true, sessionVersion: true, kvkkFirstConsentAt: true },
           });
         } catch (error) {
+          release();
           authLog("database lookup failed", { email: masked, error: error instanceof Error ? `${error.name}: ${error.message}` : error });
           throw error;
         }
@@ -104,26 +108,28 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           await bcrypt.compare(credentials.data.password, DUMMY_PASSWORD_HASH); // same cost as a real check (timing)
           authLog("user not found", { email: masked });
           await countFailure(masked);
-          await recordAudit({ action: "auth.login_failed", actorEmail: masked, metadata: { reason: "unknown_email", portal: portal.data } });
+          await recordAudit({ action: "auth.login_failed", actorEmail: masked, metadata: { reason: "unknown_email", portal: portal.data, hops } });
           return null;
         }
         if (!user.passwordHash) {
           await bcrypt.compare(credentials.data.password, DUMMY_PASSWORD_HASH);
           authLog("user has no password hash", { email: masked });
           await countFailure(email);
-          await recordAudit({ action: "auth.login_failed", actorId: user.id, actorEmail: email, metadata: { reason: "no_password", portal: portal.data } });
+          await recordAudit({ action: "auth.login_failed", actorId: user.id, actorEmail: email, metadata: { reason: "no_password", portal: portal.data, hops } });
           return null;
         }
 
         const valid = await bcrypt.compare(credentials.data.password, user.passwordHash);
         const failed = (reason: string) =>
-          recordAudit({ action: "auth.login_failed", actorId: user.id, actorEmail: email, metadata: { reason, portal: portal.data } });
+          recordAudit({ action: "auth.login_failed", actorId: user.id, actorEmail: email, metadata: { reason, portal: portal.data, hops } });
         if (!valid) {
           authLog("password mismatch", { email: masked, bcrypt: false });
           await countFailure(email);
           await failed("wrong_password");
           return null;
         }
+        // The password was right: whatever happens next is not a guessing attempt.
+        release();
         if (!user.isActive) {
           authLog("inactive account", { email: masked });
           await failed("inactive_account");
@@ -134,7 +140,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           await failed("portal_mismatch");
           throw new PortalMismatchError();
         }
-        loginThrottle.reset(emailKey);
+        for (const rule of rules) if (!rule.key.startsWith("ip:")) loginThrottle.reset(rule.key);
         // Consent evidence: when, which notice version, and the first time (kept, never overwritten).
         const consentAt = new Date();
         await db.user.update({
