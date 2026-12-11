@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LOGIN_THROTTLE_LIMITS, clientIpFrom, createLoginThrottle, forwardedChain, forwardedDiagnostics, loginThrottleRules, maskEmail, parseTrustedHops } from "./login-throttle";
+import { LOGIN_THROTTLE_LIMITS, clientIpFrom, createLoginThrottle, forwardedChain, forwardedDiagnostics, loginThrottleRules, maskEmail, maskEmailsIn, parseTrustedHops } from "./login-throttle";
 
 describe("createLoginThrottle", () => {
   const setup = () => {
@@ -160,5 +160,14 @@ describe("forwardedDiagnostics", () => {
 
   it("is empty without proxy headers", () => {
     expect(forwardedDiagnostics(() => null)).toEqual({ hops: 0, ipHeaders: {} });
+  });
+});
+
+describe("maskEmailsIn", () => {
+  it("masks every address in a provider error, leaving the rest", () => {
+    expect(maskEmailsIn("550 5.1.1 <ayse.kaya@ornek.com>: Recipient rejected; from noreply@hedeflerbir.com")).toBe(
+      "550 5.1.1 <a***@ornek.com>: Recipient rejected; from n***@hedeflerbir.com",
+    );
+    expect(maskEmailsIn("connect ECONNREFUSED 127.0.0.1:2599")).toBe("connect ECONNREFUSED 127.0.0.1:2599");
   });
 });

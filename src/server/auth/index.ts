@@ -66,7 +66,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
         const { email } = credentials.data;
         const masked = maskEmail(email);
-        if (raw.kvkkConsent !== "true" && raw.kvkkConsent !== true) {
+        // "existing": the profile's password change signs the user in again (api/account/password). Nobody ticks a
+        // box there, so no new consent is recorded; it is accepted only if the account already consented to the
+        // current notice version (checked below, once the password is verified).
+        const consent = raw.kvkkConsent === "true" || raw.kvkkConsent === true ? "given" : raw.kvkkConsent === "existing" ? "existing" : null;
+        if (!consent) {
           authLog("kvkk consent missing", { email: masked, portal: portal.data });
           throw new ConsentRequiredError();
         }
@@ -97,7 +101,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           // Case-insensitive: every write path lowercases, but older or hand-edited rows may not be.
           user = await db.user.findFirst({
             where: { email: { equals: email, mode: "insensitive" } },
-            select: { id: true, email: true, name: true, surname: true, role: true, passwordHash: true, isActive: true, sessionVersion: true, kvkkFirstConsentAt: true },
+            select: { id: true, email: true, name: true, surname: true, role: true, passwordHash: true, isActive: true, sessionVersion: true, kvkkFirstConsentAt: true, kvkkConsentVersion: true },
           });
         } catch (error) {
           release();
@@ -140,14 +144,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           await failed("portal_mismatch");
           throw new PortalMismatchError();
         }
+        if (consent === "existing" && user.kvkkConsentVersion !== KVKK_NOTICE.version) {
+          authLog("kvkk consent outdated on re-sign-in", { email: masked });
+          throw new ConsentRequiredError();
+        }
         for (const rule of rules) if (!rule.key.startsWith("ip:")) loginThrottle.reset(rule.key);
-        // Consent evidence: when, which notice version, and the first time (kept, never overwritten).
-        const consentAt = new Date();
-        await db.user.update({
-          where: { id: user.id },
-          data: { kvkkConsentAt: consentAt, kvkkConsentVersion: KVKK_NOTICE.version, kvkkFirstConsentAt: user.kvkkFirstConsentAt ?? consentAt },
+        if (consent === "given") {
+          // Consent evidence: when, which notice version, and the first time (kept, never overwritten).
+          const consentAt = new Date();
+          await db.user.update({
+            where: { id: user.id },
+            data: { kvkkConsentAt: consentAt, kvkkConsentVersion: KVKK_NOTICE.version, kvkkFirstConsentAt: user.kvkkFirstConsentAt ?? consentAt },
+          });
+        }
+        await recordAudit({
+          action: "auth.login_success",
+          actorId: user.id,
+          actorEmail: email,
+          metadata: { portal: portal.data, kvkkVersion: KVKK_NOTICE.version, ...(consent === "existing" ? { reauth: true } : {}) },
         });
-        await recordAudit({ action: "auth.login_success", actorId: user.id, actorEmail: email, metadata: { portal: portal.data, kvkkVersion: KVKK_NOTICE.version } });
 
         return { id: user.id, email: user.email, name: `${user.name} ${user.surname}`, role: user.role, sessionVersion: user.sessionVersion };
       },

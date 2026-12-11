@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedLinks } from "@/components/ui/segmented-links";
 import { formatDateTime } from "@/lib/format";
+import { DATASETS, type DatasetId } from "@/modules/administration/domain/export-datasets";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { AUDIT_PAGE_SIZE, failedLoginsLastDay, listAuditLogs } from "@/modules/administration/application/audit.queries";
 import { TICKET_STATUS_LABELS, type TicketStatus } from "@/modules/administration/domain/support";
@@ -61,6 +62,10 @@ function describe(action: string, metadata: Record<string, unknown>): string | n
       ]
         .filter(Boolean)
         .join(" · ");
+    case "export.downloaded":
+      return [DATASETS[str("dataset") as DatasetId]?.label ?? str("dataset"), str("format")?.toUpperCase(), `${str("rows") ?? 0} satır`].filter(Boolean).join(" · ");
+    case "message.thread_viewed_by_admin":
+      return "Tüm platform görünümünden";
     case "support.status_changed": {
       const label = (key: string) => TICKET_STATUS_LABELS[str(key) as TicketStatus] ?? str(key);
       return [str("subject"), `${label("from")} → ${label("to")}`].filter(Boolean).join(" · ");

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { ArrowLeft, Eye, Inbox, MessagesSquare } from "lucide-react";
 import { AutoRefresh } from "@/components/layout/auto-refresh";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +10,7 @@ import { cn, focusRing, fullName } from "@/lib/utils";
 import type { Viewer } from "@/modules/identity/application/viewer.queries";
 import { ROLE_LABELS } from "@/modules/identity/domain/role";
 import { getThread, listAllThreads, listContacts, listThreads } from "../application/messaging.queries";
+import { recordThreadOversight } from "../application/oversight.service";
 import { MESSAGES_PATH } from "../domain/contact-policy";
 import { ComposeDialog } from "./compose-dialog";
 import { Conversation } from "./conversation";
@@ -34,6 +36,12 @@ export async function MessagesScreen({ viewer, threadId, scope = "mine" }: Messa
     listContacts(viewer),
     threadId ? getThread(threadId, oversight ? null : viewer.id) : Promise.resolve(null),
   ]);
+
+  // Reading someone else's private conversation leaves an audit entry (KVKK).
+  if (oversight && thread && !thread.participants.some((p) => p.id === viewer.id)) {
+    const threadId = thread.id;
+    after(() => recordThreadOversight(viewer.id, threadId));
+  }
 
   const counterpart = thread && !oversight ? thread.participants.find((p) => p.id !== viewer.id) : undefined;
   const names = thread ? Object.fromEntries(thread.participants.map((p) => [p.id, fullName(p)])) : {};

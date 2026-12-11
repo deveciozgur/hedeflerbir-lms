@@ -167,6 +167,11 @@ export function maskEmail(email: string): string {
   return `${email[0]}***${email.slice(at)}`;
 }
 
+/** Masks every e-mail address inside free text (provider error messages often quote the recipient). */
+export function maskEmailsIn(text: string): string {
+  return text.replace(/[^\s<>"'(),;:]+@[^\s<>"'(),;:]+\.[A-Za-z]{2,}/g, (address) => maskEmail(address));
+}
+
 /** Single-address headers a proxy or CDN may set with the client IP. */
 export const CLIENT_IP_HEADERS = ["x-real-ip", "true-client-ip", "x-client-ip", "cf-connecting-ip", "x-original-forwarded-for"] as const;
 

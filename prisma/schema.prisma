@@ -292,7 +292,7 @@ model SessionAttendance {
 
   /// Restrict: a roll call is history; deleteTrainingAction refuses trainings that have one.
   session CourseSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
-  student User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  student User          @relation(fields: [studentId], references: [id], onDelete: Restrict)
 
   @@id([sessionId, studentId])
   @@index([studentId])
@@ -393,8 +393,8 @@ model Certificate {
   /// Optional pre-rendered copy; otherwise the PDF is rendered on demand.
   pdfUrl           String?
 
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Restrict)
 
   @@unique([userId, courseId])
   @@index([courseId])
@@ -530,7 +530,7 @@ model Submission {
 
   /// Restrict: deleting an assignment (or its course) must not take graded work with it.
   assignment Assignment           @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
-  student    User                 @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  student    User                 @relation(fields: [studentId], references: [id], onDelete: Restrict)
   reviews    AssignmentFeedback[]
 
   @@unique([assignmentId, studentId])
@@ -620,8 +620,8 @@ model Appointment {
   /// Restrict: a slot with sessions (even cancelled ones) is history; it is closed, never deleted.
   slot      MentorSlot            @relation(fields: [slotId], references: [id], onDelete: Restrict)
   team      Team?                 @relation(fields: [teamId], references: [id], onDelete: SetNull)
-  student   User                  @relation("AppointmentStudent", fields: [studentId], references: [id], onDelete: Cascade)
-  mentor    User                  @relation("AppointmentMentor", fields: [mentorId], references: [id], onDelete: Cascade)
+  student   User                  @relation("AppointmentStudent", fields: [studentId], references: [id], onDelete: Restrict)
+  mentor    User                  @relation("AppointmentMentor", fields: [mentorId], references: [id], onDelete: Restrict)
   attendees AppointmentAttendee[]
 
   /// The migration also adds the partial unique index "Appointment_active_slot_key" (one PENDING/CONFIRMED
@@ -640,7 +640,7 @@ model AppointmentAttendee {
   createdAt     DateTime @default(now())
 
   appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
-  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@id([appointmentId, userId])
   @@index([userId])

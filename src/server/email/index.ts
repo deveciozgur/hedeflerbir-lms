@@ -4,7 +4,7 @@ import { render } from "@react-email/render";
 import { Resend } from "resend";
 import type { Transporter } from "nodemailer";
 import { appBaseUrl, configured, warnOnce } from "@/server/config";
-import { maskEmail } from "@/modules/identity/domain/login-throttle";
+import { maskEmail, maskEmailsIn } from "@/modules/identity/domain/login-throttle";
 
 export interface EmailMessage {
   to: string;
@@ -87,7 +87,8 @@ export async function sendEmail({ to, subject, react }: EmailMessage): Promise<v
       await (await getSmtpTransport()).sendMail({ from, to, subject, html, text });
     } catch (error) {
       // Typical causes: wrong SMTP_USER/SMTP_PASSWORD, a port/TLS mismatch, or EMAIL_FROM not allowed for that mailbox.
-      const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      // Masked: these messages reach the server log and audit entries, and SMTP replies often quote the recipient.
+      const detail = maskEmailsIn(error instanceof Error ? `${error.name}: ${error.message}` : String(error));
       throw new Error(`SMTP server ${process.env.SMTP_HOST} rejected the message from ${bareFrom(from)}: ${detail}`);
     }
     return;
@@ -96,7 +97,7 @@ export async function sendEmail({ to, subject, react }: EmailMessage): Promise<v
   resendClient ??= new Resend(process.env.RESEND_API_KEY);
   const { error } = await resendClient.emails.send({ from, to, subject, react });
   // Typical causes: the sender domain (EMAIL_FROM) is not verified in Resend, or the key is restricted/revoked.
-  if (error) throw new Error(`Resend rejected the message from ${bareFrom(from)}: ${error.name}: ${error.message}`);
+  if (error) throw new Error(`Resend rejected the message from ${bareFrom(from)}: ${maskEmailsIn(`${error.name}: ${error.message}`)}`);
 }
 
 /** Absolute URL for links inside e-mails. */

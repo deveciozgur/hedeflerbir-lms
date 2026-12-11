@@ -4,6 +4,10 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-11
 
+- feat: the audit log records every report export (dataset, format, row count) and every time an admin opens someone else's conversation from "Tüm platform" (all conversations).
+- fix: changing your password no longer records a new KVKK consent you didn't give; if the notice changed since your last login, you are asked to log in again.
+- fix: a team with past mentoring sessions can no longer be deleted (reports would lose which team a session was for); an e-mail address can no longer be registered twice in different letter case; deleting a user or course with roll calls, submissions, sessions or certificates is refused by the database.
+- fix: approving a session and adding a meeting link save their notifications together with the change; rescheduling at the start time of a cancelled session no longer changes that session's recorded length.
 - fix: CSV-import invitation e-mails go out a few at a time over a pooled SMTP connection and are retried twice. Any that still fail appear in the audit log as "Davet e-postası gönderilemedi" (invitation e-mail failed), and the admin who ran the import gets a notification with the count.
 - docs: the README deployment steps use `npm run db:status:prod` / `db:deploy:prod` / `db:seed:prod` instead of production database URLs on the command line.
 - fix: a roll call is no longer limited to 1,000 participants (up to 10,000). Editing a roll call sends only the changed rows ("Yoklama güncellendi (1 değişiklik)" (roll call updated, 1 change)), and the server writes them in bulk instead of one query per participant.

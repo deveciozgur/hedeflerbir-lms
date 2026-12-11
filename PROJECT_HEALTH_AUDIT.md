@@ -25,7 +25,9 @@
 - API-1 / P1-8: pooled, rate-limited SMTP; invitations sent three at a time with two retries; failures audited (`user.invite_email_failed`) and reported to the admin in one notification;
 - DOC-1 / DOC-2 / P1-9: README uses the `db:*:prod` scripts instead of inline production URLs; `.env.example` drops the unused `S3_PUBLIC_URL` and documents `NEXT_BUILD_CPUS`;
 - SEC-7 partly: the skipped-e-mail log line masks the recipient;
-- TEST-1 / P1-7: integration suite (`npm run test:integration`, 30 tests, run in CI) for the guard, `authorize()`, roll call and badge sync, the mentor session lifecycle, and the submission file and appointment `.ics` routes. Not yet covered: queries and pages, password reset and the CSV import action.
+- TEST-1 / P1-7: integration suite (`npm run test:integration`, 30 tests, run in CI) for the guard, `authorize()`, roll call and badge sync, the mentor session lifecycle, and the submission file and appointment `.ics` routes. Not yet covered: queries and pages, password reset and the CSV import action;
+- P2-8 (SEC-7, SEC-8, SEC-9): provider errors mask addresses; the password-change re-sign-in records no consent; exports and admin thread reads are audited. The legal review of the consent basis is still open;
+- P2-7 (DB-4 to DB-9): unique `lower(email)`; `Restrict` on the user side of history and on certificates; teams with session history can't be deleted; team members checked under the `admins` lock; approval and meeting-link notifications in the status transaction; same-start slot reuse keeps the length of cancelled history. Not changed: lesson and module deletes still remove progress on the hidden self-paced course (a product decision).
 
 The findings below describe the code as audited at `a029d23`.
 

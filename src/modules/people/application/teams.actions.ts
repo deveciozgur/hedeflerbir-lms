@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
-import { db } from "@/server/db";
+import { db, lockKeys } from "@/server/db";
+import { announcedAppointmentWhere } from "@/modules/mentoring/application/appointment-scope";
 import { recordId } from "@/lib/ids";
 import { requireRole } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
@@ -28,6 +29,8 @@ const revalidatePeople = () => {
 const duplicateName = (error: unknown) =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002" && JSON.stringify(error.meta?.target ?? "").includes("name");
 
+class InvalidMembersError extends Error {}
+
 /**
  * Creates or updates a team with its members and representative (admin only; participants see it
  * read-only on "Ekibim"). Members join from any team; a representative who moves loses that role.
@@ -43,12 +46,15 @@ export async function saveTeamAction(rawTeamId: unknown, input: unknown): Promis
   const memberIds = [...new Set(parsed.data.memberIds)];
   if (!memberIds.includes(representativeId)) return fail("Temsilci ekip üyelerinden biri olmalı.", { representativeId: ["Üyelerden birini seçin."] });
 
-  const valid = await db.user.count({ where: { id: { in: memberIds }, role: "STUDENT", isActive: true } });
-  if (valid !== memberIds.length) return fail("Seçilen üyelerden biri bulunamadı.");
   if (teamId && !(await db.team.findUnique({ where: { id: teamId }, select: { id: true } }))) return fail("Ekip bulunamadı.");
 
   try {
     const id = await db.$transaction(async (tx) => {
+      // Checked under the lock role and suspension changes take: a member suspended or made an instructor
+      // meanwhile can't end up on the team (or as its representative).
+      await lockKeys(tx, "admins");
+      const valid = await tx.user.count({ where: { id: { in: memberIds }, role: "STUDENT", isActive: true } });
+      if (valid !== memberIds.length) throw new InvalidMembersError();
       // The representative column is unique: clear it before reassigning.
       const team = teamId
         ? await tx.team.update({ where: { id: teamId }, data: { name, focusArea: focusArea || null, representativeId: null }, select: { id: true } })
@@ -69,28 +75,38 @@ export async function saveTeamAction(rawTeamId: unknown, input: unknown): Promis
     revalidatePeople();
     return ok({ id });
   } catch (error) {
+    if (error instanceof InvalidMembersError) return fail("Seçilen üyelerden biri bulunamadı.");
     if (duplicateName(error)) return fail("Bu adla bir ekip zaten var.", { name: ["Başka bir ad seçin."] });
     throw error;
   }
 }
 
 /**
- * Members become team-less; past mentoring sessions keep their history. Refused while the team has a pending or
- * approved session: the appointment would outlive the team (teamId set to null) with its slot still booked,
- * the mentor still seeing it and the former members no longer.
+ * Members become team-less. Refused while the team has a pending session or any session that was ever approved
+ * (confirmed, completed, cancelled after approval): the appointment would lose its team (teamId set to null),
+ * so reports and exports could no longer say which team a held session was for, and an upcoming one would stay
+ * booked with nobody to attend. Only a team whose sessions were all withdrawn before approval can go.
  */
 export async function deleteTeamAction(teamId: unknown): Promise<ActionResult> {
   const admin = await requireRole("ADMIN");
   const team = await db.team.findUnique({
     where: { id: recordId(teamId) },
-    select: { id: true, name: true, _count: { select: { appointments: { where: { status: { in: ["PENDING", "CONFIRMED"] } } } } } },
+    select: {
+      id: true,
+      name: true,
+      _count: { select: { appointments: { where: { status: { in: ["PENDING", "CONFIRMED"] } } } } },
+    },
   });
   if (!team) return fail("Ekip bulunamadı.");
   if (team._count.appointments > 0) {
     return fail(`Bu ekibin ${team._count.appointments} bekleyen ya da onaylı mentorluk seansı var. Önce Mentorlar sayfasından seansları iptal edin ya da tamamlayın.`);
   }
+  const history = await db.appointment.count({ where: { teamId: team.id, ...announcedAppointmentWhere } });
+  if (history > 0) {
+    return fail(`Bu ekibin ${history} geçmiş mentorluk seansı var; silinirse raporlarda hangi ekibe ait oldukları kaybolur. Ekibi silmek yerine üyelerini başka ekiplere taşıyabilirsiniz.`);
+  }
   // Conditional delete: a session scheduled since the check keeps the team.
-  const { count } = await db.team.deleteMany({ where: { id: team.id, appointments: { none: { status: { in: ["PENDING", "CONFIRMED"] } } } } });
+  const { count } = await db.team.deleteMany({ where: { id: team.id, appointments: { none: { OR: [{ status: "PENDING" }, announcedAppointmentWhere] } } } });
   if (count === 0) return fail("Bu ekibe az önce bir mentorluk seansı planlandı. Önce Mentorlar sayfasından seansı iptal edin ya da tamamlayın.");
   await recordAudit({ action: "team.changed", actorId: admin.id, targetType: "team", targetId: team.id, metadata: { deleted: team.name } });
   revalidatePeople();

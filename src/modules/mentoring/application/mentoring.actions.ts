@@ -108,6 +108,8 @@ export async function removeSlotAction(slotId: unknown): Promise<ActionResult> {
 // ───────────────────────────── Admin: team sessions ─────────────────────────────
 
 class BookingConflict extends Error {}
+/** The mentor's slot at that start time has cancelled sessions of another length. */
+class SlotHistoryError extends Error {}
 class SessionClashError extends Error {}
 
 const ACTIVE_STATUSES = ["PENDING", "CONFIRMED"] as const;
@@ -241,7 +243,13 @@ export async function scheduleSessionAction(input: unknown): Promise<ActionResul
         select: { id: true },
       });
       if (clash) throw new SessionClashError();
-      const sameStart = await tx.mentorSlot.findUnique({ where: { mentorId_startTime: { mentorId: mentor.id, startTime: start } }, select: { id: true } });
+      const sameStart = await tx.mentorSlot.findUnique({
+        where: { mentorId_startTime: { mentorId: mentor.id, startTime: start } },
+        select: { id: true, endTime: true, _count: { select: { appointments: true } } },
+      });
+      // A slot with history (cancelled sessions) keeps its length: rewriting endTime would change the duration of
+      // those sessions in reports and exports. (mentorId, startTime) is unique, so a different length can't reuse it.
+      if (sameStart && sameStart._count.appointments > 0 && sameStart.endTime.getTime() !== end.getTime()) throw new SlotHistoryError();
       const slot = sameStart
         ? await tx.mentorSlot.update({ where: { id: sameStart.id }, data: { endTime: end, isBooked: true }, select: { id: true } })
         : await tx.mentorSlot.create({ data: { mentorId: mentor.id, startTime: start, endTime: end, isBooked: true, adHoc: true }, select: { id: true } });
@@ -262,6 +270,9 @@ export async function scheduleSessionAction(input: unknown): Promise<ActionResul
       return appointment.id;
     });
   } catch (error) {
+    if (error instanceof SlotHistoryError) {
+      return fail("Mentorun bu başlangıç saatinde iptal edilmiş, farklı süreli bir seansı var. Süreyi aynı tutun ya da birkaç dakika farklı bir saat seçin.", { start: ["Başka bir saat seçin."] });
+    }
     // P2002: a concurrent request created the mentor's slot at the same start time first.
     if (error instanceof SessionClashError || (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) {
       return fail("Bu saat az önce doldu. Başka bir saat seçin.", { start: ["Başka bir saat seçin."] });
@@ -305,30 +316,34 @@ export async function approveAppointmentAction(appointmentId: unknown): Promise<
   const eligibility = canApprove({ status: appointment.status, startTime: appointment.slot.startTime });
   if (!eligibility.allowed) return fail(eligibility.reason);
 
-  const { count } = await db.appointment.updateMany({ where: { id: appointment.id, status: "PENDING" }, data: { status: "CONFIRMED", approvedAt: new Date() } });
-  if (count === 0) return fail("Seans az önce güncellendi; sayfayı yenileyin.");
+  const when = formatDateTime(appointment.slot.startTime);
+  const memberIds = appointment.team?.members.map((m) => m.id) ?? [appointment.student.id];
+  // The status change and its notifications commit together: an approval never goes unannounced.
+  const approved = await db.$transaction(async (tx) => {
+    const { count } = await tx.appointment.updateMany({ where: { id: appointment.id, status: "PENDING" }, data: { status: "CONFIRMED", approvedAt: new Date() } });
+    if (count === 0) return false;
+    await tx.notification.createMany({
+      data: [
+        { userId: appointment.mentor.id, type: "APPOINTMENT_BOOKED" as const, title: `Yeni mentorluk seansı: ${appointment.team?.name ?? `${appointment.student.name} ${appointment.student.surname}`}`, body: when, href: "/mentor/appointments" },
+        ...memberIds.map((userId) => ({
+          userId,
+          type: "APPOINTMENT_BOOKED" as const,
+          title: "Ekibine mentorluk seansı planlandı",
+          // Participants have no join button: the external link travels in the notification (and the .ics file).
+          body: `${appointment.mentor.name} ${appointment.mentor.surname} · ${when}${appointment.meetingLink ? ` · Bağlantı: ${appointment.meetingLink}` : ""}`,
+          href: "/mentors",
+        })),
+      ],
+    });
+    return true;
+  });
+  if (!approved) return fail("Seans az önce güncellendi; sayfayı yenileyin.");
   await recordAudit({
     action: "appointment.approved",
     actorId: admin.id,
     targetType: "appointment",
     targetId: appointment.id,
     metadata: { team: appointment.team?.name ?? null, mentorId: appointment.mentor.id, startTime: appointment.slot.startTime.toISOString() },
-  });
-
-  const when = formatDateTime(appointment.slot.startTime);
-  const memberIds = appointment.team?.members.map((m) => m.id) ?? [appointment.student.id];
-  await db.notification.createMany({
-    data: [
-      { userId: appointment.mentor.id, type: "APPOINTMENT_BOOKED" as const, title: `Yeni mentorluk seansı: ${appointment.team?.name ?? `${appointment.student.name} ${appointment.student.surname}`}`, body: when, href: "/mentor/appointments" },
-      ...memberIds.map((userId) => ({
-        userId,
-        type: "APPOINTMENT_BOOKED" as const,
-        title: "Ekibine mentorluk seansı planlandı",
-        // Participants have no join button: the external link travels in the notification (and the .ics file).
-        body: `${appointment.mentor.name} ${appointment.mentor.surname} · ${when}${appointment.meetingLink ? ` · Bağlantı: ${appointment.meetingLink}` : ""}`,
-        href: "/mentors",
-      })),
-    ],
   });
 
   after(() =>
@@ -476,22 +491,27 @@ export async function setMeetingLinkAction(input: unknown): Promise<ActionResult
   if (!appointment) return fail("Seans bulunamadı.");
   if (appointment.meetingLink === parsed.data.meetingLink) return ok(undefined);
 
-  // Conditional on the status just read: a session cancelled or completed in the meantime keeps its link.
-  const { count } = await db.appointment.updateMany({ where: { id: appointment.id, status: appointment.status }, data: { meetingLink: parsed.data.meetingLink } });
-  if (count === 0) return fail("Seans az önce güncellendi; sayfayı yenileyin.");
-  // Teams only see approved sessions, so a PENDING one stays silent until "Onayla".
-  if (appointment.status === "CONFIRMED" && parsed.data.meetingLink) {
-    const memberIds = appointment.team?.members.map((m) => m.id) ?? [appointment.studentId];
-    await db.notification.createMany({
-      data: memberIds.map((userId) => ({
-        userId,
-        type: "SYSTEM" as const,
-        title: "Mentorluk görüşme bağlantısı eklendi",
-        body: `${formatDateTime(appointment.slot.startTime)} · Bağlantı: ${parsed.data.meetingLink}`,
-        href: "/mentors",
-      })),
-    });
-  }
+  const link = parsed.data.meetingLink;
+  const updated = await db.$transaction(async (tx) => {
+    // Conditional on the status just read: a session cancelled or completed in the meantime keeps its link.
+    const { count } = await tx.appointment.updateMany({ where: { id: appointment.id, status: appointment.status }, data: { meetingLink: link } });
+    if (count === 0) return false;
+    // Teams only see approved sessions, so a PENDING one stays silent until "Onayla".
+    if (appointment.status === "CONFIRMED" && link) {
+      const memberIds = appointment.team?.members.map((m) => m.id) ?? [appointment.studentId];
+      await tx.notification.createMany({
+        data: memberIds.map((userId) => ({
+          userId,
+          type: "SYSTEM" as const,
+          title: "Mentorluk görüşme bağlantısı eklendi",
+          body: `${formatDateTime(appointment.slot.startTime)} · Bağlantı: ${link}`,
+          href: "/mentors",
+        })),
+      });
+    }
+    return true;
+  });
+  if (!updated) return fail("Seans az önce güncellendi; sayfayı yenileyin.");
   revalidateMentoring();
   return ok(undefined);
 }

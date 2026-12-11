@@ -75,4 +75,20 @@ describe("authorize()", () => {
     expect(await outcome(login(student.email, {}, ip))).toBe("rate_limited");
     expect(await outcome(login(student.email, {}, "192.0.2.44"))).toBe("ok");
   });
+
+  it("a password-change re-sign-in records no new consent and needs one for the current notice", async () => {
+    const student = await createUser();
+    await login(student.email);
+    const before = await db.user.findUniqueOrThrow({ where: { id: student.id } });
+
+    expect(await outcome(login(student.email, { kvkkConsent: "existing" }, "192.0.2.80"))).toBe("ok");
+    const after = await db.user.findUniqueOrThrow({ where: { id: student.id } });
+    expect(after.kvkkConsentAt).toEqual(before.kvkkConsentAt);
+
+    // A notice version the account never accepted: the re-sign-in fails, the user logs in again with the box.
+    await db.user.update({ where: { id: student.id }, data: { kvkkConsentVersion: "eski-surum" } });
+    expect(await outcome(login(student.email, { kvkkConsent: "existing" }, "192.0.2.81"))).toBe("kvkk_required");
+    const fresh = await createUser();
+    expect(await outcome(login(fresh.email, { kvkkConsent: "existing" }, "192.0.2.82"))).toBe("kvkk_required");
+  });
 });

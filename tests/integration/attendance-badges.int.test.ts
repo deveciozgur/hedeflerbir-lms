@@ -101,7 +101,6 @@ describe("roll call (saveAttendanceAction) and the badge sync", () => {
     const training = await createTraining({ courseId: course.id, instructorId: guest.id });
     signInAs(guest);
     expect(await saveAttendanceAction({ sessionId: training.id, records: [{ studentId: student.id, status: "PRESENT" }] })).toEqual({ ok: true, data: { saved: 1 } });
-    await db.course.delete({ where: { id: course.id } }).catch(() => undefined); // frees the programme slug for other tests
   });
 
   it("two syncs at once grant and notify a badge only once (badges:sync lock)", async () => {

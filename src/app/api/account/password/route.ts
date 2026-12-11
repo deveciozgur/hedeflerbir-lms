@@ -64,7 +64,8 @@ export async function POST(request: Request) {
   // ...and gives this browser a fresh token through the normal credentials flow. (Not a JWT "update"
   // trigger: its payload comes from the client, which could then raise its own sessionVersion.)
   try {
-    await signIn("credentials", { email: account.email, password: parsed.data.newPassword, portal: portalFor(user.role), kvkkConsent: "true", redirect: false });
+    // kvkkConsent "existing": no consent is recorded for a box the user didn't tick (an outdated one signs them out).
+    await signIn("credentials", { email: account.email, password: parsed.data.newPassword, portal: portalFor(user.role), kvkkConsent: "existing", redirect: false });
   } catch (error) {
     // The password is changed either way; without a new token this session ends and the user logs in again.
     console.error("[account] re-issuing the session after a password change failed", error instanceof Error ? error.name : error);

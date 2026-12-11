@@ -1,4 +1,5 @@
 import { getSessionUser } from "@/server/auth/guards";
+import { recordAudit } from "@/server/audit";
 import { buildExportTable } from "@/modules/administration/application/export-data";
 import { exportFileName, exportQuerySchema, toFilters, type ExportFormat, type ExportTable } from "@/modules/administration/domain/export-datasets";
 
@@ -28,14 +29,23 @@ export async function GET(request: Request) {
 
   const writer = WRITERS[query.data.format];
   let body: Uint8Array;
+  let rows: number;
   try {
     const table = await buildExportTable(query.data.dataset, toFilters(query.data));
+    rows = table.rows.length;
     body = await (await writer.load())(table);
   } catch (error) {
     console.error(`[exports] ${query.data.dataset}.${query.data.format} failed`, error);
     return Response.json({ error: "Dışa aktarma dosyası oluşturulamadı. Başka bir biçim deneyin ya da daha sonra tekrar deneyin." }, { status: 500 });
   }
 
+  // Personal data left the system (KVKK): who exported which dataset, with which filters, how many rows.
+  await recordAudit({
+    action: "export.downloaded",
+    actorId: user.id,
+    targetType: "export",
+    metadata: { dataset: query.data.dataset, format: query.data.format, rows, courseId: query.data.courseId ?? null, from: query.data.from ?? null, to: query.data.to ?? null },
+  });
   return new Response(new Uint8Array(body), {
     headers: {
       "Content-Type": writer.contentType,
