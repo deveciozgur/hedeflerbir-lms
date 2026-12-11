@@ -16,7 +16,10 @@
 - DB-3;
 - SEC-2 (the attempt is reserved before bcrypt);
 - SEC-4 (10 per e-mail and IP, 50 per e-mail);
-- SEC-3: the IP comes from `X-Real-IP`, which live probes showed Hostinger's proxy sets and overwrites.
+- SEC-3: the IP comes from `X-Real-IP`, which live probes showed Hostinger's proxy sets and overwrites;
+- OPS-1: GitHub Actions CI (branch protection on `main` is still a GitHub setting to turn on);
+- OPS-2 partly: structured error logging with the digest (no external tracker yet);
+- OPS-3: `GET /api/health` (an external uptime monitor still has to be pointed at it).
 
 The findings below describe the code as audited at `a029d23`.
 

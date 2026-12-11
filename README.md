@@ -63,6 +63,8 @@ src/
 **Optional (empty or `disabled` ⇒ safe fallback):** e-mail through your own mail server (`SMTP_HOST`, `SMTP_PORT` (default 465), `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_SECURE=false` only for STARTTLS on 587) or Resend (`RESEND_API_KEY`), both with `EMAIL_FROM`; SMTP wins when both are set. For a Hostinger mailbox: `smtp.hostinger.com`, port 465, the mailbox address and its password, and `EMAIL_FROM` set to that address. S3/R2 (`S3_*`).
 The build succeeds without any environment variables; external services kick in only at runtime, when given real values.
 
+After a deploy, `GET /api/health` returns `{"status":"ok","database":"ok","buildId":"..."}` (503 when the database doesn't answer); a new `buildId` confirms the deploy went live. Use the same URL for an uptime monitor. Every push to `main` runs CI (GitHub Actions: migrations, seed, preflight, dependency audit); a red run means the commit shouldn't be deployed.
+
 | Service missing | Behavior |
 | --- | --- |
 | E-mail (SMTP or Resend) | E-mails are skipped; the log shows only the recipient and subject (reset links are not logged). The "Şifremi unuttum" (forgot password) form says e-mail is unavailable and to ask an admin, who can set a temporary password with "Şifre sıfırla" (reset password) on `/admin/users`. |
