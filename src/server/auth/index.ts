@@ -1,6 +1,5 @@
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import bcrypt from "bcryptjs";
 import { db } from "@/server/db";
 import { recordAudit } from "@/server/audit";
 import { credentialsSchema, portalSchema } from "@/modules/identity/domain/credentials";
@@ -9,6 +8,7 @@ import { loginThrottleRules, maskEmail } from "@/modules/identity/domain/login-t
 import { KVKK_NOTICE } from "@/modules/identity/domain/kvkk";
 import { authConfig } from "./auth.config";
 import { clientIp, forwardedShape, loginThrottle } from "./login-throttle";
+import { hashPassword, verifyAgainstDummy, verifyPassword } from "./password";
 
 export class PortalMismatchError extends CredentialsSignin {
   override code = "portal_mismatch";
@@ -33,13 +33,6 @@ export class ConsentRequiredError extends CredentialsSignin {
  * or not migrated, or AUTH_SECRET is missing. E-mails are masked (KVKK); the audit log keeps the full address.
  */
 const authLog = (event: string, details: Record<string, unknown>) => console.error(`[auth] ${event}`, details);
-
-/**
- * Compared against when the account doesn't exist or has no password yet, so every failed login costs one
- * bcrypt round (cost 12, like real hashes) and the response time doesn't reveal whether an e-mail is registered.
- * Hash of a random throwaway string; nothing can match it in practice.
- */
-const DUMMY_PASSWORD_HASH = "$2b$12$RS/ly0t91rpm.dI0qVn9FuW/i.yNJZ/o0zSKs6BeaCnxsahJq8I0G";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -76,7 +69,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         // Brute-force guard, also for direct POSTs to the callback route: the attempt is counted before any DB or
-        // bcrypt work, in one synchronous step, so parallel requests can't all pass while the first compare runs.
+        // hash work, in one synchronous step, so parallel requests can't all pass while the first compare runs.
         // Outcomes that aren't a wrong password give the attempt back (`release`).
         const rules = loginThrottleRules(email, clientIp(request));
         const attempt = loginThrottle.attempt(rules);
@@ -109,31 +102,38 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           throw error;
         }
         if (!user) {
-          await bcrypt.compare(credentials.data.password, DUMMY_PASSWORD_HASH); // same cost as a real check (timing)
+          await verifyAgainstDummy(credentials.data.password); // same cost as a real check (timing)
           authLog("user not found", { email: masked });
           await countFailure(masked);
           await recordAudit({ action: "auth.login_failed", actorEmail: masked, metadata: { reason: "unknown_email", portal: portal.data, hops, ipHeaders } });
           return null;
         }
         if (!user.passwordHash) {
-          await bcrypt.compare(credentials.data.password, DUMMY_PASSWORD_HASH);
+          await verifyAgainstDummy(credentials.data.password);
           authLog("user has no password hash", { email: masked });
           await countFailure(email);
           await recordAudit({ action: "auth.login_failed", actorId: user.id, actorEmail: email, metadata: { reason: "no_password", portal: portal.data, hops, ipHeaders } });
           return null;
         }
 
-        const valid = await bcrypt.compare(credentials.data.password, user.passwordHash);
+        const { valid, needsRehash } = await verifyPassword(credentials.data.password, user.passwordHash);
         const failed = (reason: string) =>
           recordAudit({ action: "auth.login_failed", actorId: user.id, actorEmail: email, metadata: { reason, portal: portal.data, hops, ipHeaders } });
         if (!valid) {
-          authLog("password mismatch", { email: masked, bcrypt: false });
+          authLog("password mismatch", { email: masked });
           await countFailure(email);
           await failed("wrong_password");
           return null;
         }
         // The password was right: whatever happens next is not a guessing attempt.
         release();
+        if (needsRehash) {
+          // Legacy bcrypt (or older scrypt parameters): store the current format. Only if the hash is still the one checked.
+          const oldHash = user.passwordHash;
+          await hashPassword(credentials.data.password)
+            .then((passwordHash) => db.user.updateMany({ where: { id: user.id, passwordHash: oldHash }, data: { passwordHash } }))
+            .catch((error) => authLog("rehash failed", { email: masked, error: error instanceof Error ? error.name : error }));
+        }
         if (!user.isActive) {
           authLog("inactive account", { email: masked });
           await failed("inactive_account");

@@ -8,6 +8,6 @@
     ]
   },
   "permissions": {
-    "deny": ["Read(./.env.hostinger.local)", "Edit(./.env.hostinger.local)", "Write(./.env.hostinger.local)"]
+    "deny": ["Read(./.env.hostinger.local)", "Edit(./.env.hostinger.local)", "Write(./.env.hostinger.local)", "Read(./.env.staging.local)", "Edit(./.env.staging.local)", "Write(./.env.staging.local)"]
   }
 }

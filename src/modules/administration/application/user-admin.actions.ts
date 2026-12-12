@@ -3,7 +3,7 @@
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "@/server/auth/password";
 import { Prisma } from "@prisma/client";
 import { db, lockKeys } from "@/server/db";
 import { requireRole } from "@/server/auth/guards";
@@ -114,7 +114,7 @@ export async function createUserAction(input: unknown): Promise<ActionResult<{ t
 
   const temporaryPassword = generateTemporaryPassword();
   const created = await db.user.create({
-    data: { ...parsed.data, passwordHash: await bcrypt.hash(temporaryPassword, 12), mustChangePassword: true, profile: { create: {} } },
+    data: { ...parsed.data, passwordHash: await hashPassword(temporaryPassword), mustChangePassword: true, profile: { create: {} } },
     select: { id: true },
   });
   if (parsed.data.role === "STUDENT") await enrollInProgram([created.id]);
@@ -195,7 +195,7 @@ export async function resetUserPasswordAction(input: unknown): Promise<ActionRes
 
   const generated = !parsed.data.password;
   const temporaryPassword = parsed.data.password || generateTemporaryPassword();
-  const passwordHash = await bcrypt.hash(temporaryPassword, 12);
+  const passwordHash = await hashPassword(temporaryPassword);
   const now = new Date();
   await db.$transaction([
     db.user.update({
@@ -227,9 +227,9 @@ export interface ImportUsersResult {
   withPassword: number;
 }
 
-/** Creates one account; rows with a CSV password get it bcrypt-hashed, the rest are invited. */
+/** Creates one account; rows with a CSV password get it hashed, the rest are invited. */
 async function createImportedUser(row: ImportRow) {
-  const passwordHash = row.password ? await bcrypt.hash(row.password, 12) : null;
+  const passwordHash = row.password ? await hashPassword(row.password) : null;
   return db.user.create({
     data: { name: row.name, surname: row.surname, email: row.email, role: row.role, passwordHash, mustChangePassword: passwordHash !== null, profile: { create: {} } },
     select: { id: true, name: true, email: true, passwordHash: true },

@@ -28,6 +28,17 @@ describe("authorize()", () => {
     expect(await audits("auth.login_success", student.email)).toHaveLength(1);
   });
 
+  it("replaces a legacy bcrypt hash with scrypt on the first successful login", async () => {
+    const student = await createUser(); // factories hash with bcrypt, like accounts created before scrypt
+    expect((await db.user.findUniqueOrThrow({ where: { id: student.id } })).passwordHash).toMatch(/^\$2[aby]\$/);
+    expect(await outcome(login(student.email, { password: "wrong-password" }))).toBe("rejected");
+    expect((await db.user.findUniqueOrThrow({ where: { id: student.id } })).passwordHash).toMatch(/^\$2[aby]\$/);
+
+    expect(await outcome(login(student.email))).toBe("ok");
+    expect((await db.user.findUniqueOrThrow({ where: { id: student.id } })).passwordHash).toMatch(/^\$scrypt\$/);
+    expect(await outcome(login(student.email))).toBe("ok");
+  });
+
   it("refuses without the KVKK consent box, before touching the account", async () => {
     const student = await createUser();
     expect(await outcome(login(student.email, { kvkkConsent: "false" }))).toBe("kvkk_required");

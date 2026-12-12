@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { PrismaClient, Role, type Prisma } from "@prisma/client";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "../src/server/auth/password";
 import { DEFAULT_DEMO_PASSWORD, DEMO_ACCOUNTS, demoPassword, seedRefusal } from "../src/modules/identity/domain/demo-accounts";
 import { BADGES } from "../src/modules/engagement/domain/badges";
 import { partitionConflicts } from "../src/modules/mentoring/domain/availability";
@@ -570,7 +570,7 @@ async function seedProgram(instructorId: string, studentId: string, mentorId: st
 async function main() {
   assertSafeEnvironment();
   const password = demoPassword();
-  const users = await upsertUsers(await bcrypt.hash(password, 12));
+  const users = await upsertUsers(await hashPassword(password));
 
   const { course, assignmentId } = await seedCourse(users.INSTRUCTOR.id, users.STUDENT.id);
   await seedSubmission(assignmentId, users.STUDENT.id);

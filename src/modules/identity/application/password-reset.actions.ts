@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "@/server/auth/password";
 import { db } from "@/server/db";
 import { generateToken, hashToken } from "@/server/auth/tokens";
 import { recordAudit } from "@/server/audit";
@@ -112,7 +112,7 @@ export async function resetPasswordAction(input: unknown): Promise<ActionResult>
   if (state !== "valid") return fail(TOKEN_STATE_MESSAGES[state]);
   if (!record || !record.user.isActive) return fail(TOKEN_STATE_MESSAGES.missing);
 
-  const passwordHash = await bcrypt.hash(parsed.data.newPassword, 12);
+  const passwordHash = await hashPassword(parsed.data.newPassword);
   const now = new Date();
   const consumed = await db.$transaction(async (tx) => {
     // Conditional consume — two concurrent submissions can't both succeed.

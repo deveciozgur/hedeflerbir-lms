@@ -6,7 +6,7 @@ import { createUserSchema, type CreateUserInput } from "./user-admin";
 /**
  * Bulk user import from CSV. Header names are matched loosely (Turkish or English),
  * the role column is optional (defaults to STUDENT) and accepts Turkish labels.
- * The password column is optional: rows with a password get it (bcrypt-hashed on the server),
+ * The password column is optional: rows with a password get it (hashed on the server),
  * rows without one receive a "set your password" invitation instead.
  *
  *   ad,soyad,e-posta,rol,sifre

@@ -2,6 +2,11 @@
 
 All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entries before 6 Dec 2026 are summarized from the git history by week; see `git log` for every commit.
 
+## 2026-12-12
+
+- perf: passwords are hashed with Node's built-in scrypt off the main thread, so a wave of logins before a live session no longer slows every page. Existing passwords keep working and move to the new format at the next login.
+- docs: staging setup (second Supabase project and hPanel app, `db:*:staging` scripts) so production no longer has to serve as the public demo; dependency upgrade plan for Next.js 16, Prisma 7 and Auth.js; patched packages pinned exactly.
+
 ## 2026-12-11
 
 - feat: hourly scheduled jobs (`POST /api/cron`, secured with `CRON_SECRET`): due-assignment reminders for every participant, mentor slot top-up, badge re-sync and cleanup of expired reset links. Needs a cron job in hPanel (see README).

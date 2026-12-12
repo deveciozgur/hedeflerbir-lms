@@ -22,3 +22,6 @@ npm-debug.log*
 
 # graphify output (knowledge graph, local only)
 graphify-out/
+
+# Agent worktrees (Claude Code)
+.claude/worktrees/

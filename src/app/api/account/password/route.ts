@@ -1,4 +1,4 @@
-import bcrypt from "bcryptjs";
+import { hashPassword, verifyPassword } from "@/server/auth/password";
 import { z } from "zod";
 import { db } from "@/server/db";
 import { getSessionUser } from "@/server/auth/guards";
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return Response.json(fail("Lütfen alanları kontrol edin.", z.flattenError(parsed.error).fieldErrors), { status: 400 });
 
   // Same in-memory throttle as the login: a stolen session must not be able to guess the password here.
-  // Counted before the bcrypt compare, so parallel requests can't all get past the check.
+  // Counted before the hash compare, so parallel requests can't all get past the check.
   const throttleKey = `password-change:${user.id}`;
   const attempt = loginThrottle.attempt([{ key: throttleKey, limit: LOGIN_THROTTLE_LIMITS.passwordChange }]);
   if (!attempt.allowed) {
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   }
 
   const account = await db.user.findUnique({ where: { id: user.id }, select: { passwordHash: true, email: true } });
-  const valid = account?.passwordHash ? await bcrypt.compare(parsed.data.currentPassword, account.passwordHash) : false;
+  const valid = account?.passwordHash ? (await verifyPassword(parsed.data.currentPassword, account.passwordHash)).valid : false;
   if (!account || !valid) {
     if (attempt.locked.length) {
       await recordAudit({ action: "auth.login_locked", actorId: user.id, actorEmail: account?.email, targetType: "user", targetId: user.id, metadata: { by: "password_change" } });
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
   // Signs out every session, including other devices that knew the old password...
   await db.user.update({
     where: { id: user.id },
-    data: { passwordHash: await bcrypt.hash(parsed.data.newPassword, 12), mustChangePassword: false, sessionVersion: { increment: 1 } },
+    data: { passwordHash: await hashPassword(parsed.data.newPassword), mustChangePassword: false, sessionVersion: { increment: 1 } },
   });
   await recordAudit({ action: "auth.password_changed", actorId: user.id, actorEmail: account.email, targetType: "user", targetId: user.id });
   // ...and gives this browser a fresh token through the normal credentials flow. (Not a JWT "update"

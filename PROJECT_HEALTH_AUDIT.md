@@ -32,6 +32,9 @@
 - P2-9 (API-2, API-3, API-5): in-memory rate limits on messaging, uploads, exports and public certificates; one JSON error body for route handlers; S3 and Resend timeouts. Limits are per process: with more than one instance they would need a shared store;
 - P2-3 (OPS-7, part of OPS-6 and DB-12): `POST /api/cron` with a secret runs due reminders, slot top-up, badge re-sync and reset-token cleanup hourly; it needs `CRON_SECRET` and an hPanel cron job. Still open: e-mailed reminders, retention for notifications, audit log and learning activity (a KVKK retention decision), retries for other `after()` work;
 - P2-10 (SEC-10, SEC-11): nonce-based CSP with 'strict-dynamic' on every page (styles still 'unsafe-inline'); `mustChangePassword` enforced server-side for every server action.
+- P2-2 (PERF-4): new passwords are hashed with Node's built-in scrypt (N=2^14, r=8, p=5) on the libuv threadpool, so hashing no longer blocks the only thread; no native module to build on Hostinger. bcrypt hashes still verify and are replaced on the next successful login;
+- P2-4 (OPS-9): README "Staging and the public demo" describes a second Supabase project and hPanel app with `db:*:staging` scripts (`.env.staging.local`, protected like the production file). Creating them, and suspending the demo accounts on production, are the user's steps;
+- P2-11 (DEP-2): the patched packages are pinned exactly (`minimatch` 11.0.10, `exceljs` 4.4.0, which fixes both `archiver-utils` copies through the lockfile; `next-auth` was already exact). The upgrade plan is in section 15.
 
 The findings below describe the code as audited at `a029d23`.
 
@@ -493,3 +496,28 @@ Moderate. Code-level debt is low. Most of it is missing safety nets and queries 
   - README and `.env.example` fixes.
 
 Plan the remaining P2 items against the next cohort's expected size.
+
+## 15. Dependency upgrade plan (P2-11)
+
+Versions on 12 Dec 2026: Next.js 15.5.29 (latest 16.5.x), Prisma 6.19.3 (latest 7.10.x), next-auth 5.0.0-beta.32 (no stable v5). Do one upgrade per branch, each through CI and staging (README) before production, never together.
+
+**1. Prisma 7 (first: biggest change, no dependency on the others).**
+- The `prisma-client` generator with an explicit `output` replaces `@prisma/client` imports; every `import ... from "@prisma/client"` (types and enums included) moves to the generated path.
+- Queries go through a driver adapter (`@prisma/adapter-pg`). Re-check the Supabase transaction pooler (`pgbouncer=true` today), `connection_limit=1` on the local PGlite database and the pool size on Hostinger.
+- `prisma.config.ts` replaces `package.json#prisma` (the seed command) and holds the datasource URLs. `.env` is no longer loaded automatically, so the `:prod`/`:staging` scripts (dotenv-cli) still work, but local commands need `dotenv/config` in the config.
+- Error shapes change with adapters: `isRestrictViolation()` (23001 as an unknown request error) and every `P2002` check need tests first. The integration suite covers the RESTRICT and unique-violation paths and is the gate.
+- Check `prisma migrate diff --from-url` and `prisma dev` (local PGlite) still work as CLAUDE.md "Database" describes.
+
+**2. Next.js 16.**
+- `src/middleware.ts` becomes `src/proxy.ts` (export `proxy`; Node runtime). The nonce CSP and RBAC logic stay; re-check that the request `Content-Security-Policy` header still feeds Next's nonce.
+- Turbopack becomes the default for `next build`. Re-test on Hostinger: the `experimental.cpus: 1` setting and the `spawn EAGAIN` process limit may need `--webpack` or new settings.
+- Remaining synchronous request-API shims are gone (this code already awaits `params`, `searchParams`, `headers()`, `cookies()`).
+- Read the official upgrade guide and run its codemod (`npx @next/codemod@canary upgrade latest`) on the branch. Then check `next.config.ts` (`outputFileTracingIncludes`, `serverActions.bodySizeLimit`, `redirects()`), image defaults and React 19.2 warnings in the browser.
+- Before starting, confirm next-auth's peer range accepts Next 16.
+
+**3. Auth (decision, not an upgrade).**
+- next-auth v5 has stayed in beta. The Auth.js project is now maintained by the Better Auth team, mainly with security fixes.
+- Keep the exact pin `5.0.0-beta.32`. Watch its releases for security fixes, and apply them through CI and staging.
+- The app uses only the credentials provider with JWT sessions: `authorize()`, the `jwt`/`session` callbacks, `signIn`/`signOut`, and `auth()` in the middleware and guard. A move to Better Auth is a contained project but touches the most security-sensitive code. Plan it only if next-auth stops getting fixes, and port the integration tests for `authorize()` and the guard first.
+
+**Patched packages.** `patches/` fixes `minimatch` 11.0.10 and `archiver-utils` 2.1.0 / 3.0.4 (via `exceljs` 4.4.0). They are pinned exactly so a minor bump cannot silently skip a patch: patch-package fails the build when a version no longer matches. When exceljs or minimatch move, regenerate the patches (`npx patch-package <name>`). Then probe `/api/admin/exports` live (401 without a session, not 500) and download an XLSX, as CLAUDE.md says.

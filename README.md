@@ -107,3 +107,25 @@ After a deploy, `GET /api/health` returns `{"status":"ok","database":"ok","build
    It sends due-assignment reminders to every participant, keeps mentors' weekly slots generated, re-syncs badges and deletes expired reset links. The answer lists each job with `ok` and a count; a failed job returns HTTP 500 and is logged as `[cron] <job> failed`. Without the cron job, reminders still reach participants when they open their dashboard.
 
 For a Docker/self-contained setup, build with `NEXT_OUTPUT=standalone` and run `node .next/standalone/server.js`.
+
+### Staging and the public demo
+
+Production holds real participants, so it should not double as the demo. A staging copy takes over both roles: trying a deploy before it reaches participants, and showing the platform to visitors.
+
+1. **Database:** create a second Supabase project (the free tier is enough) and run the migrations on it. Never point staging at the production database.
+2. **App:** add a second Node.js app in hPanel on a subdomain such as `staging.hedeflerbir.com`, linked to the same repository. Deploy a `staging` branch there (or `main`, before you deploy it to production).
+3. **Environment variables:** the same list as production, with their own values:
+   - `AUTH_URL` is the staging address;
+   - `AUTH_SECRET` and `CRON_SECRET` are new random values, never production's;
+   - the database URLs point at the staging project;
+   - `DEMO_LOGIN_ENABLED=true` shows the "Demo ... Doldur" (fill in demo) buttons;
+   - leave `SMTP_*` unset so staging never e-mails real people;
+   - use a separate R2 bucket, or none.
+4. **Credentials on your computer:** put the staging `DATABASE_URL`, `DIRECT_URL` and `SEED_PASSWORD` in `.env.staging.local` (git-ignored, protected like the production file), then:
+   ```bash
+   npm run db:status:staging
+   npm run db:deploy:staging
+   npm run db:seed:staging   # demo data and accounts; safe to repeat on staging
+   ```
+5. **Order of a release:** CI green on `main` → deploy to staging → click through the changed pages → deploy to production. Migrations go to staging first, then `db:deploy:prod`.
+6. **Production:** once staging serves the demo, suspend the demo accounts on production in `/admin/users` and stop running `db:seed:prod` there.

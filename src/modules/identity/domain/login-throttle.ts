@@ -2,7 +2,7 @@
  * Brute-force guard for the credentials login: counts attempts per key (e-mail + IP,
  * e-mail, client IP) in a sliding window and locks the key once the limit is hit.
  * Attempts are reserved synchronously before any await (`attempt`), so parallel
- * requests can't all pass the check while the first bcrypt compare is still running;
+ * requests can't all pass the check while the first password hash compare is still running;
  * an attempt that turns out not to be a failure is given back (`forgive`).
  * Pure and in-memory: one store per server process, which fits the single Node
  * process on Hostinger. A restart clears it, which only ever unlocks early.

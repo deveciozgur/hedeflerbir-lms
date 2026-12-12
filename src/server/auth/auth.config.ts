@@ -2,7 +2,7 @@ import type { NextAuthConfig } from "next-auth";
 import { isRole } from "@/modules/identity/domain/role";
 
 /**
- * Edge-safe Auth.js configuration (no Prisma, no bcrypt).
+ * Edge-safe Auth.js configuration (no Prisma, no password hashing).
  * Shared by middleware and the full node-runtime instance in ./index.ts.
  */
 export const authConfig = {
