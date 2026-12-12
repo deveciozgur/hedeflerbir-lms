@@ -151,7 +151,10 @@ export async function getStudentTraining(studentId: string, sessionId: string): 
   };
 }
 
-/** Admin "Eğitimler": every training across programmes, with attendance counts. */
+/**
+ * Admin "Eğitimler": every training across programmes, with attendance counts. Per training only counts travel
+ * to the page; the roll-call dialog loads the roster and saved statuses when it opens (`getRollCallAction`).
+ */
 export interface AdminTrainingCard extends TrainingCard {
   courseId: string;
   instructorId: string | null;
@@ -159,46 +162,53 @@ export interface AdminTrainingCard extends TrainingCard {
   badgeCode: string | null;
   enrolled: number;
   present: number;
+  /** Roll-call rows recorded for the training (any status). */
+  recorded: number;
   rollTaken: boolean;
-  attendance: Array<{ studentId: string; status: AttendanceStatus }>;
-  roster: Array<{ id: string; name: string; surname: string; avatarUrl: string | null }>;
 }
 
 export async function getAdminTrainings(): Promise<AdminTrainingCard[]> {
-  const rows = await db.courseSession.findMany({
-    where: { course: { status: { not: "DRAFT" } } },
-    orderBy: { scheduleDate: "asc" },
-    select: {
-      ...trainingSelect,
-      courseId: true,
-      instructorId: true,
-      course: {
-        select: {
-          title: true,
-          instructor: { select: { id: true, name: true, surname: true, avatarUrl: true } },
-          _count: { select: { enrollments: { where: participantEnrollmentWhere } } },
-          enrollments: {
-            where: participantEnrollmentWhere,
-            orderBy: { student: { name: "asc" } },
-            select: { student: { select: { id: true, name: true, surname: true, avatarUrl: true } } },
+  const where: Prisma.CourseSessionWhereInput = { course: { status: { not: "DRAFT" } } };
+  const [rows, tallies] = await Promise.all([
+    db.courseSession.findMany({
+      where,
+      orderBy: { scheduleDate: "asc" },
+      select: {
+        ...trainingSelect,
+        courseId: true,
+        instructorId: true,
+        course: {
+          select: {
+            title: true,
+            instructor: { select: { id: true, name: true, surname: true, avatarUrl: true } },
+            _count: { select: { enrollments: { where: participantEnrollmentWhere } } },
           },
         },
       },
-      attendances: { select: { studentId: true, status: true } },
-    },
+    }),
+    db.sessionAttendance.groupBy({ by: ["sessionId", "status"], where: { session: where }, _count: { _all: true } }),
+  ]);
+  const counts = new Map<string, { present: number; recorded: number }>();
+  for (const t of tallies) {
+    const entry = counts.get(t.sessionId) ?? { present: 0, recorded: 0 };
+    entry.recorded += t._count._all;
+    if (t.status === "PRESENT") entry.present += t._count._all;
+    counts.set(t.sessionId, entry);
+  }
+  return rows.map(({ courseId, instructorId, ...row }) => {
+    const { present = 0, recorded = 0 } = counts.get(row.id) ?? {};
+    return {
+      ...toCard(row),
+      courseId,
+      instructorId,
+      topicsText: row.topics ?? "",
+      badgeCode: row.badgeCode,
+      enrolled: row.course._count.enrollments,
+      present,
+      recorded,
+      rollTaken: recorded > 0,
+    };
   });
-  return rows.map(({ attendances, courseId, instructorId, ...row }) => ({
-    ...toCard(row),
-    courseId,
-    instructorId,
-    topicsText: row.topics ?? "",
-    badgeCode: row.badgeCode,
-    enrolled: row.course._count.enrollments,
-    present: attendances.filter((a) => a.status === "PRESENT").length,
-    rollTaken: attendances.length > 0,
-    attendance: attendances,
-    roster: row.course.enrollments.map((e) => e.student),
-  }));
 }
 
 /** Programmes a new training can be added to. */

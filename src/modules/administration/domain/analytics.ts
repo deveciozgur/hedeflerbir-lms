@@ -18,33 +18,9 @@ export function trailingWeeks(now: Date, count: number): WeekBucket[] {
   });
 }
 
-export interface ActivityEvent {
-  userId: string;
-  at: Date;
-}
-
-/** Distinct active users per bucket. */
-export function activeUsersPerWeek(events: readonly ActivityEvent[], buckets: readonly WeekBucket[]): number[] {
-  return buckets.map((bucket) => {
-    const users = new Set<string>();
-    for (const e of events) if (e.at > bucket.start && e.at <= bucket.end) users.add(e.userId);
-    return users.size;
-  });
-}
-
 /** Sum of a measure per bucket (e.g. watched seconds per week). */
 export function sumPerWeek(points: ReadonlyArray<{ at: Date; value: number }>, buckets: readonly WeekBucket[]): number[] {
   return buckets.map((bucket) => points.reduce((sum, p) => (p.at > bucket.start && p.at <= bucket.end ? sum + p.value : sum), 0));
-}
-
-/** Share of students with any learning activity inside the window. */
-/**
- * Share of current participants active since `since`. Events from anyone outside `studentIds` (suspended or
- * former participants, staff) are ignored, so the rate can't pass 100%.
- */
-export function retentionRate(events: readonly ActivityEvent[], studentIds: ReadonlySet<string>, since: Date): number | null {
-  const active = new Set(events.filter((e) => e.at > since && studentIds.has(e.userId)).map((e) => e.userId));
-  return percentage(active.size, studentIds.size);
 }
 
 export const SCORE_BANDS = [
@@ -71,3 +47,39 @@ export interface MentoringTally {
 
 /** Completion over every session that should have happened (cancelled ones included as not completed). */
 export const mentoringCompletionRate = (t: MentoringTally) => percentage(t.completed, t.completed + t.cancelled + t.unmarked);
+
+/**
+ * Aggregated values: `count` rows share the same `value` (what a SQL `GROUP BY` returns). The weighted helpers below
+ * give the same figures as `average`, `scoreDistribution` and `gradedShares` over the expanded list, without loading
+ * one row per submission or participant.
+ */
+export interface CountedValue {
+  value: number;
+  count: number;
+}
+
+/** `average()` (rounded mean, null when empty) over values that occur `count` times each. */
+export function weightedAverage(values: readonly CountedValue[]): number | null {
+  let sum = 0;
+  let n = 0;
+  for (const { value, count } of values) {
+    sum += value * count;
+    n += count;
+  }
+  return n > 0 ? Math.round(sum / n) : null;
+}
+
+/** `scoreDistribution()` over values that occur `count` times each. */
+export function weightedScoreDistribution(values: readonly CountedValue[]): Array<{ label: string; value: number }> {
+  return SCORE_BANDS.map((band) => ({
+    label: band.label,
+    value: values.reduce((sum, v) => (Math.round(v.value) >= band.min && Math.round(v.value) <= band.max ? sum + v.count : sum), 0),
+  }));
+}
+
+/**
+ * `gradedShares()` for grouped graded submissions (`grade`, the assignment's `maxScore`, how many): the score as an
+ * unrounded percentage; an assignment with no maximum is skipped.
+ */
+export const gradedShareCounts = (rows: ReadonlyArray<{ grade: number; maxScore: number; count: number }>): CountedValue[] =>
+  rows.flatMap((r) => (r.maxScore > 0 ? [{ value: (r.grade / r.maxScore) * 100, count: r.count }] : []));

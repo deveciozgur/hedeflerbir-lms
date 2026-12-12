@@ -14,17 +14,25 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn, fullName } from "@/lib/utils";
-import { deleteTeamAction, saveTeamAction } from "../application/teams.actions";
+import { deleteTeamAction, getNewTeamOptionsAction, saveTeamAction } from "../application/teams.actions";
 import type { TeamCandidate, TeamRow } from "../application/teams.queries";
 import { PersonAvatar } from "./person-card-grid";
 
 const normalize = (text: string) => text.toLocaleLowerCase("tr");
+const EMPTY: TeamCandidate[] = [];
+const NO_NAMES = new Map<string, string>();
 
 type FieldErrors = Partial<Record<"name" | "focusArea" | "memberIds" | "representativeId", string>>;
 
-function TeamDialog({ team, candidates, teamNames, trigger }: { team?: TeamRow; candidates: TeamCandidate[]; teamNames: Map<string, string>; trigger: ReactNode }) {
+type DialogOptions = { candidates: TeamCandidate[]; teamNames: Map<string, string> };
+
+/** With `options` the pickers come with the page (/admin/teams); without, they load when the dialog opens. */
+function TeamDialog({ team, options, trigger }: { team?: TeamRow; options?: DialogOptions; trigger: ReactNode }) {
   const ids = useId();
   const [open, setOpen] = useState(false);
+  const [loaded, setLoaded] = useState<DialogOptions | null>(null);
+  const [loading, startLoading] = useTransition();
+  const { candidates, teamNames } = options ?? loaded ?? { candidates: EMPTY, teamNames: NO_NAMES };
   const [name, setName] = useState("");
   const [focusArea, setFocusArea] = useState("");
   const [memberIds, setMemberIds] = useState<string[]>([]);
@@ -55,6 +63,17 @@ function TeamDialog({ team, candidates, teamNames, trigger }: { team?: TeamRow; 
       return next;
     });
 
+  const load = () =>
+    startLoading(async () => {
+      const result = await getNewTeamOptionsAction();
+      if (!result.ok) {
+        toast.error(result.error);
+        setOpen(false);
+        return;
+      }
+      setLoaded({ candidates: result.data.candidates, teamNames: new Map(result.data.teams.map((t) => [t.id, t.name])) });
+    });
+
   const save = () =>
     startTransition(async () => {
       const result = await saveTeamAction(team?.id ?? null, { name, focusArea, memberIds, representativeId });
@@ -73,7 +92,10 @@ function TeamDialog({ team, candidates, teamNames, trigger }: { team?: TeamRow; 
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (next) reset();
+        if (next) {
+          reset();
+          if (!options) load();
+        }
       }}
     >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
@@ -102,7 +124,13 @@ function TeamDialog({ team, candidates, teamNames, trigger }: { team?: TeamRow; 
               <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Katılımcı ara" aria-label="Katılımcı ara" className="pl-9" />
             </div>
             <ul className="max-h-56 divide-y divide-border overflow-y-auto rounded-lg border border-border">
-              {visible.length === 0 ? <li className="px-3 py-4 text-center text-sm text-muted-foreground">Eşleşen katılımcı yok.</li> : null}
+              {loading ? (
+                <li role="status" className="flex items-center justify-center gap-2 px-3 py-4 text-sm text-muted-foreground">
+                  <Loader2 className="size-4 animate-spin" aria-hidden /> Katılımcılar yükleniyor
+                </li>
+              ) : visible.length === 0 ? (
+                <li className="px-3 py-4 text-center text-sm text-muted-foreground">Eşleşen katılımcı yok.</li>
+              ) : null}
               {visible.map((c) => {
                 const otherTeam = c.teamId && c.teamId !== team?.id ? teamNames.get(c.teamId) : null;
                 return (
@@ -148,7 +176,7 @@ function TeamDialog({ team, candidates, teamNames, trigger }: { team?: TeamRow; 
                 Vazgeç
               </Button>
             </DialogClose>
-            <Button type="submit" disabled={pending || name.trim().length < 2 || memberIds.length === 0 || !representativeId}>
+            <Button type="submit" disabled={pending || loading || name.trim().length < 2 || memberIds.length === 0 || !representativeId}>
               {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
               Kaydet
             </Button>
@@ -160,11 +188,9 @@ function TeamDialog({ team, candidates, teamNames, trigger }: { team?: TeamRow; 
 }
 
 /** "Yeni ekip kur" anywhere in the admin area (e.g. the home dock) opens the same create dialog. */
-export function NewTeamButton({ teams, candidates, variant = "outline" }: { teams: Array<{ id: string; name: string }>; candidates: TeamCandidate[]; variant?: "outline" | "default" }) {
+export function NewTeamButton({ variant = "outline" }: { variant?: "outline" | "default" }) {
   return (
     <TeamDialog
-      candidates={candidates}
-      teamNames={new Map(teams.map((t) => [t.id, t.name]))}
       trigger={
         <Button variant={variant}>
           <UsersRound aria-hidden /> Yeni ekip kur
@@ -176,7 +202,7 @@ export function NewTeamButton({ teams, candidates, variant = "outline" }: { team
 
 /** Admin's team management: cards with members, representative and problem statement; create/edit/delete. */
 export function TeamManager({ teams, candidates }: { teams: TeamRow[]; candidates: TeamCandidate[] }) {
-  const teamNames = new Map(teams.map((t) => [t.id, t.name]));
+  const options = useMemo(() => ({ candidates, teamNames: new Map(teams.map((t) => [t.id, t.name])) }), [candidates, teams]);
 
   return (
     <section aria-labelledby="teams-heading" className="flex flex-col gap-4">
@@ -185,8 +211,7 @@ export function TeamManager({ teams, candidates }: { teams: TeamRow[]; candidate
           Ekipler <span className="font-mono text-sm font-normal text-subtle tabular-nums">{teams.length}</span>
         </h2>
         <TeamDialog
-          candidates={candidates}
-          teamNames={teamNames}
+          options={options}
           trigger={
             <Button>
               <Plus aria-hidden /> Yeni ekip
@@ -213,8 +238,7 @@ export function TeamManager({ teams, candidates }: { teams: TeamRow[]; candidate
                   <div className="flex shrink-0">
                     <TeamDialog
                       team={team}
-                      candidates={candidates}
-                      teamNames={teamNames}
+                      options={options}
                       trigger={
                         <Button variant="ghost" size="icon" className="size-8" aria-label={`${team.name} ekibini düzenle`}>
                           <Pencil />
