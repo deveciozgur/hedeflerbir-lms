@@ -162,3 +162,13 @@ Routes by role:
 - Commits: English Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`), summary line then what and why, ending with the `Co-Authored-By` trailer; commits before 6 Dec 2026 partly use plain summaries. Add a short dated entry to `CHANGELOG.md` (newest first) with every user-visible change.
 - Git: there is no global identity on this machine; commit with `git -c user.name="HedeflerBir" -c user.email="info@gamedev.ist" commit ...`. The `gh` CLI is not installed; check GitHub with `git ls-remote` or unauthenticated `curl`.
 - Editing on Windows: prefer the Edit/Write tools. Python run from a Git Bash heredoc can mangle `\uXXXX` escapes and backslashes in the text it writes; put multi-line edit scripts in a file instead.
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+Rules:
+- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).

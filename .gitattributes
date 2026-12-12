@@ -2,3 +2,4 @@
 *.png binary
 *.jpg binary
 *.ttf binary
+graphify-out/graph.json merge=graphify
