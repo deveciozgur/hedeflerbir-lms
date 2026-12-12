@@ -23,7 +23,8 @@ export const DEMO_ACCOUNTS: readonly DemoAccount[] = [
   { email: "ogrenci@hedeflerbir.com", role: "STUDENT", portal: "student", label: "Demo Öğrenci Doldur" },
 ];
 
-export const demoPassword = (env: Record<string, string | undefined> = process.env) =>
+/** The demo password for the given environment; callers pass `process.env` (domain code reads no globals). */
+export const demoPassword = (env: Record<string, string | undefined>) =>
   env.SEED_PASSWORD?.trim() || DEFAULT_DEMO_PASSWORD;
 
 const LOCAL_DB_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);

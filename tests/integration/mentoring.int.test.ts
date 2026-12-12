@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { db } from "@/server/db";
-import {
-  approveAppointmentAction,
-  bookForTeamAction,
-  cancelAppointmentAction,
-  completeAppointmentAction,
-  scheduleSessionAction,
-} from "@/modules/mentoring/application/mentoring.actions";
+import { approveAppointmentAction, cancelAppointmentAction, completeAppointmentAction } from "@/modules/mentoring/application/session-lifecycle.actions";
+import { bookForTeamAction, scheduleSessionAction } from "@/modules/mentoring/application/session-scheduling.actions";
 import { createAppointment, createTeam, createUser } from "./support/factories";
 import { flushAfter, sentEmails } from "./support/next";
 import { signInAs } from "./support/session";

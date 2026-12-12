@@ -10,7 +10,7 @@ import { formatDateTimeRange } from "@/lib/format";
 import { RelativeTime } from "@/components/ui/relative-time";
 import type { ActionResult } from "@/lib/action-result";
 import { cn, focusRing, fullName } from "@/lib/utils";
-import { approveAppointmentAction, cancelAppointmentAction, completeAppointmentAction } from "../application/mentoring.actions";
+import { approveAppointmentAction, cancelAppointmentAction, completeAppointmentAction } from "../application/session-lifecycle.actions";
 import type { MentorAppointmentRow } from "../application/mentor-portal.queries";
 import { APPOINTMENT_STATUS_LABELS, canApprove, canCancel, canComplete } from "../domain/appointment-policy";
 import { appointmentCalendarEvent, appointmentIcsHref } from "../domain/calendar-event";

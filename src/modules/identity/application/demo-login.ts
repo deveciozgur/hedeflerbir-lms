@@ -16,6 +16,6 @@ export interface DemoCredential {
 export function demoCredentialsFor(portal: Portal): DemoCredential[] {
   const enabled = process.env.NODE_ENV !== "production" || process.env.DEMO_LOGIN_ENABLED === "true";
   if (!enabled) return [];
-  const password = demoPassword();
+  const password = demoPassword(process.env);
   return DEMO_ACCOUNTS.filter((a) => a.portal === portal).map(({ label, email }) => ({ label, email, password }));
 }

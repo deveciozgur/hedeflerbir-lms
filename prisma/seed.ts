@@ -569,7 +569,7 @@ async function seedProgram(instructorId: string, studentId: string, mentorId: st
 
 async function main() {
   assertSafeEnvironment();
-  const password = demoPassword();
+  const password = demoPassword(process.env);
   const users = await upsertUsers(await bcrypt.hash(password, 12));
 
   const { course, assignmentId } = await seedCourse(users.INSTRUCTOR.id, users.STUDENT.id);

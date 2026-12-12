@@ -5,7 +5,7 @@ import { Check, ExternalLink, Link2, Loader2, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { setMeetingLinkAction } from "../application/mentoring.actions";
+import { setMeetingLinkAction } from "../application/meeting-link.actions";
 
 /** The session's external meeting link: open it, or (mentor / admin) add or change it inline. */
 export function MeetingLinkField({ appointmentId, link, editable }: { appointmentId: string; link: string | null; editable: boolean }) {
