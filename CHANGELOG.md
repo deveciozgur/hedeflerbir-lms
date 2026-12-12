@@ -4,6 +4,9 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-12
 
+- feat: "Katılımcılar" (participants) pages for participants, instructors and admins have a search box (name, school; admins also e-mail) and 48 people per page, so they stay fast with thousands of participants.
+- perf: the admin trainings page, the admin home and the reports load only counts; the roll call and the new-team dialog fetch their lists when opened, and report figures are computed in the database.
+- refactor: one tested rule table for mentoring session status changes, smaller mentoring action files, and enforced boundaries for domain code.
 - perf: passwords are hashed with Node's built-in scrypt off the main thread, so a wave of logins before a live session no longer slows every page. Existing passwords keep working and move to the new format at the next login.
 - docs: staging setup (second Supabase project and hPanel app, `db:*:staging` scripts) so production no longer has to serve as the public demo; dependency upgrade plan for Next.js 16, Prisma 7 and Auth.js; patched packages pinned exactly.
 
