@@ -2,24 +2,9 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { db } from "@/server/db";
 import { ownedCourseWhere } from "@/modules/learning/domain/program";
-import type { QuestionType } from "@/modules/assessment/domain/quiz";
+import type { EditableQuiz } from "@/modules/assessment/domain/quiz";
 import type { LessonType } from "../domain/lessons";
 import { formatResourceLines, parseResources } from "../domain/resources";
-
-export interface EditableQuiz {
-  passingScore: number;
-  timeLimitMinutes: number | null;
-  retriesAllowed: number;
-  questions: Array<{
-    id: string;
-    prompt: string;
-    type: QuestionType;
-    points: number;
-    explanation: string;
-    options: Array<{ id: string; text: string; isCorrect: boolean }>;
-  }>;
-  attemptCount: number;
-}
 
 export interface EditableLesson {
   id: string;

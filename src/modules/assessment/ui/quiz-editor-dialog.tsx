@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn, focusRingPopover } from "@/lib/utils";
-import type { EditableQuiz } from "@/modules/learning/application/instructor-curriculum.queries";
+import type { EditableQuiz } from "../domain/quiz";
 import { saveQuizAction } from "../application/quiz.actions";
 import { QUESTION_TYPE_LABELS, QUESTION_TYPES, questionProblem, type QuestionType } from "../domain/quiz";
 import type { QuizQuestionInput } from "../domain/schemas";

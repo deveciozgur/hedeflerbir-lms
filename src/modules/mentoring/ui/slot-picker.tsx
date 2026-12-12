@@ -11,7 +11,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { dayKey, formatDayNumber, formatLongDay, formatTimeRange, formatWeekday } from "@/lib/format";
 import { cn, focusRingPopover } from "@/lib/utils";
-import { bookForTeamAction } from "../application/mentoring.actions";
+import { bookForTeamAction } from "../application/session-scheduling.actions";
 import type { BookableSlot } from "../application/mentor-directory.queries";
 import { groupByDay } from "../domain/availability";
 

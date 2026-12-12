@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { formatDateTime } from "@/lib/format";
-import { getQuizResultsAction, type QuizResultRow } from "@/modules/learning/application/curriculum-admin.actions";
+import { getQuizResultsAction, type QuizResultRow } from "../application/quiz-results.actions";
 
 /** Finished attempts with scores and the open-ended answers the instructor reads by hand. Loaded on open. */
 export function QuizResultsDialog({ lessonId, lessonTitle, attemptCount }: { lessonId: string; lessonTitle: string; attemptCount: number }) {

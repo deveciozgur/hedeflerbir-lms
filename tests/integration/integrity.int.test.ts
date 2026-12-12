@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { db, isRestrictViolation } from "@/server/db";
 import { deleteTeamAction, saveTeamAction } from "@/modules/people/application/teams.actions";
-import { scheduleSessionAction } from "@/modules/mentoring/application/mentoring.actions";
+import { scheduleSessionAction } from "@/modules/mentoring/application/session-scheduling.actions";
 import { recordThreadOversight } from "@/modules/messaging/application/oversight.service";
 import { GET as exportReport } from "@/app/api/admin/exports/route";
 import { createAppointment, createCourse, createTeam, createTraining, createUser } from "./support/factories";

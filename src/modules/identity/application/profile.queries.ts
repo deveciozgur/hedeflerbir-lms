@@ -1,7 +1,6 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { db } from "@/server/db";
-import { getBadgeShowcase } from "@/modules/engagement/application/badges.service";
 import { parseSocialLinks, SOCIAL_NETWORKS, type SocialNetwork } from "../domain/profile";
 import type { Role } from "../domain/role";
 
@@ -55,8 +54,3 @@ export async function getOwnProfile(userId: string): Promise<OwnProfile> {
     socialLinks: links,
   };
 }
-
-export type StudentProfileOverview = Awaited<ReturnType<typeof getBadgeShowcase>>;
-
-/** Profile page: the 9 programme badges plus attendance stats from live-training roll calls. */
-export const getStudentProfileOverview = (studentId: string): Promise<StudentProfileOverview> => getBadgeShowcase(studentId);

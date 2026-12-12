@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { dayKey, formatLongDay, formatTime, formatTimeRange } from "@/lib/format";
-import { removeSlotAction } from "../application/mentoring.actions";
+import { removeSlotAction } from "../application/availability.actions";
 import type { MentorSlotRow } from "../application/mentor-portal.queries";
 import { groupByDay } from "../domain/availability";
 

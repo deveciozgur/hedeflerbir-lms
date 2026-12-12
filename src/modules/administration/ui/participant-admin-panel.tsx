@@ -5,10 +5,10 @@ import { Award, Check } from "lucide-react";
 import { toast } from "sonner";
 import { cn, focusRingPopover } from "@/lib/utils";
 import { BADGES } from "@/modules/engagement/domain/badges";
-import { setUserActiveAction } from "@/modules/administration/application/user-admin.actions";
-import { AdminPasswordResetDialog } from "@/modules/administration/ui/admin-password-reset-dialog";
+import { setUserActiveAction } from "../application/user-admin.actions";
+import { AdminPasswordResetDialog } from "./admin-password-reset-dialog";
 import { ConfirmActionButton } from "@/components/ui/confirm-action-button";
-import { setBadgeAction } from "../application/teams.actions";
+import { setBadgeAction } from "@/modules/people/application/teams.actions";
 
 interface ParticipantAdminPanelProps {
   userId: string;

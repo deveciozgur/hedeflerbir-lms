@@ -9,7 +9,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { dayKey } from "@/lib/format";
-import { addAvailabilityAction } from "../application/mentoring.actions";
+import { addAvailabilityAction } from "../application/availability.actions";
 import { generateSlots, MAX_REPEAT_WEEKS, SLOT_LENGTHS, validateWindow, type SlotLength } from "../domain/availability";
 
 // The platform runs on Istanbul time (fixed UTC+3), whatever the mentor's browser or the server's zone:

@@ -9,7 +9,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { scheduleSessionAction } from "../application/mentoring.actions";
+import { scheduleSessionAction } from "../application/session-scheduling.actions";
 
 interface Option {
   id: string;

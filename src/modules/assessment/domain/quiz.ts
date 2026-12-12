@@ -8,6 +8,22 @@
 export const QUESTION_TYPES = ["MULTIPLE_CHOICE", "MULTIPLE_SELECT", "OPEN_ENDED"] as const;
 export type QuestionType = (typeof QUESTION_TYPES)[number];
 
+/** A lesson's quiz as the instructor's quiz editor loads it. */
+export interface EditableQuiz {
+  passingScore: number;
+  timeLimitMinutes: number | null;
+  retriesAllowed: number;
+  questions: Array<{
+    id: string;
+    prompt: string;
+    type: QuestionType;
+    points: number;
+    explanation: string;
+    options: Array<{ id: string; text: string; isCorrect: boolean }>;
+  }>;
+  attemptCount: number;
+}
+
 export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
   MULTIPLE_CHOICE: "Tek seçim",
   MULTIPLE_SELECT: "Çoklu seçim",

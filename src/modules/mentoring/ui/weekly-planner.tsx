@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
-import { saveWeeklyAvailabilityAction } from "../application/mentoring.actions";
+import { saveWeeklyAvailabilityAction } from "../application/availability.actions";
 import { SLOT_LENGTHS, type SlotLength } from "../domain/availability";
 import {
   cellKey,

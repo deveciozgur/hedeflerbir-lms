@@ -7,7 +7,8 @@ import { formatDate } from "@/lib/format";
 import { fullName } from "@/lib/utils";
 import { tallyRate } from "@/modules/learning/domain/attendance";
 import { BadgeGrid } from "@/modules/engagement/ui/badge-grid";
-import { getOwnProfile, getStudentProfileOverview } from "@/modules/identity/application/profile.queries";
+import { getBadgeShowcase } from "@/modules/engagement/application/badges.service";
+import { getOwnProfile } from "@/modules/identity/application/profile.queries";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { AvatarUploader } from "@/modules/identity/ui/avatar-uploader";
 import { PasswordForm } from "@/modules/identity/ui/password-form";
@@ -22,7 +23,8 @@ export default async function StudentProfilePage() {
   const viewer = await getViewer("STUDENT");
   const [profile, overview, certificates, trainings, team] = await Promise.all([
     getOwnProfile(viewer.id),
-    getStudentProfileOverview(viewer.id),
+    // The 9 programme badges plus attendance stats from live-training roll calls.
+    getBadgeShowcase(viewer.id),
     getStudentCertificates(viewer.id),
     getTrainingProgress(viewer.id),
     getMyTeam(viewer.id),

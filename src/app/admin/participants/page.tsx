@@ -5,7 +5,7 @@ import { parseListQuery } from "@/lib/list-query";
 import { fullName } from "@/lib/utils";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { listParticipantsForAdmin } from "@/modules/people/application/people.queries";
-import { ParticipantAdminPanel } from "@/modules/people/ui/participant-admin-panel";
+import { ParticipantAdminPanel } from "@/modules/administration/ui/participant-admin-panel";
 import { PersonCardGrid } from "@/modules/people/ui/person-card-grid";
 
 export const metadata: Metadata = { title: "Katılımcılar" };
