@@ -216,6 +216,39 @@ export async function updateSessionAction(sessionId: unknown, input: unknown): P
 // ───────────────────────────── Instructor: attendance ─────────────────────────────
 
 /** Roll call for a live training: admins for any training, instructors for their own courses or sessions. */
+export interface RollCallData {
+  roster: Array<{ id: string; name: string; surname: string; avatarUrl: string | null }>;
+  attendance: Array<{ studentId: string; status: RollCallRecord["status"] }>;
+}
+
+/**
+ * The roll-call dialog's data, loaded when it opens (admin trainings page) so the page itself carries only counts:
+ * current participants (active STUDENT accounts) by name, and every saved roll-call row of the training.
+ */
+export async function getRollCallAction(sessionId: unknown): Promise<ActionResult<RollCallData>> {
+  const user = await requireRole("INSTRUCTOR", "ADMIN");
+  const session = await db.courseSession.findFirst({
+    where: {
+      id: recordId(sessionId),
+      ...(user.role === "INSTRUCTOR" ? { OR: [{ course: ownedCourseWhere(user.id) }, { instructorId: user.id }] } : {}),
+    },
+    select: {
+      attendances: { select: { studentId: true, status: true } },
+      course: {
+        select: {
+          enrollments: {
+            where: participantEnrollmentWhere,
+            orderBy: { student: { name: "asc" } },
+            select: { student: { select: { id: true, name: true, surname: true, avatarUrl: true } } },
+          },
+        },
+      },
+    },
+  });
+  if (!session) return fail("Oturum bulunamadı.");
+  return ok({ roster: session.course.enrollments.map((e) => e.student), attendance: session.attendances });
+}
+
 export async function saveAttendanceAction(input: unknown): Promise<ActionResult<{ saved: number }>> {
   const user = await requireRole("INSTRUCTOR", "ADMIN");
   const parsed = attendanceInputSchema.safeParse(input);

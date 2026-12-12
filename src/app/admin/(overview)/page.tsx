@@ -19,7 +19,6 @@ import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { listProgramOptions } from "@/modules/learning/application/trainings.queries";
 import { TrainingFormDialog } from "@/modules/learning/ui/training-form-dialog";
 import { listPeople } from "@/modules/people/application/people.queries";
-import { listTeamCandidates, listTeams } from "@/modules/people/application/teams.queries";
 import { NewTeamButton } from "@/modules/people/ui/team-manager";
 import { uploadsArePersistent } from "@/server/storage";
 
@@ -33,13 +32,7 @@ const rowClass =
 
 export default async function AdminHomePage() {
   const viewer = await getViewer("ADMIN");
-  const [o, courses, instructors, teams, candidates] = await Promise.all([
-    getProgramOverview(),
-    listProgramOptions(),
-    listPeople("INSTRUCTOR"),
-    listTeams(),
-    listTeamCandidates(),
-  ]);
+  const [o, courses, instructors] = await Promise.all([getProgramOverview(), listProgramOptions(), listPeople("INSTRUCTOR")]);
   const uploadsAtRisk = !uploadsArePersistent();
   const actionCount = o.pendingCount + o.teamsWithoutRepresentative + o.suspendedCount + (uploadsAtRisk ? 1 : 0);
 
@@ -56,7 +49,7 @@ export default async function AdminHomePage() {
             </Button>
           }
         />
-        <NewTeamButton teams={teams} candidates={candidates} />
+        <NewTeamButton />
         <ImportUsersDialog />
         <Button asChild variant="outline">
           <Link href="/admin/reports#export-heading">

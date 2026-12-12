@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/server/db";
+import { pageWindow, searchTerms, type ListQuery, type Paged } from "@/lib/list-query";
 import type { Role } from "@/modules/identity/domain/role";
 import type { PersonRecord, PersonSummary } from "../domain/person";
 
@@ -25,6 +26,36 @@ const toSummary = ({ profile, ...user }: PersonRow): PersonSummary => ({
 });
 
 const byName = [{ name: "asc" as const }, { surname: "asc" as const }];
+/** Same order with a tiebreaker, so a page boundary never repeats or skips someone with the same name. */
+const byNameStable = [...byName, { id: "asc" as const }];
+
+const contains = (term: string) => ({ contains: term, mode: "insensitive" as const });
+
+/**
+ * `?q=` on a people list, case-insensitive: every word matches the name, surname or school (and the e-mail where
+ * the viewer may see it, i.e. the admin).
+ */
+const personSearchWhere = (q: string, { email }: { email: boolean }): Prisma.UserWhereInput => {
+  const terms = searchTerms(q);
+  if (terms.length === 0) return {};
+  return {
+    AND: terms.map((term) => ({
+      OR: [
+        { name: contains(term) },
+        { surname: contains(term) },
+        { profile: { is: { school: contains(term) } } },
+        ...(email ? [{ email: contains(term) }] : []),
+      ],
+    })),
+  };
+};
+
+/** One page of `where` (count first, so a page past the end shows the last page). */
+async function pageOf<T>(where: Prisma.UserWhereInput, query: ListQuery, rows: (skip: number, take: number) => Promise<T[]>): Promise<Paged<T>> {
+  const total = await db.user.count({ where });
+  const { page, pageCount, skip, take } = pageWindow(total, query.page);
+  return { items: total === 0 ? [] : await rows(skip, take), total, page, pageCount };
+}
 
 /** Active users of one role, e.g. all participants or mentors; `exceptId` leaves the viewer out. */
 export async function listPeople(role: Role, exceptId?: string): Promise<PersonSummary[]> {
@@ -34,6 +65,22 @@ export async function listPeople(role: Role, exceptId?: string): Promise<PersonS
     select: personSelect,
   });
   return rows.map(toSummary);
+}
+
+/**
+ * Active participants, one page at a time with `?q=` search (/participants, /instructor/students); `exceptId` leaves
+ * the viewer out. Searches name, surname and school.
+ */
+export async function searchParticipants(query: ListQuery, exceptId?: string): Promise<Paged<PersonSummary>> {
+  const where: Prisma.UserWhereInput = {
+    role: "STUDENT",
+    isActive: true,
+    ...(exceptId ? { id: { not: exceptId } } : {}),
+    ...personSearchWhere(query.q, { email: false }),
+  };
+  return pageOf(where, query, async (skip, take) =>
+    (await db.user.findMany({ where, orderBy: byNameStable, skip, take, select: personSelect })).map(toSummary),
+  );
 }
 
 export interface MyTeam {
@@ -72,10 +119,18 @@ export interface AdminParticipant extends PersonRecord {
   badgeCodes: string[];
 }
 
-export async function listParticipantsForAdmin(): Promise<AdminParticipant[]> {
+/** /admin/participants: one page of active participants with `?q=` search (name, surname, e-mail, school). */
+export async function listParticipantsForAdmin(query: ListQuery): Promise<Paged<AdminParticipant>> {
+  const where: Prisma.UserWhereInput = { role: "STUDENT", isActive: true, ...personSearchWhere(query.q, { email: true }) };
+  return pageOf(where, query, (skip, take) => adminParticipantPage(where, skip, take));
+}
+
+async function adminParticipantPage(where: Prisma.UserWhereInput, skip: number, take: number): Promise<AdminParticipant[]> {
   const rows = await db.user.findMany({
-    where: { role: "STUDENT", isActive: true },
-    orderBy: byName,
+    where,
+    orderBy: byNameStable,
+    skip,
+    take,
     select: {
       ...personSelect,
       email: true,

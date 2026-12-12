@@ -1,19 +1,19 @@
 import "server-only";
+import type { Prisma } from "@prisma/client";
 import { db } from "@/server/db";
 import { announcedAppointmentWhere } from "@/modules/mentoring/application/appointment-scope";
 import { fullName } from "@/lib/utils";
-import { average, percentage } from "@/lib/stats";
-import { gradedShares } from "@/modules/assignments/domain/submission-status";
-import { attendanceRate } from "@/modules/learning/domain/attendance";
+import { percentage } from "@/lib/stats";
+import { tallyRate, type AttendanceTally } from "@/modules/learning/domain/attendance";
 import { trainingCompletion } from "@/modules/learning/domain/trainings";
 import {
-  activeUsersPerWeek,
+  gradedShareCounts,
   mentoringCompletionRate,
-  retentionRate,
-  scoreDistribution,
   sumPerWeek,
   trailingWeeks,
-  type ActivityEvent,
+  weightedAverage,
+  weightedScoreDistribution,
+  type CountedValue,
 } from "../domain/analytics";
 import { formatShortDate } from "@/lib/format";
 
@@ -49,22 +49,66 @@ export interface AdminAnalytics {
 
 export async function getAdminAnalytics(): Promise<AdminAnalytics> {
   const now = new Date();
-  const since = new Date(now.getTime() - WEEKS * 7 * DAY);
+  const retentionSince = new Date(now.getTime() - RETENTION_WINDOW_DAYS * DAY);
   const buckets = trailingWeeks(now, WEEKS);
 
+  // Every figure is aggregated in the database (counts, group-bys, one SQL roll-up for programme progress), so the
+  // page reads a few rows per course, assignment, training and mentor however many participants there are.
   // Live-training programme only: the self-paced demo course is DRAFT and stays out of every report.
   const published = { status: { not: "DRAFT" } } as const;
   // Rates over participants (submissions, scores, progress) count active accounts, like the participant totals.
   const activeStudent = { student: { isActive: true } } as const;
-  const [roleCounts, activeStudents, courseCount, submissions, attendances, mentors, courses] = await Promise.all([
+  const submittedIn = (at: Prisma.DateTimeFilter): Prisma.SubmissionListRelationFilter => ({ some: { submittedAt: at, assignment: { course: published } } });
+  const presentIn = (at: Prisma.DateTimeFilter): Prisma.SessionAttendanceListRelationFilter => ({
+    some: { status: "PRESENT", session: { scheduleDate: at, course: published } },
+  });
+
+  const [roleCounts, courseCount, retained, weeklyActive, attendanceCounts, gradedGroups, progressGroups, mentors, courses] = await Promise.all([
     db.user.groupBy({ by: ["role"], where: { isActive: true }, _count: { _all: true } }),
-    db.user.findMany({ where: { role: "STUDENT", isActive: true }, select: { id: true } }),
     db.course.count({ where: published }),
-    db.submission.findMany({
-      where: { assignment: { course: published }, ...activeStudent },
-      select: { studentId: true, submittedAt: true, status: true, grade: true, assignment: { select: { maxScore: true } } },
+    // Activity = what the programme records: assignment submissions (active accounts) and PRESENT roll calls.
+    db.user.count({
+      where: { role: "STUDENT", isActive: true, OR: [{ submissions: submittedIn({ gt: retentionSince }) }, { attendances: presentIn({ gt: retentionSince }) }] },
     }),
-    db.sessionAttendance.findMany({ where: { session: { course: published } }, select: { studentId: true, status: true, session: { select: { scheduleDate: true } } } }),
+    Promise.all(
+      buckets.map((b) => {
+        const at = { gt: b.start, lte: b.end };
+        return db.user.count({ where: { OR: [{ isActive: true, submissions: submittedIn(at) }, { attendances: presentIn(at) }] } });
+      }),
+    ),
+    db.sessionAttendance.groupBy({ by: ["sessionId", "status"], where: { session: { course: published } }, _count: { _all: true } }),
+    db.submission.groupBy({
+      by: ["assignmentId", "grade"],
+      where: { status: "GRADED", grade: { not: null }, assignment: { course: published }, ...activeStudent },
+      _count: { _all: true },
+    }),
+    // Same rule as the participant dashboard: PRESENT / trainings in the participant's enrolled courses, per active
+    // participant; grouped by (present, total) so only the distinct pairs come back.
+    db.$queryRaw<Array<{ present: number; total: number; students: number }>>`
+      WITH enrolled AS (
+        SELECT e."studentId", e."courseId"
+        FROM "Enrollment" e
+        JOIN "Course" c ON c."id" = e."courseId" AND c."status" <> 'DRAFT'
+        JOIN "User" u ON u."id" = e."studentId" AND u."role" = 'STUDENT' AND u."isActive"
+      ),
+      trainings AS (
+        SELECT s."courseId", COUNT(*)::int AS n FROM "CourseSession" s GROUP BY s."courseId"
+      ),
+      present AS (
+        SELECT a."studentId", s."courseId", COUNT(*)::int AS n
+        FROM "SessionAttendance" a
+        JOIN "CourseSession" s ON s."id" = a."sessionId"
+        WHERE a."status" = 'PRESENT'
+        GROUP BY a."studentId", s."courseId"
+      ),
+      per_student AS (
+        SELECT en."studentId", SUM(COALESCE(t.n, 0))::int AS total, SUM(COALESCE(p.n, 0))::int AS present
+        FROM enrolled en
+        LEFT JOIN trainings t ON t."courseId" = en."courseId"
+        LEFT JOIN present p ON p."studentId" = en."studentId" AND p."courseId" = en."courseId"
+        GROUP BY en."studentId"
+      )
+      SELECT present, total, COUNT(*)::int AS students FROM per_student WHERE total > 0 GROUP BY present, total`,
     db.user.findMany({
       where: { role: "MENTOR" },
       orderBy: { name: "asc" },
@@ -82,11 +126,8 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
         id: true,
         title: true,
         _count: { select: { enrollments: { where: activeStudent } } },
-        enrollments: { select: { studentId: true } },
-        sessions: { select: { attendances: { select: { studentId: true, status: true } } } },
-        assignments: {
-          select: { dueDate: true, maxScore: true, submissions: { where: activeStudent, select: { status: true, grade: true } } },
-        },
+        sessions: { select: { id: true, scheduleDate: true } },
+        assignments: { select: { id: true, dueDate: true, maxScore: true, _count: { select: { submissions: { where: activeStudent } } } } },
       },
     }),
   ]);
@@ -94,33 +135,40 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
   const countOf = (role: string) => roleCounts.find((r) => r.role === role)?._count._all ?? 0;
   const students = countOf("STUDENT");
 
-  // Activity = what the programme records: assignment submissions and PRESENT roll calls.
-  const events: ActivityEvent[] = [
-    ...submissions.filter((s) => s.submittedAt > since).map((s) => ({ userId: s.studentId, at: s.submittedAt })),
-    ...attendances
-      .filter((a) => a.status === "PRESENT" && a.session.scheduleDate > since)
-      .map((a) => ({ userId: a.studentId, at: a.session.scheduleDate })),
-  ];
-  const presentPoints = attendances.filter((a) => a.status === "PRESENT").map((a) => ({ at: a.session.scheduleDate, value: 1 }));
+  // Roll calls per training and status; EXCUSED stays out of the rate (attendanceTally).
+  const tallyBySession = new Map<string, AttendanceTally>();
+  for (const row of attendanceCounts) {
+    if (row.status === "EXCUSED") continue;
+    const tally = tallyBySession.get(row.sessionId) ?? { present: 0, counted: 0 };
+    tally.counted += row._count._all;
+    if (row.status === "PRESENT") tally.present += row._count._all;
+    tallyBySession.set(row.sessionId, tally);
+  }
+  const sumTallies = (tallies: Iterable<AttendanceTally | undefined>) => {
+    const sum = { present: 0, counted: 0 };
+    for (const t of tallies) {
+      if (!t) continue;
+      sum.present += t.present;
+      sum.counted += t.counted;
+    }
+    return sum;
+  };
+
+  const presentPoints = courses.flatMap((c) => c.sessions.map((s) => ({ at: s.scheduleDate, value: tallyBySession.get(s.id)?.present ?? 0 })));
   const weeklyPresent = sumPerWeek(presentPoints, buckets);
 
-  // Same rule as the participant dashboard: PRESENT / trainings in the participant's enrolled courses.
-  const activeIds = new Set(activeStudents.map((u) => u.id));
-  const progressByStudent = new Map<string, { present: number; total: number }>();
-  for (const c of courses) {
-    const present = new Map<string, number>();
-    for (const s of c.sessions) for (const a of s.attendances) if (a.status === "PRESENT") present.set(a.studentId, (present.get(a.studentId) ?? 0) + 1);
-    for (const e of c.enrollments) {
-      if (!activeIds.has(e.studentId)) continue;
-      const row = progressByStudent.get(e.studentId) ?? { present: 0, total: 0 };
-      row.present += present.get(e.studentId) ?? 0;
-      row.total += c.sessions.length;
-      progressByStudent.set(e.studentId, row);
-    }
-  }
-  const progressValues = [...progressByStudent.values()].filter((r) => r.total > 0).map((r) => trainingCompletion(r.present, r.total));
+  const progress = weightedAverage(progressGroups.map((g) => ({ value: trainingCompletion(g.present, g.total), count: g.students })));
 
-  const gradedPercentages = gradedShares(submissions.map((s) => ({ ...s, maxScore: s.assignment.maxScore })));
+  // Graded submissions as score shares, per assignment (gradedShares: zero maxScore skipped).
+  const assignmentInfo = new Map(courses.flatMap((c) => c.assignments.map((a) => [a.id, { courseId: c.id, maxScore: a.maxScore }] as const)));
+  const sharesByCourse = new Map<string, CountedValue[]>();
+  for (const g of gradedGroups) {
+    const info = assignmentInfo.get(g.assignmentId);
+    if (!info || g.grade === null) continue;
+    const shares = gradedShareCounts([{ grade: g.grade, maxScore: info.maxScore, count: g._count._all }]);
+    sharesByCourse.set(info.courseId, [...(sharesByCourse.get(info.courseId) ?? []), ...shares]);
+  }
+  const allShares = [...sharesByCourse.values()].flat();
 
   // Submission rate only counts assignments whose deadline has passed.
   const dueSlots = courses.reduce(
@@ -128,7 +176,7 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
       for (const a of c.assignments) {
         if (a.dueDate > now) continue;
         acc.expected += c._count.enrollments;
-        acc.submitted += a.submissions.length;
+        acc.submitted += a._count.submissions;
       }
       return acc;
     },
@@ -153,16 +201,16 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
 
   return {
     totals: { students, instructors: countOf("INSTRUCTOR"), mentors: countOf("MENTOR"), courses: courseCount },
-    retention: retentionRate(events, activeIds, new Date(now.getTime() - RETENTION_WINDOW_DAYS * DAY)),
-    attendance: attendanceRate(attendances.map((a) => a.status)),
+    retention: percentage(retained, students),
+    attendance: tallyRate(sumTallies(tallyBySession.values())),
     submissionRate: percentage(dueSlots.submitted, dueSlots.expected),
-    averageScore: average(gradedPercentages),
+    averageScore: weightedAverage(allShares),
     mentoringCompletion: mentoringCompletionRate(mentoringTotals),
-    programProgress: average(progressValues),
+    programProgress: progress,
     presentThisWeek: weeklyPresent.at(-1) ?? 0,
     weeklyPresent: weeklyPresent.map((value, i) => ({ label: formatShortDate(buckets[i]!.end), value })),
-    weeklyActive: activeUsersPerWeek(events, buckets).map((value, i) => ({ label: formatShortDate(buckets[i]!.end), value })),
-    scoreBands: scoreDistribution(gradedPercentages),
+    weeklyActive: weeklyActive.map((value, i) => ({ label: formatShortDate(buckets[i]!.end), value })),
+    scoreBands: weightedScoreDistribution(allShares),
     mentors: mentorRows.map((m) => ({
       id: m.id,
       name: m.name,
@@ -173,16 +221,15 @@ export async function getAdminAnalytics(): Promise<AdminAnalytics> {
     })),
     courses: courses.map((c) => {
       const pastAssignments = c.assignments.filter((a) => a.dueDate <= now);
-      const submittedCount = pastAssignments.reduce((sum, a) => sum + a.submissions.length, 0);
-      const courseGraded = c.assignments.flatMap((a) => gradedShares(a.submissions.map((s) => ({ ...s, maxScore: a.maxScore }))));
+      const submittedCount = pastAssignments.reduce((sum, a) => sum + a._count.submissions, 0);
       return {
         id: c.id,
         title: c.title,
         enrolled: c._count.enrollments,
         trainings: c.sessions.length,
-        attendance: attendanceRate(c.sessions.flatMap((s) => s.attendances.map((a) => a.status))),
+        attendance: tallyRate(sumTallies(c.sessions.map((s) => tallyBySession.get(s.id)))),
         submissionRate: percentage(submittedCount, pastAssignments.length * c._count.enrollments),
-        averageScore: average(courseGraded),
+        averageScore: weightedAverage(sharesByCourse.get(c.id) ?? []),
       };
     }),
   };

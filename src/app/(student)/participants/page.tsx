@@ -1,19 +1,31 @@
 import type { Metadata } from "next";
+import { ListSearch, Pager } from "@/components/ui/list-controls";
 import { PageHeader } from "@/components/ui/page-header";
+import { parseListQuery } from "@/lib/list-query";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
-import { listPeople } from "@/modules/people/application/people.queries";
+import { searchParticipants } from "@/modules/people/application/people.queries";
 import { PersonCardGrid } from "@/modules/people/ui/person-card-grid";
 
 export const metadata: Metadata = { title: "Katılımcılar" };
 
-export default async function ParticipantsPage() {
+const PATH = "/participants";
+
+export default async function ParticipantsPage({ searchParams }: { searchParams: Promise<{ q?: string | string[]; page?: string | string[] }> }) {
   const viewer = await getViewer("STUDENT");
-  const participants = await listPeople("STUDENT", viewer.id);
+  const query = parseListQuery(await searchParams);
+  const result = await searchParticipants(query, viewer.id);
 
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title="Katılımcılar" description="Bootcamp'teki diğer katılımcılar. Karta tıklayarak okul, bölüm ve hakkında bilgisini görebilir, mesaj gönderebilirsin." />
-      <PersonCardGrid people={participants} canMessage emptyTitle="Henüz başka katılımcı yok" emptyDescription="Programa yeni katılımcılar eklendiğinde burada görünecek." />
+      <ListSearch pathname={PATH} q={query.q} label="Katılımcı ara" placeholder="Ad, soyad ya da okul" />
+      <PersonCardGrid
+        people={result.items}
+        canMessage
+        emptyTitle={query.q ? "Sonuç bulunamadı" : "Henüz başka katılımcı yok"}
+        emptyDescription={query.q ? `"${query.q}" ile eşleşen katılımcı yok.` : "Programa yeni katılımcılar eklendiğinde burada görünecek."}
+      />
+      <Pager pathname={PATH} query={{ ...query, page: result.page }} pageCount={result.pageCount} />
     </div>
   );
 }

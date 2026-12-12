@@ -11,6 +11,7 @@ import { recordAudit } from "@/server/audit";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { setBadge } from "@/modules/engagement/application/badges.service";
 import { badgeByCode } from "@/modules/engagement/domain/badges";
+import { listTeamCandidates, type TeamCandidate } from "./teams.queries";
 
 const teamSchema = z.object({
   name: z.string().trim().min(2, { error: "Ekip adı en az 2 karakter olmalı." }).max(80),
@@ -30,6 +31,24 @@ const duplicateName = (error: unknown) =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002" && JSON.stringify(error.meta?.target ?? "").includes("name");
 
 class InvalidMembersError extends Error {}
+
+export interface NewTeamOptions {
+  teams: Array<{ id: string; name: string }>;
+  candidates: TeamCandidate[];
+}
+
+/**
+ * The create dialog's pickers ("Yeni ekip kur" on the admin home), loaded when the dialog opens so the home page
+ * doesn't carry every participant on each view.
+ */
+export async function getNewTeamOptionsAction(): Promise<ActionResult<NewTeamOptions>> {
+  await requireRole("ADMIN");
+  const [teams, candidates] = await Promise.all([
+    db.team.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    listTeamCandidates(),
+  ]);
+  return ok({ teams, candidates });
+}
 
 /**
  * Creates or updates a team with its members and representative (admin only; participants see it
