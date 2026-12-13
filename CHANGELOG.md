@@ -2,6 +2,10 @@
 
 All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entries before 6 Dec 2026 are summarized from the git history by week; see `git log` for every commit.
 
+## 2026-12-13
+
+- chore: `scripts/cron.js` triggers the hourly scheduled jobs from an hPanel "Node.js" cron job, reading `CRON_SECRET` from the app's environment so the secret is never written into the cron command.
+
 ## 2026-12-12
 
 - feat: "Katılımcılar" (participants) pages for participants, instructors and admins have a search box (name, school; admins also e-mail) and 48 people per page, so they stay fast with thousands of participants.

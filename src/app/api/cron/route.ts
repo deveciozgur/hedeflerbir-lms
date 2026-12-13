@@ -23,8 +23,8 @@ function authorized(request: Request): boolean | "unconfigured" {
 const globalForCron = globalThis as unknown as { cronRunning?: boolean };
 
 /**
- * Hourly scheduled jobs (`scheduled-jobs.service.ts`), called by a Hostinger cron job:
- * `curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://app.hedeflerbir.com/api/cron`.
+ * Hourly scheduled jobs (`scheduled-jobs.service.ts`), called by a Hostinger "Node.js" cron job
+ * running `scripts/cron.js`, which reads CRON_SECRET from the deployed environment.
  * The secret goes in a header, never the URL (URLs end up in proxy logs).
  */
 export async function POST(request: Request) {
