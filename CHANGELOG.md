@@ -4,7 +4,7 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2026-12-13
 
-- chore: `scripts/cron.js` triggers the hourly scheduled jobs from an hPanel "Node.js" cron job, reading `CRON_SECRET` from the app's environment so the secret is never written into the cron command.
+- chore: `scripts/cron.js` (copied to `.next/cron.js` by the build) triggers the hourly scheduled jobs from an hPanel "Node.js" cron job, reading `CRON_SECRET` from the app's environment so the secret is never written into the cron command.
 
 ## 2026-12-12
 
