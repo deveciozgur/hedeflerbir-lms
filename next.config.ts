@@ -33,6 +33,9 @@ const nextConfig: NextConfig = {
       "./node_modules/pdfkit/js/standard-fonts/**/*",
       "./public/logo.png",
     ],
+    // Not imported by the route: listed so the standalone bundle Hostinger publishes contains it
+    // for hPanel's hourly "Node.js" cron job (`scripts/cron.js`).
+    "/api/cron": ["./scripts/cron.js"],
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "radix-ui", "motion"],

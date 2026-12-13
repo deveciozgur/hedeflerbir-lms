@@ -24,7 +24,7 @@ const globalForCron = globalThis as unknown as { cronRunning?: boolean };
 
 /**
  * Hourly scheduled jobs (`scheduled-jobs.service.ts`), called by a Hostinger "Node.js" cron job
- * running `.next/cron.js` (copied from `scripts/cron.js` by the build), which reads CRON_SECRET
+ * running `scripts/cron.js` (bundled via `outputFileTracingIncludes`), which reads CRON_SECRET
  * from the deployed environment.
  * The secret goes in a header, never the URL (URLs end up in proxy logs).
  */
