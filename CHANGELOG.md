@@ -2,6 +2,10 @@
 
 All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entries before 6 Dec 2026 are summarized from the git history by week; see `git log` for every commit.
 
+## 2026-12-26
+
+- chore(deps): `domutils` 4.1.2 through `overrides` (used by the e-mail renderer), closing six high-severity denial-of-service advisories, among them GHSA-42h4-gpjh-8xhf. The rendered e-mails are unchanged.
+
 ## 2026-12-15
 
 - chore(deps): `nodemailer` 10.6.7 and `postal-mime` 4.2.1 (the latter through `overrides`, used by resend), closing the four advisories hPanel reported: GHSA-2rr7-3r8j-j22f, GHSA-7j7x-qp4q-rwj3, GHSA-q8wm-54mj-r36p and GHSA-jh3p-792r-98gm.
