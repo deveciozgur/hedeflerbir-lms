@@ -2,6 +2,13 @@
 
 All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entries before 6 Dec 2026 are summarized from the git history by week; see `git log` for every commit.
 
+## 2026-12-28
+
+- fix(deps): security updates for advisories published by the maintainers that `npm audit` doesn't list yet:
+  - `next` 15.5.31: eight advisories, among them denial of service in image optimization and streaming route handlers, a middleware authorization bypass and a credential leak through Server Action redirects.
+  - `nodemailer` 11.4.1: address parsing, TLS and prototype-pollution advisories. Malformed addresses are now refused instead of repaired.
+  - `postal-mime` 4.3.1, `minimatch` 11.0.28 (patch adapted to its new entry files), `glob` 15.0.17 and `deepmerge-ts` 9.0.0 through `overrides`.
+
 ## 2026-12-26
 
 - chore(deps): `domutils` 4.1.2 through `overrides` (used by the e-mail renderer), closing six high-severity denial-of-service advisories, among them GHSA-42h4-gpjh-8xhf. The rendered e-mails are unchanged.

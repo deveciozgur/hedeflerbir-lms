@@ -1,14 +1,14 @@
 diff --git a/node_modules/minimatch/dist/commonjs/index.js b/node_modules/minimatch/dist/commonjs/index.js
-index 8e1a2b9..9060db7 100644
+index 33ded35..b6018dc 100644
 --- a/node_modules/minimatch/dist/commonjs/index.js
 +++ b/node_modules/minimatch/dist/commonjs/index.js
-@@ -1879,4 +1879,16 @@ Object.defineProperty(exports, "unescape", { enumerable: true, get: function ()
+@@ -2060,4 +2060,16 @@ Object.defineProperty(exports, "unescape", { enumerable: true, get: function ()
  exports.minimatch.Minimatch = Minimatch;
  exports.minimatch.escape = escape_js_1.escape;
  exports.minimatch.unescape = unescape_js_1.unescape;
 -//# sourceMappingURL=index.js.map
 \ No newline at end of file
-+// --- HedeflerBir compat patch (patches/minimatch+11.0.10.patch) ---
++// --- HedeflerBir compat patch (patches/minimatch+11.0.28.patch) ---
 +// minimatch >=10 exports a namespace object; ESLint's toolchain still calls it as
 +// `require('minimatch')(path, pattern)` / via a default import, and uses `.makeRe`.
 +// Re-export the v11 matcher with that v3-style shape. Matching logic is untouched.
@@ -22,16 +22,16 @@ index 8e1a2b9..9060db7 100644
 +}
 +module.exports = Object.assign(exports.minimatch, exports, { default: exports.minimatch, makeRe: exports.minimatch.makeRe });
 diff --git a/node_modules/minimatch/dist/esm/index.js b/node_modules/minimatch/dist/esm/index.js
-index f764d44..617365c 100644
+index 8bd3ce0..0ee0785 100644
 --- a/node_modules/minimatch/dist/esm/index.js
 +++ b/node_modules/minimatch/dist/esm/index.js
-@@ -1868,4 +1868,12 @@ export { unescape } from './unescape.js';
+@@ -2049,4 +2049,12 @@ export { unescape } from './unescape.js';
  minimatch.Minimatch = Minimatch;
  minimatch.escape = escape;
  minimatch.unescape = unescape;
 -//# sourceMappingURL=index.js.map
 \ No newline at end of file
-+// --- HedeflerBir compat patch (patches/minimatch+11.0.10.patch) ---
++// --- HedeflerBir compat patch (patches/minimatch+11.0.28.patch) ---
 +// Default export for ESLint's `import minimatch from "minimatch"`; see the commonjs build.
 +if (typeof minimatch.makeRe !== 'function') {
 +    minimatch.makeRe = (pattern, options = {}) => {
@@ -40,3 +40,27 @@ index f764d44..617365c 100644
 +    };
 +}
 +export default minimatch;
+diff --git a/node_modules/minimatch/package.json b/node_modules/minimatch/package.json
+index abfa3ba..66c1347 100644
+--- a/node_modules/minimatch/package.json
++++ b/node_modules/minimatch/package.json
+@@ -26,17 +26,13 @@
+       }
+     },
+     ".": {
+-      "module-sync": {
+-        "types": "./dist/esm/index.d.ts",
+-        "default": "./dist/esm/index.min.js"
+-      },
+       "import": {
+         "types": "./dist/esm/index.d.ts",
+-        "default": "./dist/esm/index.min.js"
++        "default": "./dist/esm/index.js"
+       },
+       "require": {
+         "types": "./dist/commonjs/index.d.ts",
+-        "default": "./dist/commonjs/index.min.js"
++        "default": "./dist/commonjs/index.js"
+       }
+     }
+   },
