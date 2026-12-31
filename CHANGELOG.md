@@ -2,6 +2,10 @@
 
 All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entries before 6 Dec 2026 are summarized from the git history by week; see `git log` for every commit.
 
+## 2026-12-31
+
+- chore: the `/guncelle` command is now `/update-project` (`.claude/commands/update-project.md`) and its text is in English; the flow is unchanged.
+
 ## 2026-12-28
 
 - fix(deps): security updates for advisories published by the maintainers that `npm audit` doesn't list yet:
