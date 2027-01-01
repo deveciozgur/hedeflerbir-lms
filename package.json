@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20.11"
+    "node": ">=20.19"
   },
   "scripts": {
     "dev": "next dev -p 3013",
@@ -30,9 +30,6 @@
     "postinstall": "prisma generate && patch-package",
     "test:integration": "vitest run --config vitest.integration.config.ts"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",
     "@aws-sdk/s3-request-presigner": "^3.1189.0",
@@ -40,7 +37,8 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@hookform/resolvers": "^5.2.1",
-    "@prisma/client": "^6.16.2",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@react-email/components": "^0.5.7",
     "@react-email/render": "^1.4.0",
     "@react-pdf/renderer": "^4.9.0",
@@ -48,6 +46,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
+    "dotenv": "^18.0.10",
     "exceljs": "4.4.0",
     "geist": "^1.10.0",
     "lucide-react": "^0.544.0",
@@ -58,7 +57,8 @@
     "nodemailer": "^11.4.1",
     "papaparse": "^5.7.0",
     "patch-package": "^8.0.1",
-    "prisma": "^6.16.2",
+    "pg": "^8.23.1",
+    "prisma": "^7.10.1",
     "radix-ui": "^1.8.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -92,6 +92,7 @@
     "deepmerge-ts": "^9.0.0",
     "effect": "^3.22.6",
     "minimatch": "11.0.28",
+    "mysql2": "^3.27.0",
     "glob": "^15.0.17",
     "unzipper": "^0.12.5",
     "postal-mime": "^4.3.1",

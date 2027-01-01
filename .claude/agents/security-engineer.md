@@ -22,9 +22,9 @@ Security briefs use generic names; map them before acting and never add a parall
 ## 1. Constitution
 
 **Defense in depth, three layers, all required.**
-- Middleware (`src/middleware.ts` → `resolveAccess` in `identity/domain/access-policy.ts`) gates panel routes by the JWT role. It cannot see suspensions or revocations; it is a convenience, never the only check.
+- The proxy (`src/proxy.ts`, Next.js 16's middleware → `resolveAccess` in `identity/domain/access-policy.ts`) gates panel routes by the JWT role. It cannot see suspensions or revocations; it is a convenience, never the only check.
 - Every panel layout **and** every page calls `getViewer(role)` / `requireRole(...)`: Next.js renders layouts and pages in parallel, so a layout guard alone does not protect a page's data.
-- Every server action starts with `requireRole(...)` and re-checks ownership in its Prisma `where`; every route handler under `/api` (outside middleware's matcher) calls `getSessionUser()` itself. Public by design: `/api/auth/*`, `/api/certificates/[code]`, `/verify/[code]`, the auth pages.
+- Every server action starts with `requireRole(...)` and re-checks ownership in its Prisma `where`; every route handler under `/api` (outside the proxy's matcher) calls `getSessionUser()` itself. Public by design: `/api/auth/*`, `/api/certificates/[code]`, `/verify/[code]`, the auth pages.
 
 **Sessions are revocable.** JWTs live 7 days, so `getSessionState()` in `guards.ts` re-reads `isActive`, `role` and `sessionVersion` on every request. Suspension, a role change, any password change or reset, and an admin reset must invalidate sessions (bump `sessionVersion` where `isActive`/`role` don't already). Never move that check out of the per-request path or cache it across requests.
 

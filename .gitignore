@@ -25,3 +25,6 @@ graphify-out/
 
 # Agent worktrees (Claude Code)
 .claude/worktrees/
+
+# Written by `next dev` (Next.js 16 agent notes); regenerated on every run
+AGENTS.md

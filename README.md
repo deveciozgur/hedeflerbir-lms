@@ -1,6 +1,6 @@
 # HedeflerBir LMS · app.hedeflerbir.com
 
-Next.js 15 (App Router, RSC, Server Actions) · strict TypeScript · Prisma + PostgreSQL · Auth.js v5 · Tailwind CSS v4 · Radix UI · Motion
+Next.js 16 (App Router, RSC, Server Actions) · strict TypeScript · Prisma + PostgreSQL · Auth.js v5 · Tailwind CSS v4 · Radix UI · Motion
 
 The app's interface is in Turkish.
 
@@ -59,12 +59,12 @@ src/
 ├─ components/ui/           # Atomic design system (shadcn architecture)
 ├─ components/layout/       # AppShell, sidebar, error/loading boundaries
 ├─ server/                  # Infrastructure: Prisma client, Auth.js
-└─ middleware.ts            # Edge RBAC → modules/identity/domain/access-policy.ts
+└─ proxy.ts                 # Route RBAC + CSP nonce (Next.js 16 proxy) → modules/identity/domain/access-policy.ts
 ```
 
 ### Authorization (RBAC)
 
-- `access-policy.ts` maps every route area to its role(s) and login portal; it is a pure function, and the middleware and server guards use the same rule.
+- `access-policy.ts` maps every route area to its role(s) and login portal; it is a pure function, and the proxy (`src/proxy.ts`) and server guards use the same rule.
 - **Smart routing:** after login, `/` → the role's home page (`/dashboard`, `/instructor`, `/mentor`, `/admin`).
 - **Portal split:** instructors and mentors log in only through `/expert-login`, participants and admins only through `/login`.
 - **Defense in depth:** every area layout re-verifies on the server with `getViewer(role)`; mutations also use `requireRole`.

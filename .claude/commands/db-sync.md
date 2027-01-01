@@ -8,7 +8,7 @@ Create and apply a Prisma migration named `$ARGUMENTS` for HedeflerBir LMS. Foll
 
 1. `npx prisma validate`. Check the local DB answers (`echo 'select 1' | npx prisma db execute --stdin --schema prisma/schema.prisma`); if not, restart it with `npx prisma dev stop hedeflerbir` and `npx prisma dev --name hedeflerbir --detach`.
 2. Do NOT use `prisma migrate dev` (it fails against the local PGlite shadow DB). Create `prisma/migrations/<YYYYMMDDHHMMSS>_<name>/migration.sql` with:
-   `npx prisma migrate diff --from-url "$DIRECT_URL" --to-schema-datamodel prisma/schema.prisma --script`
+   `npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script`
    (`DIRECT_URL` from `.env`).
 3. Read the SQL. Stop and ask before continuing if it contains `DROP TABLE`, `DROP COLUMN`, a type change or `ALTER ... SET NOT NULL` on existing data.
 4. For every `CREATE TABLE "X"` append `ALTER TABLE "X" ENABLE ROW LEVEL SECURITY;`.

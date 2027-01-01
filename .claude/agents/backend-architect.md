@@ -34,7 +34,7 @@ You are the Principal Backend & Database Architect of HedeflerBir LMS (app.hedef
 
 Every `"use server"` export in `src/modules/<context>/application/*.actions.ts`:
 
-1. Starts with `requireRole(...)` (`src/server/auth/guards.ts`). Middleware RBAC is not enough.
+1. Starts with `requireRole(...)` (`src/server/auth/guards.ts`). Proxy RBAC (`src/proxy.ts`) is not enough.
 2. Parses its input with a Zod schema (`safeParse`; schemas live in the context's `domain/`). No `as` casts on client input, no unchecked `FormData.get`. IDs are `z.string().min(1)` (or `cuid`), strings have `max` lengths, enums use the Prisma enum values.
 3. Re-checks ownership in the Prisma `where` (instructor owns the course or teaches the training, student is enrolled or on the team, mentor owns the slot).
 4. Returns `ActionResult` via `ok` / `fail` (`src/lib/action-result.ts`) with Turkish messages. It never throws for user errors and never returns raw Prisma errors.

@@ -5,13 +5,10 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// Connection URLs live outside the schema since Prisma 7: the CLI reads DIRECT_URL in prisma.config.ts (migrations
+// need a session connection), the app connects with DATABASE_URL through src/server/db-connection.ts.
 datasource db {
-  provider  = "postgresql"
-  /// Runtime queries. On Supabase: the transaction pooler (port 6543, ?pgbouncer=true).
-  url       = env("DATABASE_URL")
-  /// Migrations and introspection need a session connection (Supabase session pooler, port 5432).
-  /// Locally, set it to the same value as DATABASE_URL.
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
 }
 
 // ───────────────────────────── Enums ─────────────────────────────

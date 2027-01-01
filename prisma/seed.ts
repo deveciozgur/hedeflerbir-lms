@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { PrismaClient, Role, type Prisma } from "@prisma/client";
 import { hashPassword } from "../src/server/auth/password";
+import { databaseAdapter } from "../src/server/db-connection";
 import { DEFAULT_DEMO_PASSWORD, DEMO_ACCOUNTS, demoPassword, seedRefusal } from "../src/modules/identity/domain/demo-accounts";
 import { BADGES } from "../src/modules/engagement/domain/badges";
 import { partitionConflicts } from "../src/modules/mentoring/domain/availability";
@@ -14,7 +15,7 @@ import { cellsToRanges, materializeTemplate } from "../src/modules/mentoring/dom
  * which is why the script refuses to run in production unless explicitly allowed.
  */
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: databaseAdapter() });
 
 const DAY = 24 * 60 * 60 * 1000;
 /** Local wall-clock time `days` from today, e.g. at(2, 14) = the day after tomorrow 14:00. */
