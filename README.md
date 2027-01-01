@@ -113,19 +113,21 @@ For a Docker/self-contained setup, build with `NEXT_OUTPUT=standalone` and run `
 Production holds real participants, so it should not double as the demo. A staging copy takes over both roles: trying a deploy before it reaches participants, and showing the platform to visitors.
 
 1. **Database:** create a second Supabase project (the free tier is enough) and run the migrations on it. Never point staging at the production database.
-2. **App:** add a second Node.js app in hPanel on a subdomain such as `staging.hedeflerbir.com`, linked to the same repository. Deploy a `staging` branch there (or `main`, before you deploy it to production).
+2. **App:** add a second Node.js app in hPanel on `staging.hedeflerbir.com`, linked to the same repository with the branch `staging`. hPanel builds a branch on every push to it, so production (`main`) and staging (`staging`) deploy independently.
 3. **Environment variables:** the same list as production, with their own values:
    - `AUTH_URL` is the staging address;
    - `AUTH_SECRET` and `CRON_SECRET` are new random values, never production's;
    - the database URLs point at the staging project;
    - `DEMO_LOGIN_ENABLED=true` shows the "Demo ... Doldur" (fill in demo) buttons;
    - leave `SMTP_*` unset so staging never e-mails real people;
-   - use a separate R2 bucket, or none.
+   - `UPLOADS_DIR` is its own absolute folder outside the app folder (not production's), or a separate R2 bucket;
+   - leave `RESEND_API_KEY` unset too.
 4. **Credentials on your computer:** put the staging `DATABASE_URL`, `DIRECT_URL` and `SEED_PASSWORD` in `.env.staging.local` (git-ignored, protected like the production file), then:
    ```bash
    npm run db:status:staging
    npm run db:deploy:staging
+   npm run db:check:staging  # read-only: the app's driver reaches the staging database
    npm run db:seed:staging   # demo data and accounts; safe to repeat on staging
    ```
-5. **Order of a release:** CI green on `main` → deploy to staging → click through the changed pages → deploy to production. Migrations go to staging first, then `db:deploy:prod`.
+5. **Order of a release:** push the change to `staging` → CI green and the staging build live (`/api/health` shows a new `buildId`) → click through the changed pages with the demo accounts → fast-forward `main` to the same commit (`git push origin staging:main`), which deploys production. Migrations go to staging first (`db:deploy:staging`), then `db:deploy:prod`. Staging only ever holds seeded demo data: never copy production data into it. A free Supabase project pauses after a week without use; restart it in the Supabase dashboard.
 6. **Production:** once staging serves the demo, suspend the demo accounts on production in `/admin/users` and stop running `db:seed:prod` there.
