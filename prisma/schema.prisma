@@ -116,13 +116,15 @@ model User {
   sessionVersion     Int       @default(0)
   /// Set when an admin hands out a temporary password (single create / CSV import); cleared on any password change.
   mustChangePassword Boolean   @default(false)
-  /// Last time the user ticked the KVKK açık rıza box on a login form.
-  /// Latest login's KVKK consent (every login re-confirms it).
+  /// Last login at which the user ticked the KVKK box: explicit consent up to notice version 2026-11-02, since
+  /// 2027-01-01 the "I have read the notice" acknowledgement (the column names are kept).
   kvkkConsentAt      DateTime?
-  /// KVKK_NOTICE.version of the notice agreed to at that login.
+  /// KVKK_NOTICE.version of the notice confirmed at that login.
   kvkkConsentVersion String?
-  /// First recorded consent; null for accounts that last signed in before this was tracked (8 Dec 2026).
+  /// First recorded confirmation; null for accounts that last signed in before this was tracked (8 Dec 2026).
   kvkkFirstConsentAt DateTime?
+  /// Participant's choice on the profile page: false stops e-mailed assignment reminders (in-app ones stay).
+  emailReminders     Boolean   @default(true)
   teamId             String?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
@@ -673,6 +675,8 @@ model Notification {
   body      String?
   href      String?
   readAt    DateTime?
+  /// ASSIGNMENT_DUE only: when the reminder was also e-mailed (claimed before sending, so it goes out once).
+  emailedAt DateTime?
   createdAt DateTime         @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

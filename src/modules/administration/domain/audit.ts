@@ -13,6 +13,7 @@ export const AUDIT_ACTIONS = {
   "user.activated": "Hesap etkinleştirildi",
   "user.deactivated": "Hesap askıya alındı",
   "user.password_reset_by_admin": "Yönetici geçici şifre atadı",
+  "user.email_reminders_changed": "E-posta hatırlatma tercihi değişti",
   "enrollment.removed": "Kayıt silindi",
   "curriculum.module_deleted": "Bölüm silindi",
   "curriculum.lesson_deleted": "Ders silindi",

@@ -2,6 +2,10 @@
 
 All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entries before 6 Dec 2026 are summarized from the git history by week; see `git log` for every commit.
 
+## 2027-01-02
+
+- feat: assignment due reminders can also go out by e-mail, once per reminder, from the hourly job. It ships switched off (`ASSIGNMENT_REMINDER_EMAILS` is not set): nobody is e-mailed until the KVKK question about reminder e-mails is answered. Participants get a switch on their profile, "E-posta tercihleri" (e-mail preferences): "Teslim tarihi yaklaşan ödevler için e-posta hatırlatması al" (e-mail me reminders for assignments that are due soon); the in-app reminder always stays. Database: `User.emailReminders` and `Notification.emailedAt` (migration `20270102090000_assignment_reminder_emails`, to be applied before this version is deployed).
+
 ## 2027-01-01
 
 - change(KVKK): the notice is revised (version 1 January 2027). The legal basis is the contract, and logging in no longer asks for explicit consent: the checkbox now reads "KVKK Aydınlatma Metni'ni okudum" (I have read the KVKK notice). The notice names Supabase and Hostinger, says that administrators can view messages, drops the phone number, describes the IP address as used only to limit login attempts without being recorded, states retention periods (accounts, attendance, assignments and mentoring 2 years; messages and notifications 1 year; audit log 2 years; certificates 10 years, counted from the programme's last live training, then anonymised), gives info@hedeflerbir.com for requests and says the platform is for people aged 18 and over. Everyone confirms the new version at their next login.

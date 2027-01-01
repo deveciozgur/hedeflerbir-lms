@@ -72,7 +72,7 @@ Durum tarihi: 1 Ocak 2027. Aşağıdaki "bugünkü durum" bölümü, 2 Kasım 20
 | Metne erişim | Uygulandı: ayrı KVKK sayfası ve kullanıcı menüsünde bağlantı | `/kvkk` |
 | Saklama süreleri | Karar: hesap, profil, yoklama, ödev, mentorluk 2 yıl; mesaj ve bildirim 1 yıl; denetim kaydı 2 yıl; sertifika 10 yıl. Süre programın son canlı eğitiminde başlar; süre dolunca anonimleştirme | Metnin 8. bölümü. Uygulamada yalnızca sayım yapan deneme kipi var (`retentionDryRun`); anonimleştirme kodu yazılmadı |
 | Yurt dışı aktarım mekanizması | Ertelendi (avukat) | Metnin 7. bölümü değişmedi (soru 4) |
-| Ödev hatırlatmalarının e-postayla gitmesi | Uygulama içi kalacak | Yeni dönemden önce yeniden ele alınacak (soru 10) |
+| Ödev hatırlatmalarının e-postayla gitmesi | 2 Ocak 2027: kod yazıldı, kapalı teslim edildi | Gönderim `ASSIGNMENT_REMINDER_EMAILS` ayarı açılmadan çalışmaz; katılımcı profilinden e-postayı kapatabilir. 10. sorunun yanıtından sonra açılacak; açılırsa metnin 3. bölümüne eklenip sürüm yükseltilmeli |
 
 Hâlâ avukatın yanıtını bekleyen sorular: 1 (unvan, adres, VERBİS), 3 (varsa rızaya dayalı işlemeler), 4 (yurt dışı aktarım), 6 (anonimleştirmenin yeterliliği, sertifika ve yoklama geçmişi), 10 (hatırlatma e-postaları), 12 (başvurulara yanıt araçları), 13 (yeniden onay). 2, 5, 7, 8, 9 ve 11. sorular için karar verildi; avukat bu kararları teyit etmeli.
 

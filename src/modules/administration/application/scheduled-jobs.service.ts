@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/server/db";
+import { emailDueReminders } from "@/modules/assignments/application/due-reminder-emails.service";
 import { remindDueAssignments } from "@/modules/assignments/application/due-reminders.service";
 import { awardBadgesSafely } from "@/modules/engagement/application/badges.service";
 import { topUpTemplateSlots } from "@/modules/mentoring/application/weekly-availability.service";
@@ -24,6 +25,8 @@ export interface JobResult {
 const JOBS: Record<string, () => Promise<number | void>> = {
   /** Notifications created for assignments due within 48 hours. */
   dueReminders: () => remindDueAssignments(),
+  /** Those reminders e-mailed, once each. 0 while ASSIGNMENT_REMINDER_EMAILS is not "true" (the default). */
+  dueReminderEmails: () => emailDueReminders(),
   /** Keeps mentors' weekly templates generated 28 days ahead, also when no participant browses mentors. */
   mentorSlots: () => topUpTemplateSlots(),
   /** Active participants re-synced: repairs a badge sync lost when the process restarted during `after()`. */

@@ -58,10 +58,14 @@ vi.mock("next-auth", async () => {
 });
 vi.mock("next-auth/providers/credentials", () => ({ default: (options: unknown) => options }));
 vi.mock("@/server/email", async (importOriginal) => {
-  const { sentEmails } = await import("./next");
+  const { emailFailures, sentEmails } = await import("./next");
   return {
     ...(await importOriginal<typeof Email>()),
     sendEmail: async (message: { to: string; subject: string; react?: unknown }) => {
+      if (emailFailures.remaining > 0) {
+        emailFailures.remaining--;
+        throw new Error(`SMTP server rejected the message to ${message.to}`);
+      }
       sentEmails.push({ to: message.to, subject: message.subject, react: message.react });
     },
   };

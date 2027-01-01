@@ -11,6 +11,7 @@ import { getBadgeShowcase } from "@/modules/engagement/application/badges.servic
 import { getOwnProfile } from "@/modules/identity/application/profile.queries";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { AvatarUploader } from "@/modules/identity/ui/avatar-uploader";
+import { EmailPreferences } from "@/modules/identity/ui/email-preferences";
 import { PasswordForm } from "@/modules/identity/ui/password-form";
 import { StudentProfileForm } from "@/modules/identity/ui/profile-forms";
 import { getStudentCertificates } from "@/modules/learning/application/certificate.queries";
@@ -99,7 +100,10 @@ export default async function StudentProfilePage() {
         <StudentProfileForm
           defaults={{ name: profile.name, surname: profile.surname, bio: profile.bio, goals: profile.goals, school: profile.school, department: profile.department, city: profile.city }}
         />
-        <PasswordForm />
+        <div className="flex flex-col gap-4">
+          <PasswordForm />
+          <EmailPreferences emailReminders={profile.emailReminders} />
+        </div>
       </div>
     </div>
   );

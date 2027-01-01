@@ -4,8 +4,11 @@ export const afterQueue: unknown[] = [];
 /** Request headers `next/headers` returns; set `next-action` to make a call look like a server action request. */
 export const requestHeaders = new Headers();
 
-/** E-mails the code under test sent (recipient and subject only). */
+/** E-mails the code under test sent: recipient, subject and the e-mail element (render it to read the body). */
 export const sentEmails: Array<{ to: string; subject: string; react?: unknown }> = [];
+
+/** Set `remaining` to make that many next sends fail like a provider error. */
+export const emailFailures = { remaining: 0 };
 
 /** Runs every queued `after()` callback, including ones they queue themselves, like Next.js after the response. */
 export async function flushAfter(): Promise<void> {

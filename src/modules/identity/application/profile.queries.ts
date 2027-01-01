@@ -12,6 +12,8 @@ export interface OwnProfile {
   role: Role;
   avatarUrl: string | null;
   createdAt: Date;
+  /** E-mailed assignment reminders; only participants can change it. */
+  emailReminders: boolean;
   bio: string;
   goals: string;
   school: string;
@@ -33,6 +35,7 @@ export async function getOwnProfile(userId: string): Promise<OwnProfile> {
       role: true,
       avatarUrl: true,
       createdAt: true,
+      emailReminders: true,
       profile: { select: { bio: true, goals: true, school: true, department: true, city: true, title: true, expertiseArea: true, socialLinks: true } },
     },
   });

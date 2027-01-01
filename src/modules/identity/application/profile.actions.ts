@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/server/db";
+import { recordAudit } from "@/server/audit";
 import { requireRole } from "@/server/auth/guards";
 import { getStorage } from "@/server/storage";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
@@ -26,6 +27,18 @@ export async function updateStudentProfileAction(input: unknown): Promise<Action
     data: { name, surname, profile: { upsert: { create: profile, update: profile } } },
   });
   revalidateEverywhere();
+  return ok(undefined);
+}
+
+/** The participant's own switch for e-mailed assignment reminders (profile page, "E-posta tercihleri"). */
+export async function setEmailRemindersAction(enabled: unknown): Promise<ActionResult> {
+  const user = await requireRole("STUDENT");
+  if (typeof enabled !== "boolean") return fail("Geçersiz tercih.");
+  const changed = await db.user.updateMany({ where: { id: user.id, emailReminders: !enabled }, data: { emailReminders: enabled } });
+  if (changed.count > 0) {
+    await recordAudit({ action: "user.email_reminders_changed", actorId: user.id, targetType: "User", targetId: user.id, metadata: { enabled } });
+  }
+  revalidatePath("/profile");
   return ok(undefined);
 }
 
