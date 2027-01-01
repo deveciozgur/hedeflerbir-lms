@@ -1,5 +1,5 @@
 /**
- * Content-Security-Policy. Pages get a per-request nonce from the middleware: Next.js adds it to its own scripts
+ * Content-Security-Policy. Pages get a per-request nonce from the proxy: Next.js adds it to its own scripts
  * and next-themes to its theme script, and 'strict-dynamic' lets those load the rest, so no inline script runs
  * without it. Route handlers (no HTML) keep the policy without a nonce. Styles stay 'unsafe-inline' (components
  * set inline styles). Dev also needs eval and websockets for Fast Refresh. R2 serves avatars/submissions through

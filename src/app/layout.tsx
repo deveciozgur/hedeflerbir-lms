@@ -22,7 +22,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // Set by the middleware for every page; reading it also renders every page per request, which a nonce needs.
+  // Set by the proxy for every page; reading it also renders every page per request, which a nonce needs.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     // next-themes sets the theme class on <html> from a blocking inline script before first paint

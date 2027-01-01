@@ -57,13 +57,13 @@ export const getSessionUser = async (): Promise<SessionUser | null> => {
 };
 
 /**
- * Defense in depth: middleware already gates routes, but every layout and
+ * Defense in depth: the proxy already gates routes, but every layout and
  * mutation re-checks authorization on the server.
  */
 export async function requireRole(...roles: Role[]): Promise<SessionUser> {
   const state = await getSessionState();
   if (state.status === "anonymous") redirect(PORTAL_LOGIN_PATH.student);
-  // Clear the cookie; a plain /login redirect would loop, since middleware still trusts the JWT.
+  // Clear the cookie; a plain /login redirect would loop, since the proxy still trusts the JWT.
   if (state.status === "revoked") redirect(revokedLogoutPath(state));
   if (!roles.includes(state.user.role)) redirect(homeFor(state.user.role));
   // An admin-issued password is a shared secret until it's changed: pages still render (they show the reminder

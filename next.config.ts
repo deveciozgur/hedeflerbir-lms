@@ -52,7 +52,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      // Pages get a nonce-based CSP per request from the middleware (src/lib/csp.ts); route handlers serve
+      // Pages get a nonce-based CSP per request from the proxy (src/lib/csp.ts); route handlers serve
       // JSON, files and PDFs and keep the policy without a nonce.
       { source: "/api/:path*", headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy({ dev: isDev }) }] },
     ];

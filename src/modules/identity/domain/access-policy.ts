@@ -1,7 +1,7 @@
 import { PORTAL_LOGIN_PATH, type Portal, type Role } from "./role";
 
 /**
- * Route-level RBAC. Pure function — consumed by middleware (edge) and server guards (node).
+ * Route-level RBAC. Pure function — consumed by the proxy (src/proxy.ts) and server guards (node).
  */
 
 interface AreaPolicy {

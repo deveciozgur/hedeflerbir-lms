@@ -1,6 +1,6 @@
 /**
  * Edge-safe mirror of the Prisma `Role` enum.
- * Kept framework-free so middleware and domain policies never import the Prisma client.
+ * Kept framework-free so the proxy and domain policies never import the Prisma client.
  */
 export const ROLES = ["STUDENT", "INSTRUCTOR", "MENTOR", "ADMIN"] as const;
 

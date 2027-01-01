@@ -52,6 +52,8 @@ export function PasswordForm() {
       reset(EMPTY);
       if (result.data.signedOut) {
         toast.success("Şifren güncellendi. Yeni şifrenle tekrar giriş yap.");
+        // A full navigation on purpose: /logout is a route handler that clears the rejected session cookie.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign("/logout");
         return;
       }
