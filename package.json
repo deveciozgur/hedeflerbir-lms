@@ -94,7 +94,7 @@
     "effect": "^3.22.6",
     "minimatch": "11.0.28",
     "mysql2": "^3.27.0",
-    "glob": "^15.0.17",
+    "glob": "^15.0.21",
     "unzipper": "^0.12.5",
     "postal-mime": "^4.3.1",
     "domutils": "^4.1.2",

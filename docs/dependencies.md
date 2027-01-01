@@ -20,7 +20,7 @@ The export route loads its writers (`csv`/`xlsx`/`pdf`) lazily after the auth ch
 
 - `effect`: patched 3.x (pulled in via Prisma / `@hookform/resolvers`).
 - `mysql2`: 3.27.x (GHSA-f763-mv98-7rv9; the Prisma 7 CLI bundles it for its local tooling, the app never connects to MySQL).
-- `glob`: 15.x (CVE-2026-144291 and later ones; exceljs 4.4 → archiver/rimraf still ask for glob 7; see the archiver-utils patches above).
+- `glob`: 15.0.21 or newer (CVE-2026-144291 and later ones, last GHSA-wrmj-w8jm-xw4g and GHSA-c239-qjhw-c3qg; exceljs 4.4 → archiver/rimraf still ask for glob 7; see the archiver-utils patches above).
 - `unzipper`: 0.12.5 (GHSA-2756-j7rr-9464, zip slip; exceljs 4.4 asks for 0.10 and only uses it to read workbooks, which the app never does).
 - `deepmerge-ts`: 9.x (only `@prisma/config`, a build-time tool, uses it).
 - `postal-mime`: 4.3.x (GHSA-q8wm-54mj-r36p, GHSA-jh3p-792r-98gm, GHSA-mj7g-3mmm-m3wc; resend pins 2.7.6 exactly and only uses it to parse received e-mail, which the app never does).
