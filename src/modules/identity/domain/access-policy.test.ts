@@ -34,6 +34,10 @@ describe("resolveAccess", () => {
 
   it("leaves public routes open", () => {
     expect(resolveAccess("/verify/ABC123", undefined)).toEqual({ type: "allow" });
+    // The KVKK notice: read from an invitation e-mail before the first login, and from the user menu after it.
+    expect(resolveAccess("/kvkk", undefined)).toEqual({ type: "allow" });
+    expect(resolveAccess("/kvkk", "STUDENT")).toEqual({ type: "allow" });
+    expect(resolveAccess("/kvkk", "ADMIN")).toEqual({ type: "allow" });
   });
 });
 

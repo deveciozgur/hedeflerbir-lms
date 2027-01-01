@@ -2,9 +2,9 @@
 
 This file is written in Turkish on purpose: it goes to the organisation's lawyer. It records what the application does today (checked in the code on 1 January 2027), the decisions that wait for legal advice, and the questions to ask. It is not legal advice.
 
-Durum tarihi: 1 Ocak 2027. Aydınlatma metni sürümü: 2 Kasım 2026 (`src/modules/identity/domain/kvkk.ts`, metin `src/modules/identity/ui/kvkk-notice.tsx`).
+Durum tarihi: 1 Ocak 2027. Aşağıdaki "bugünkü durum" bölümü, 2 Kasım 2026 sürümündeki metni ve o günkü uygulamayı anlatır; aynı gün alınan kararlar ve yapılan değişiklikler sondaki tablodadır. Güncel metin sürümü: 1 Ocak 2027 (`src/modules/identity/domain/kvkk.ts`, metin `src/modules/identity/domain/kvkk-notice.ts`).
 
-## Uygulamanın bugünkü durumu
+## Uygulamanın kararlardan önceki durumu (2 Kasım 2026 sürümü)
 
 ### Aydınlatma metni ve açık rıza
 
@@ -58,10 +58,22 @@ Durum tarihi: 1 Ocak 2027. Aydınlatma metni sürümü: 2 Kasım 2026 (`src/modu
 
 ## Kararlar (1 Ocak 2027)
 
-| Konu | Karar | Neden |
-| --- | --- | --- |
-| Aydınlatma metni ve rıza akışının hukuki incelemesi | Ertelendi | Veri sorumlusu bilgileri, hukuki sebep, aktarım ve rıza yapısı avukat görüşü gerektiriyor (sorular 1–4, 7–9, 11, 13). Metin değişirse `KVKK_NOTICE.version` yükseltilecek. |
-| Saklama süreleri ve otomatik silme | Ertelendi | Süreler ve silme/anonimleştirme tercihi hukuki karar (sorular 5, 6, 12). Süre belli olmadan geri dönüşsüz silme kodu yazılmayacak. |
-| Ödev hatırlatmalarının e-postayla gitmesi | Uygulama içi kalacak | Program tamamlandı, bekleyen hatırlatma yok. Yeni dönemden önce, vazgeçme seçeneğiyle birlikte yeniden ele alınacak (soru 10). |
+İlk karar aynı gün "ertelendi" olarak alınmıştı; kurum yetkilisi sonra aşağıdaki kararları verdi ve metin 1 Ocak 2027 sürümüyle güncellendi. Avukatın yanıtı farklı çıkarsa metin yeniden değişir ve sürüm bir kez daha yükselir.
 
-Avukatın yanıtları geldiğinde bu dosyadaki tablo güncellenir ve ilgili kod değişiklikleri ayrı ayrı planlanır.
+| Konu | Karar | Uygulamadaki karşılığı |
+| --- | --- | --- |
+| Hukuki sebep ve rıza | Uygulandı: hukuki sebep sözleşmenin ifası; açık rıza giriş şartı olmaktan çıktı | Giriş kutusu "KVKK Aydınlatma Metni'ni okudum" beyanı oldu; metnin 4. bölümü |
+| Hizmet sağlayıcılar | Uygulandı: Supabase ve Hostinger adıyla yazıldı | Metnin 6. bölümü |
+| Yöneticilerin mesajlara erişimi | Uygulandı: metinde açıklandı | Metnin 9. bölümü |
+| Telefon ve IP | Uygulandı: telefon çıkarıldı; IP "yalnızca giriş sınırlaması için, kaydedilmeden" | Metnin 2. bölümü |
+| Veri sorumlusu bilgileri | Kısmen: unvan şimdilik "HedeflerBir", posta adresi yazılmadı; başvuru adresi info@hedeflerbir.com | Metnin 1. ve 12. bölümleri. Tam unvan ve adres hâlâ eksik (soru 1) |
+| 18 yaş altı | Karar: katılımcıların tamamı 18 yaşını doldurmuş | Metnin 1. bölümünde "18 yaşını doldurmuş kişilere yöneliktir" |
+| Davet öncesi bilgilendirme | Uygulandı: davet e-postasında aydınlatma metni bağlantısı | `/kvkk` sayfası oturum açmadan da okunur |
+| Metne erişim | Uygulandı: ayrı KVKK sayfası ve kullanıcı menüsünde bağlantı | `/kvkk` |
+| Saklama süreleri | Karar: hesap, profil, yoklama, ödev, mentorluk 2 yıl; mesaj ve bildirim 1 yıl; denetim kaydı 2 yıl; sertifika 10 yıl. Süre programın son canlı eğitiminde başlar; süre dolunca anonimleştirme | Metnin 8. bölümü. Uygulamada yalnızca sayım yapan deneme kipi var (`retentionDryRun`); anonimleştirme kodu yazılmadı |
+| Yurt dışı aktarım mekanizması | Ertelendi (avukat) | Metnin 7. bölümü değişmedi (soru 4) |
+| Ödev hatırlatmalarının e-postayla gitmesi | Uygulama içi kalacak | Yeni dönemden önce yeniden ele alınacak (soru 10) |
+
+Hâlâ avukatın yanıtını bekleyen sorular: 1 (unvan, adres, VERBİS), 3 (varsa rızaya dayalı işlemeler), 4 (yurt dışı aktarım), 6 (anonimleştirmenin yeterliliği, sertifika ve yoklama geçmişi), 10 (hatırlatma e-postaları), 12 (başvurulara yanıt araçları), 13 (yeniden onay). 2, 5, 7, 8, 9 ve 11. sorular için karar verildi; avukat bu kararları teyit etmeli.
+
+Saklama kuralının kapsamı: "hesap ve profil" katılımcı hesaplarını kapsar; eğitmen, mentor ve yönetici hesapları bu kuralın dışındadır. Mesaj, bildirim ve denetim kayıtlarında, program bittikten sonra oluşan bir kayıt kendi tarihi üzerinden süreyi doldurunca sayılır.

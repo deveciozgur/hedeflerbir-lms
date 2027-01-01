@@ -4,6 +4,9 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2027-01-01
 
+- change(KVKK): the notice is revised (version 1 January 2027). The legal basis is the contract, and logging in no longer asks for explicit consent: the checkbox now reads "KVKK Aydınlatma Metni'ni okudum" (I have read the KVKK notice). The notice names Supabase and Hostinger, says that administrators can view messages, drops the phone number, describes the IP address as used only to limit login attempts without being recorded, states retention periods (accounts, attendance, assignments and mentoring 2 years; messages and notifications 1 year; audit log 2 years; certificates 10 years, counted from the programme's last live training, then anonymised), gives info@hedeflerbir.com for requests and says the platform is for people aged 18 and over. Everyone confirms the new version at their next login.
+- feat(KVKK): the notice has its own page, `/kvkk`, linked from the user menu ("KVKK Aydınlatma Metni") and readable without signing in; invitation e-mails link to it.
+- feat(KVKK): a retention dry run (`retentionDryRun` among the hourly jobs) counts the rows past their period. It only counts: nothing is deleted or anonymised.
 - chore: a `staging` branch for the staging site (`staging.hedeflerbir.com`): CI runs on it too, and the README describes the release order (staging first, then `main`).
 - fix(deps): `glob` 15.0.21 through `overrides` (GHSA-wrmj-w8jm-xw4g, GHSA-c239-qjhw-c3qg, both low, listed by hPanel's scanner). The app never loads glob at run time.
 - chore(deps): Next.js 16.5 and React 19.3. `src/middleware.ts` is now `src/proxy.ts` (same RBAC redirects and per-request CSP nonce, on the Node.js runtime); production builds keep webpack (`next build --webpack`) with one worker for Hostinger's process limit; ESLint uses eslint-config-next's flat configs directly.

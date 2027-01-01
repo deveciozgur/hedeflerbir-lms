@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/server/db";
 import { recordAudit } from "@/server/audit";
 import { mapPool, retry } from "@/lib/concurrency";
+import { KVKK_PAGE_PATH } from "@/modules/identity/domain/kvkk";
 import { maskEmail } from "@/modules/identity/domain/login-throttle";
 import { generateToken } from "@/server/auth/tokens";
 import { appUrl, sendEmail } from "@/server/email";
@@ -40,6 +41,10 @@ export function sendAccountInviteEmail(to: Invitee, link: string) {
         intro={`HedeflerBir LMS'te senin için bir hesap oluşturuldu. Aşağıdaki butonla şifreni belirleyip giriş yapabilirsin. Bağlantı ${INVITE_TOKEN_TTL_HOURS} saat geçerlidir ve yalnızca bir kez kullanılabilir.`}
         details={[{ label: "E-posta", value: to.email }]}
         cta={{ label: "Şifremi belirle", href: link }}
+        footnote={{
+          text: "Hesabın oluşturulurken adın, soyadın ve e-posta adresin kaydedildi. Kişisel verilerinin nasıl işlendiğini buradan okuyabilirsin:",
+          link: { label: "KVKK Aydınlatma Metni", href: appUrl(KVKK_PAGE_PATH) },
+        }}
       />
     ),
   });

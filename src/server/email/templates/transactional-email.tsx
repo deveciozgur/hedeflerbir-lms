@@ -6,6 +6,7 @@ import {
   Heading,
   Hr,
   Html,
+  Link,
   Preview,
   Section,
   Text,
@@ -18,12 +19,14 @@ export interface TransactionalEmailProps {
   intro: string;
   details: ReadonlyArray<{ label: string; value: string }>;
   cta?: { label: string; href: string };
+  /** A small line under the button, e.g. where to read the KVKK notice. */
+  footnote?: { text: string; link: { label: string; href: string } };
 }
 
 const colors = { text: "#18181b", muted: "#71717a", border: "#e4e4e7", brand: "#008374", surface: "#fafafa" };
 
 /** Shared corporate layout for every transactional e-mail. */
-export function TransactionalEmail({ preview, heading, greeting, intro, details, cta }: TransactionalEmailProps) {
+export function TransactionalEmail({ preview, heading, greeting, intro, details, cta, footnote }: TransactionalEmailProps) {
   return (
     <Html lang="tr">
       <Head />
@@ -53,6 +56,15 @@ export function TransactionalEmail({ preview, heading, greeting, intro, details,
             >
               {cta.label}
             </Button>
+          ) : null}
+
+          {footnote ? (
+            <Text style={{ fontSize: 12, lineHeight: "18px", color: colors.muted, margin: "20px 0 0" }}>
+              {footnote.text}{" "}
+              <Link href={footnote.link.href} style={{ color: colors.brand }}>
+                {footnote.link.label}
+              </Link>
+            </Text>
           ) : null}
 
           <Hr style={{ borderColor: colors.border, margin: "32px 0 16px" }} />

@@ -94,9 +94,9 @@ export function LoginForm({ portal, callbackUrl, demoAccounts = [] }: LoginFormP
           />
           {/* The dialog trigger sits outside the <label> so opening the text doesn't toggle the box. */}
           <p className="text-xs leading-relaxed text-muted-foreground">
-            <KvkkDialogLink />{" "}
+            <KvkkDialogLink />
             <label htmlFor="kvkkConsent" className="cursor-pointer">
-              metnini okudum; kişisel verilerimin bu metin kapsamında işlenmesine açık rıza veriyorum.
+              &apos;ni okudum.
             </label>
           </p>
         </div>

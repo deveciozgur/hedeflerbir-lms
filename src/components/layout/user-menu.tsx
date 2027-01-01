@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { LifeBuoy, LogOut, UserRound } from "lucide-react";
+import { LifeBuoy, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SupportDialog } from "@/modules/administration/ui/support-dialog";
 import { signOutAction } from "@/modules/identity/application/auth.actions";
+import { KVKK_PAGE_PATH } from "@/modules/identity/domain/kvkk";
 import { ROLE_LABELS, type Role } from "@/modules/identity/domain/role";
 import { cn, focusRing, initials } from "@/lib/utils";
 
@@ -76,6 +77,11 @@ export function UserMenu({ name, surname, email, role, avatarUrl, profileHref }:
             <LifeBuoy /> Destek talebi
           </DropdownMenuItem>
         ) : null}
+        <DropdownMenuItem asChild>
+          <Link href={KVKK_PAGE_PATH}>
+            <ShieldCheck /> KVKK Aydınlatma Metni
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => void signOutAction()}>
           <LogOut /> Çıkış yap
         </DropdownMenuItem>

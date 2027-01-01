@@ -5,7 +5,7 @@ export const afterQueue: unknown[] = [];
 export const requestHeaders = new Headers();
 
 /** E-mails the code under test sent (recipient and subject only). */
-export const sentEmails: Array<{ to: string; subject: string }> = [];
+export const sentEmails: Array<{ to: string; subject: string; react?: unknown }> = [];
 
 /** Runs every queued `after()` callback, including ones they queue themselves, like Next.js after the response. */
 export async function flushAfter(): Promise<void> {

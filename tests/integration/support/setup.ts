@@ -61,8 +61,8 @@ vi.mock("@/server/email", async (importOriginal) => {
   const { sentEmails } = await import("./next");
   return {
     ...(await importOriginal<typeof Email>()),
-    sendEmail: async (message: { to: string; subject: string }) => {
-      sentEmails.push({ to: message.to, subject: message.subject });
+    sendEmail: async (message: { to: string; subject: string; react?: unknown }) => {
+      sentEmails.push({ to: message.to, subject: message.subject, react: message.react });
     },
   };
 });

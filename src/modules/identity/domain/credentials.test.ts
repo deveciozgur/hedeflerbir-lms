@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { credentialsSchema, loginSchema } from "./credentials";
+import { KVKK_UNREAD_MESSAGE, credentialsSchema, loginSchema } from "./credentials";
 
 describe("credentialsSchema", () => {
   it("trims and lower-cases the e-mail before validating it (mobile keyboards add a trailing space)", () => {
@@ -12,8 +12,12 @@ describe("credentialsSchema", () => {
     expect(parsed.error?.issues[0]?.message).toBe("Geçerli bir e-posta adresi girin.");
   });
 
-  it("requires the KVKK consent on the login form", () => {
-    expect(loginSchema.safeParse({ email: "a@ornek.com", password: "12345678", kvkkConsent: false }).success).toBe(false);
+  it("requires the 'I have read the KVKK notice' box on the login form, without asking for consent", () => {
+    const unticked = loginSchema.safeParse({ email: "a@ornek.com", password: "12345678", kvkkConsent: false });
+    expect(unticked.success).toBe(false);
+    expect(unticked.error?.issues[0]?.message).toBe(KVKK_UNREAD_MESSAGE);
+    expect(KVKK_UNREAD_MESSAGE).toContain("okuduğunu");
+    expect(KVKK_UNREAD_MESSAGE.toLocaleLowerCase("tr")).not.toContain("rıza");
     expect(loginSchema.safeParse({ email: "a@ornek.com", password: "12345678", kvkkConsent: true }).success).toBe(true);
   });
 });

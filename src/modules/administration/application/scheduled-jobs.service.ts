@@ -3,6 +3,7 @@ import { db } from "@/server/db";
 import { remindDueAssignments } from "@/modules/assignments/application/due-reminders.service";
 import { awardBadgesSafely } from "@/modules/engagement/application/badges.service";
 import { topUpTemplateSlots } from "@/modules/mentoring/application/weekly-availability.service";
+import { buildRetentionReport } from "./retention-report.service";
 
 /** Reset and invite links are kept a day past their expiry (support questions), then deleted. */
 const RESET_TOKEN_GRACE_MS = 24 * 60 * 60 * 1000;
@@ -34,6 +35,8 @@ const JOBS: Record<string, () => Promise<number | void>> = {
   /** Expired password reset and invitation links deleted. */
   resetTokens: async () =>
     (await db.passwordResetToken.deleteMany({ where: { expiresAt: { lt: new Date(Date.now() - RESET_TOKEN_GRACE_MS) } } })).count,
+  /** Dry run: rows past their KVKK retention period, counted only. Nothing is deleted or anonymised. */
+  retentionDryRun: async () => (await buildRetentionReport()).dueTotal,
 };
 
 export async function runScheduledJobs(): Promise<JobResult[]> {
