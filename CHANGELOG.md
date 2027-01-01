@@ -5,7 +5,7 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 ## 2027-01-01
 
 - chore(deps): Next.js 16.5 and React 19.3. `src/middleware.ts` is now `src/proxy.ts` (same RBAC redirects and per-request CSP nonce, on the Node.js runtime); production builds keep webpack (`next build --webpack`) with one worker for Hostinger's process limit; ESLint uses eslint-config-next's flat configs directly.
-- chore(deps): Prisma 7.10. Queries go through the node-postgres driver adapter instead of the Rust engine (`src/server/db-connection.ts`; the existing `DATABASE_URL` parameters such as `connection_limit` keep their meaning, and remote databases are reached over TLS). `prisma.config.ts` replaces the datasource URLs in `schema.prisma` and the seed entry in `package.json`; `prisma migrate diff` now takes `--from-config-datasource`. Node.js 20.19 or newer is required. Nothing changes for users.
+- chore(deps): Prisma 7.10. Queries go through the node-postgres driver adapter instead of the Rust engine (`src/server/db-connection.ts`; the existing `DATABASE_URL` parameters such as `connection_limit` keep their meaning, and remote databases are reached over TLS). `prisma.config.ts` replaces the datasource URLs in `schema.prisma` and the seed entry in `package.json`; `prisma migrate diff` now takes `--from-config-datasource`. Node.js 20.19 or newer is required. Nothing changes for users. `npm run db:check:prod` (read-only, `scripts/db-check.ts`) checks that the new driver reaches the production database.
 - docs: the calendar 404, forwarded-host, upload sandbox header and certificate caching notes were added to this file and CLAUDE.md.
 
 ## 2026-12-31

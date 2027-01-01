@@ -23,9 +23,11 @@
     "db:status:prod": "dotenv -e .env.hostinger.local --no-expand -- prisma migrate status",
     "db:deploy:prod": "dotenv -e .env.hostinger.local --no-expand -- prisma migrate deploy",
     "db:seed:prod": "dotenv -e .env.hostinger.local --no-expand -v SEED_ALLOW_PRODUCTION=true -- prisma db seed",
+    "db:check:prod": "dotenv -e .env.hostinger.local --no-expand -- tsx scripts/db-check.ts",
     "db:status:staging": "dotenv -e .env.staging.local --no-expand -- prisma migrate status",
     "db:deploy:staging": "dotenv -e .env.staging.local --no-expand -- prisma migrate deploy",
     "db:seed:staging": "dotenv -e .env.staging.local --no-expand -v SEED_ALLOW_PRODUCTION=true -- prisma db seed",
+    "db:check:staging": "dotenv -e .env.staging.local --no-expand -- tsx scripts/db-check.ts",
     "preflight": "prisma validate && npm run typecheck && npm run lint && npm test && npm run build",
     "postinstall": "prisma generate && patch-package",
     "test:integration": "vitest run --config vitest.integration.config.ts"
