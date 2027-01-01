@@ -20,12 +20,12 @@ Durum tarihi: 1 Ocak 2027. Aşağıdaki "bugünkü durum" bölümü, 2 Kasım 20
 
 ### Verinin bulunduğu yerler
 
-- Veritabanı: Supabase (PostgreSQL).
+- Veritabanı: Supabase (PostgreSQL). Proje Supabase'in `eu-west-1` bölgesinde, yani İrlanda'da barındırılıyor (2 Ocak 2027'de Supabase panelinden teyit edildi). Kişisel verilerin tamamı bu veritabanında tutulduğu için veri fiilen yurt dışında saklanıyor.
 - Uygulama ve yüklenen dosyalar: Hostinger.
 - E-posta: kurumun kendi posta kutusu üzerinden Hostinger SMTP.
 - Ders videoları YouTube ya da Vimeo'dan gömülebiliyor; izleyen kişinin tarayıcısı bu sitelere bağlanıyor.
 - Analitik, reklam ya da hata izleme servisi yok.
-- Sunucuların hangi ülkede olduğu kod üzerinden doğrulanamadı; sağlayıcı panellerinden teyit edilmeli.
+- Hostinger sunucularının (uygulama, yüklenen dosyalar, e-posta) hangi ülkede olduğu henüz teyit edilmedi; Hostinger panelinden bakılmalı.
 
 ### Saklama ve silme
 
@@ -45,7 +45,7 @@ Durum tarihi: 1 Ocak 2027. Aşağıdaki "bugünkü durum" bölümü, 2 Kasım 20
 1. Veri sorumlusu olarak hangi tüzel kişi, hangi adres ve hangi başvuru kanalıyla (e-posta, KEP, posta) yazılmalı? VERBİS kaydı gerekiyor mu?
 2. Platforma giriş için açık rıza şartı geçerli mi? İşleme, sözleşmenin ifası ya da meşru menfaat gibi başka bir hukuki sebebe mi dayandırılmalı? Aydınlatma ile açık rıza ayrı adımlara bölünmeli mi?
 3. Açık rızaya dayanılan işlemeler için rızayı geri alma yolu nasıl sunulmalı ve geri alınınca hesaba ne olmalı?
-4. Supabase, Hostinger ve e-posta sağlayıcısı metinde adıyla yazılmalı mı? Sunucular yurt dışındaysa 9. madde kapsamında hangi mekanizma (standart sözleşme, açık rıza, bildirim) gerekir?
+4. Supabase, Hostinger ve e-posta sağlayıcısı metinde adıyla yazılmalı mı? Veritabanı İrlanda'da (Supabase, `eu-west-1`) olduğuna göre 9. madde kapsamında hangi mekanizma (standart sözleşme, açık rıza, bildirim) gerekir? Supabase ile imzalanması gereken bir veri işleme sözleşmesi var mı? Metnin 7. bölümündeki "söz konusu olabilir" ifadesi, aktarımın fiilen yapıldığını söyleyecek biçimde değiştirilmeli mi?
 5. Şu veri grupları için saklama süreleri ne olmalı ve süre hangi olaydan başlar (program bitişi, hesabın kapanması, son giriş): hesap ve profil, yoklama, ödev teslimleri ve dosyaları, mesajlar, bildirimler, mentorluk seansları, sertifikalar, denetim kayıtları?
 6. Süre dolduğunda anonimleştirme yeterli mi, yoksa silme mi gerekir? Sertifika doğrulama ve yoklama geçmişi, kişi silme talep etse de saklanabilir mi?
 7. Yöneticilerin katılımcı mesajlarını görebilmesi hangi hukuki sebebe dayanır ve metinde nasıl açıklanmalı?
@@ -71,7 +71,7 @@ Durum tarihi: 1 Ocak 2027. Aşağıdaki "bugünkü durum" bölümü, 2 Kasım 20
 | Davet öncesi bilgilendirme | Uygulandı: davet e-postasında aydınlatma metni bağlantısı | `/kvkk` sayfası oturum açmadan da okunur |
 | Metne erişim | Uygulandı: ayrı KVKK sayfası ve kullanıcı menüsünde bağlantı | `/kvkk` |
 | Saklama süreleri | Karar: hesap, profil, yoklama, ödev, mentorluk 2 yıl; mesaj ve bildirim 1 yıl; denetim kaydı 2 yıl; sertifika 10 yıl. Süre programın son canlı eğitiminde başlar; süre dolunca anonimleştirme | Metnin 8. bölümü. Uygulamada yalnızca sayım yapan deneme kipi var (`retentionDryRun`); anonimleştirme kodu yazılmadı |
-| Yurt dışı aktarım mekanizması | Ertelendi (avukat) | Metnin 7. bölümü değişmedi (soru 4) |
+| Yurt dışı aktarım mekanizması | Ertelendi (avukat) | Veritabanının İrlanda'da olduğu 2 Ocak 2027'de teyit edildi. Metnin 7. bölümü değişmedi ve aktarımı hâlâ olasılık olarak anlatıyor (soru 4) |
 | Ödev hatırlatmalarının e-postayla gitmesi | 2 Ocak 2027: kod yazıldı, kapalı teslim edildi | Gönderim `ASSIGNMENT_REMINDER_EMAILS` ayarı açılmadan çalışmaz; katılımcı profilinden e-postayı kapatabilir. 10. sorunun yanıtından sonra açılacak; açılırsa metnin 3. bölümüne eklenip sürüm yükseltilmeli |
 
 Hâlâ avukatın yanıtını bekleyen sorular: 1 (unvan, adres, VERBİS), 3 (varsa rızaya dayalı işlemeler), 4 (yurt dışı aktarım), 6 (anonimleştirmenin yeterliliği, sertifika ve yoklama geçmişi), 10 (hatırlatma e-postaları), 12 (başvurulara yanıt araçları), 13 (yeniden onay). 2, 5, 7, 8, 9 ve 11. sorular için karar verildi; avukat bu kararları teyit etmeli.
