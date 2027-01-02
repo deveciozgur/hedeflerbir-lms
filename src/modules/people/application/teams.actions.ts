@@ -137,7 +137,7 @@ export async function setBadgeAction(input: unknown): Promise<ActionResult> {
   const admin = await requireRole("ADMIN");
   const parsed = z.object({ userId: z.string().min(1), code: z.string().min(1), awarded: z.boolean() }).safeParse(input);
   if (!parsed.success || !badgeByCode(parsed.data.code)) return fail("Geçersiz rozet.");
-  const user = await db.user.findFirst({ where: { id: parsed.data.userId, role: "STUDENT" }, select: { id: true } });
+  const user = await db.user.findFirst({ where: { id: parsed.data.userId, role: "STUDENT", erasedAt: null }, select: { id: true } });
   if (!user) return fail("Katılımcı bulunamadı.");
 
   await setBadge(user.id, parsed.data.code, parsed.data.awarded);

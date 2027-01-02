@@ -119,9 +119,9 @@ export interface AdminParticipant extends PersonRecord {
   badgeCodes: string[];
 }
 
-/** /admin/participants: one page of active participants with `?q=` search (name, surname, e-mail, school). */
-export async function listParticipantsForAdmin(query: ListQuery): Promise<Paged<AdminParticipant>> {
-  const where: Prisma.UserWhereInput = { role: "STUDENT", isActive: true, ...personSearchWhere(query.q, { email: true }) };
+/** /admin/participants: one page of active (or suspended) participants with `?q=` search (name, surname, e-mail, school). */
+export async function listParticipantsForAdmin(query: ListQuery, { active }: { active: boolean }): Promise<Paged<AdminParticipant>> {
+  const where: Prisma.UserWhereInput = { role: "STUDENT", isActive: active, erasedAt: null, ...personSearchWhere(query.q, { email: true }) };
   return pageOf(where, query, (skip, take) => adminParticipantPage(where, skip, take));
 }
 

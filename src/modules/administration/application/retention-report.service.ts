@@ -51,7 +51,7 @@ export async function buildRetentionReport(now: Date = new Date()): Promise<Rete
 
   const [account, attendance, assignments, mentoring, messages, notifications, audit, certificates, oldMessages, oldNotifications, oldAudit] =
     await Promise.all([
-      db.user.count({ where: { role: "STUDENT" } }),
+      db.user.count({ where: { role: "STUDENT", erasedAt: null } }),
       db.sessionAttendance.count(),
       db.submission.count(),
       db.appointment.count(),

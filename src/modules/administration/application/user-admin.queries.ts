@@ -24,6 +24,7 @@ const PAGE_SIZE = 200;
 export async function listUsers({ q, role }: UserFilters): Promise<{ users: AdminUserRow[]; counts: Record<Role, number> }> {
   const term = q?.trim();
   const where: Prisma.UserWhereInput = {
+    erasedAt: null, // an erased row names no one; it only keeps counts right
     ...(isRole(role) ? { role } : {}),
     ...(term
       ? {
@@ -43,7 +44,7 @@ export async function listUsers({ q, role }: UserFilters): Promise<{ users: Admi
       take: PAGE_SIZE,
       select: { id: true, name: true, surname: true, email: true, role: true, avatarUrl: true, isActive: true, createdAt: true },
     }),
-    db.user.groupBy({ by: ["role"], _count: { _all: true } }),
+    db.user.groupBy({ by: ["role"], where: { erasedAt: null }, _count: { _all: true } }),
   ]);
 
   const counts = { STUDENT: 0, INSTRUCTOR: 0, MENTOR: 0, ADMIN: 0 } satisfies Record<Role, number>;

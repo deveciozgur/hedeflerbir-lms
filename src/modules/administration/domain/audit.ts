@@ -14,6 +14,8 @@ export const AUDIT_ACTIONS = {
   "user.deactivated": "Hesap askıya alındı",
   "user.password_reset_by_admin": "Yönetici geçici şifre atadı",
   "user.email_reminders_changed": "E-posta hatırlatma tercihi değişti",
+  "user.data_downloaded": "Kişinin verisi indirildi",
+  "user.data_erased": "Kişinin verisi silindi",
   "enrollment.removed": "Kayıt silindi",
   "curriculum.module_deleted": "Bölüm silindi",
   "curriculum.lesson_deleted": "Ders silindi",
@@ -57,7 +59,7 @@ export type AuditFilter = (typeof AUDIT_FILTERS)[number]["value"];
 /** Trainings, roll calls and grading: what completion %, badges and reports are built on. */
 export const LEARNING_ACTIONS: AuditAction[] = ["training.created", "training.updated", "training.deleted", "attendance.saved", "assignment.created", "assignment.updated", "assignment.deleted", "submission.graded", "announcement.published"];
 
-export const DELETION_ACTIONS: AuditAction[] = ["enrollment.removed", "curriculum.module_deleted", "curriculum.lesson_deleted", "training.deleted", "assignment.deleted"];
+export const DELETION_ACTIONS: AuditAction[] = ["user.data_erased", "enrollment.removed", "curriculum.module_deleted", "curriculum.lesson_deleted", "training.deleted", "assignment.deleted"];
 
 /** Severity drives the row badge colour. */
 export function auditTone(action: string): "destructive" | "warning" | "success" | "outline" {

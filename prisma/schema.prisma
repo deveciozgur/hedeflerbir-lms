@@ -125,6 +125,8 @@ model User {
   kvkkFirstConsentAt DateTime?
   /// Participant's choice on the profile page: false stops e-mailed assignment reminders (in-app ones stay).
   emailReminders     Boolean   @default(true)
+  /// Set when an admin erased this person's data on request: the row no longer names anyone and can't be reactivated.
+  erasedAt           DateTime?
   teamId             String?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt

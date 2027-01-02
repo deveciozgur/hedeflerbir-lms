@@ -31,7 +31,7 @@ type Tx = Prisma.TransactionClient;
 const activeAdminCount = (tx: Tx) => tx.user.count({ where: { role: "ADMIN", isActive: true } });
 
 const loadTarget = (tx: Tx, userId: string) =>
-  tx.user.findUnique({ where: { id: userId }, select: { id: true, role: true, isActive: true, teamId: true } });
+  tx.user.findUnique({ where: { id: userId }, select: { id: true, role: true, isActive: true, teamId: true, erasedAt: true } });
 
 /** Thrown inside an account-change transaction to roll it back and answer the admin with `message`. */
 class AccountChangeRefused extends Error {}
@@ -47,6 +47,7 @@ async function withAdminLock<T>(userId: string, change: (tx: Tx, target: NonNull
       await lockKeys(tx, "admins");
       const target = await loadTarget(tx, userId);
       if (!target) throw new AccountChangeRefused("Kullanıcı bulunamadı.");
+      if (target.erasedAt) throw new AccountChangeRefused("Bu kişinin verisi silindi; hesap yeniden kullanılamaz.");
       return { ok: true as const, value: await change(tx, target) };
     });
   } catch (error) {
@@ -189,7 +190,7 @@ export async function resetUserPasswordAction(input: unknown): Promise<ActionRes
   const parsed = adminPasswordResetSchema.safeParse(input);
   if (!parsed.success) return fail("Lütfen alanları kontrol edin.", z.flattenError(parsed.error).fieldErrors);
 
-  const target = await db.user.findUnique({ where: { id: parsed.data.userId }, select: { id: true, email: true } });
+  const target = await db.user.findFirst({ where: { id: parsed.data.userId, erasedAt: null }, select: { id: true, email: true } });
   if (!target) return fail("Kullanıcı bulunamadı.");
   if (target.id === admin.id) return fail("Kendi şifreni Profil sayfasından değiştirebilirsin.");
 

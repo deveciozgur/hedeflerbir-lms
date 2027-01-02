@@ -123,8 +123,8 @@ export async function getProgramOverview(now: Date = new Date()): Promise<Progra
     db.team.count({ where: { createdAt: { gte: weekAgo } } }),
     db.courseSession.count({ where: { ...live, scheduleDate: { gte: weekAgo, lt: now } } }),
     db.appointment.count({ where: { status: { in: ["CONFIRMED", "COMPLETED"] }, approvedAt: { gte: weekAgo } } }),
-    db.user.findMany({ where: { isActive: false }, orderBy: { updatedAt: "desc" }, take: 3, select: { id: true, name: true, surname: true, email: true } }),
-    db.user.count({ where: { isActive: false } }),
+    db.user.findMany({ where: { isActive: false, erasedAt: null }, orderBy: { updatedAt: "desc" }, take: 3, select: { id: true, name: true, surname: true, email: true } }),
+    db.user.count({ where: { isActive: false, erasedAt: null } }),
   ]);
 
   const items: WeekItem[] = [

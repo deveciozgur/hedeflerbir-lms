@@ -28,7 +28,7 @@ async function participantRows(f: ExportFilters): Promise<Rows> {
   const assignmentScope = { assignment: { course: published, ...inCourse } };
 
   const students = await db.user.findMany({
-    where: { role: "STUDENT", ...(f.courseId ? { enrollments: { some: inCourse } } : {}) },
+    where: { role: "STUDENT", erasedAt: null, ...(f.courseId ? { enrollments: { some: inCourse } } : {}) },
     orderBy: [{ name: "asc" }, { surname: "asc" }],
     select: {
       name: true,
@@ -58,7 +58,7 @@ async function participantRows(f: ExportFilters): Promise<Rows> {
 
 async function demographicRows(f: ExportFilters): Promise<Rows> {
   const students = await db.user.findMany({
-    where: { role: "STUDENT", ...(f.courseId ? { enrollments: { some: { courseId: f.courseId } } } : {}) },
+    where: { role: "STUDENT", erasedAt: null, ...(f.courseId ? { enrollments: { some: { courseId: f.courseId } } } : {}) },
     orderBy: [{ name: "asc" }, { surname: "asc" }],
     select: {
       name: true,

@@ -51,6 +51,12 @@ export class S3FileStorage implements FileStorage {
     return new Response(null, { status: 302, headers: { Location: url, "Cache-Control": cache } });
   }
 
+  async read(key: string): Promise<Uint8Array> {
+    const { Body } = await this.client.send(new GetObjectCommand({ Bucket: this.config.bucket, Key: key }));
+    if (!Body) throw new Error("empty object body");
+    return Body.transformToByteArray();
+  }
+
   async delete(key: string): Promise<void> {
     await this.client.send(new DeleteObjectCommand({ Bucket: this.config.bucket, Key: key }));
   }

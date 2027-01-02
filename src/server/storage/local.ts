@@ -42,6 +42,10 @@ export class LocalFileStorage implements FileStorage {
     return new Response(new Uint8Array(data), { headers });
   }
 
+  async read(key: string): Promise<Uint8Array> {
+    return readFile(this.pathFor(key));
+  }
+
   async delete(key: string): Promise<void> {
     await rm(this.pathFor(key), { force: true });
   }

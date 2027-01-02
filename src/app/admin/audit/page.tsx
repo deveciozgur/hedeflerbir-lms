@@ -39,6 +39,10 @@ function describe(action: string, metadata: Record<string, unknown>): string | n
       return team || null;
     case "user.created":
       return [str("email"), str("role")].filter(Boolean).join(" · ") || null;
+    case "user.data_downloaded":
+      return `${str("files") ?? 0} dosya`;
+    case "user.data_erased":
+      return `${str("files") ?? 0} dosya, ${str("messages") ?? 0} mesaj silindi`;
     case "user.invite_email_failed":
       return [str("email"), str("reason")].filter(Boolean).join(" · ") || null;
     case "user.imported":

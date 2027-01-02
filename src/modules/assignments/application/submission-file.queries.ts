@@ -25,5 +25,6 @@ export async function submissionFileFor(viewer: Pick<SessionUser, "id" | "role">
       ownsCourse(submission.assignment.course, viewer.id) ||
       // The instructor giving the training the assignment belongs to.
       submission.assignment.session?.instructorId === viewer.id);
-  return allowed ? { fileUrl: submission.fileUrl, fileName: submission.fileName } : null;
+  // An erased participant's graded submission keeps its score but has no file.
+  return allowed && submission.fileUrl ? { fileUrl: submission.fileUrl, fileName: submission.fileName } : null;
 }
