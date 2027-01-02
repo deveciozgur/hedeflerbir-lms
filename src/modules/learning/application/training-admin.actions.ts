@@ -78,6 +78,9 @@ export async function updateTrainingAction(sessionId: unknown, input: unknown): 
   return ok(undefined);
 }
 
+/** Rolls the delete transaction back when history appeared in between. */
+class TrainingHasHistory extends Error {}
+
 export async function deleteTrainingAction(sessionId: unknown): Promise<ActionResult> {
   const admin = await requireRole("ADMIN");
   const training = await db.courseSession.findUnique({
@@ -87,30 +90,33 @@ export async function deleteTrainingAction(sessionId: unknown): Promise<ActionRe
       title: true,
       courseId: true,
       _count: { select: { attendances: true } },
-      assignments: { select: { _count: { select: { submissions: true } } } },
+      assignments: { select: { id: true, _count: { select: { submissions: true } } } },
     },
   });
   if (!training) return fail("Eğitim bulunamadı.");
 
-  // Deleting would cascade the roll call away (attendance %, reports and badges lose their basis) and unlink the
-  // assignment, which cuts the training's instructor off from grading. Only trainings without history can go.
+  // Deleting would cascade the roll call away: attendance %, reports and badges lose their basis. Only trainings
+  // without history can go. Their assignments go too: unlinked ones would stay open with nobody able to grade them.
   const submissions = training.assignments.reduce((sum, a) => sum + a._count.submissions, 0);
   if (training._count.attendances > 0 || submissions > 0) {
     return fail("Bu eğitimin yoklaması ya da ödev teslimleri var; silinirse katılım ve not geçmişi kaybolur. Tarihini veya bilgilerini düzenleyebilirsin.");
   }
 
-  // Conditional delete: a roll call or submission saved since the check keeps the training (Restrict backs it up).
+  // Conditional deletes: a roll call or submission saved since the check keeps the training (Restrict backs it up)
+  // and rolls the assignment delete back.
   const historyFail = () => fail("Bu eğitimin yoklaması ya da ödev teslimleri var; silinirse katılım ve not geçmişi kaybolur. Tarihini veya bilgilerini düzenleyebilirsin.");
   try {
-    const { count } = await db.courseSession.deleteMany({
-      where: { id: training.id, attendances: { none: {} }, assignments: { none: { submissions: { some: {} } } } },
+    await db.$transaction(async (tx) => {
+      await tx.assignment.deleteMany({ where: { sessionId: training.id, submissions: { none: {} } } });
+      const { count } = await tx.courseSession.deleteMany({ where: { id: training.id, attendances: { none: {} }, assignments: { none: {} } } });
+      if (count === 0) throw new TrainingHasHistory();
+      await tx.notification.deleteMany({ where: { href: { in: training.assignments.map((a) => `/assignments/${a.id}`) } } });
     });
-    if (count === 0) return historyFail();
   } catch (error) {
-    if (isRestrictViolation(error)) return historyFail();
+    if (error instanceof TrainingHasHistory || isRestrictViolation(error)) return historyFail();
     throw error;
   }
-  await recordAudit({ action: "training.deleted", actorId: admin.id, targetType: "course", targetId: training.courseId, metadata: { title: training.title } });
+  await recordAudit({ action: "training.deleted", actorId: admin.id, targetType: "course", targetId: training.courseId, metadata: { title: training.title, assignments: training.assignments.length } });
   revalidateTrainings();
   return ok(undefined);
 }

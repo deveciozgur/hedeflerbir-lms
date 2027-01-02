@@ -5,7 +5,6 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { db } from "@/server/db";
-import { participantEnrollmentWhere, ownedCourseWhere } from "@/modules/learning/domain/program";
 import { requireRole } from "@/server/auth/guards";
 import { recordAudit } from "@/server/audit";
 import { getStorage } from "@/server/storage";
@@ -14,7 +13,8 @@ import { RATE_LIMITED_MESSAGE, rateLimited } from "@/server/rate-limit";
 import { awardBadgesSafely } from "@/modules/engagement/application/badges.service";
 import { completeAssignmentLesson } from "@/modules/learning/application/course-completion.service";
 import { sanitizeFileName, validateSubmissionFile } from "../domain/file-policy";
-import { assignmentInputSchema, gradeInputSchema, submissionNoteSchema } from "../domain/schemas";
+import { gradedByWhere } from "../domain/assignment-access";
+import { gradeInputSchema, submissionNoteSchema } from "../domain/schemas";
 import { canGrade, canSubmit, type SubmissionStatus } from "../domain/submission-status";
 
 // ───────────────────────────── Student ─────────────────────────────
@@ -100,56 +100,6 @@ export async function submitAssignmentAction(formData: FormData): Promise<Action
 
 // ──────────────────────────── Instructor ───────────────────────────
 
-export async function createAssignmentAction(input: unknown): Promise<ActionResult<{ id: string }>> {
-  const instructor = await requireRole("INSTRUCTOR");
-
-  const parsed = assignmentInputSchema.safeParse(input);
-  if (!parsed.success) return fail("Lütfen alanları kontrol edin.", z.flattenError(parsed.error).fieldErrors);
-
-  const dueDate = new Date(parsed.data.dueDate);
-  if (dueDate.getTime() <= Date.now()) return fail("Teslim tarihi gelecekte olmalı.", { dueDate: ["Gelecek bir tarih seçin."] });
-
-  const course = await db.course.findFirst({
-    where: { id: parsed.data.courseId, ...ownedCourseWhere(instructor.id) },
-    select: { id: true, enrollments: { where: participantEnrollmentWhere, select: { studentId: true } } },
-  });
-  if (!course) return fail("Bu eğitim için ödev tanımlama yetkiniz yok.");
-
-  const assignment = await db.$transaction(async (tx) => {
-    const created = await tx.assignment.create({
-      data: {
-        courseId: course.id,
-        title: parsed.data.title,
-        description: parsed.data.description,
-        dueDate,
-        maxScore: parsed.data.maxScore,
-        acceptedFileTypes: parsed.data.acceptedFileTypes,
-      },
-      select: { id: true, title: true },
-    });
-    await tx.notification.createMany({
-      data: course.enrollments.map(({ studentId }) => ({
-        userId: studentId,
-        type: "ASSIGNMENT_CREATED" as const,
-        title: "Yeni ödev",
-        body: created.title,
-        href: `/assignments/${created.id}`,
-      })),
-    });
-    return created;
-  });
-  await recordAudit({
-    action: "assignment.created",
-    actorId: instructor.id,
-    targetType: "assignment",
-    targetId: assignment.id,
-    metadata: { title: assignment.title, dueDate: dueDate.toISOString(), notified: course.enrollments.length },
-  });
-
-  revalidatePath("/instructor/assignments");
-  return ok({ id: assignment.id });
-}
-
 export async function gradeSubmissionAction(input: unknown): Promise<ActionResult<{ status: SubmissionStatus }>> {
   const instructor = await requireRole("INSTRUCTOR");
 
@@ -158,8 +108,7 @@ export async function gradeSubmissionAction(input: unknown): Promise<ActionResul
   const { submissionId, decision, grade, feedback } = parsed.data;
 
   const submission = await db.submission.findFirst({
-    // Course owner, or the instructor of the training the assignment belongs to.
-    where: { id: submissionId, assignment: { OR: [{ course: ownedCourseWhere(instructor.id) }, { session: { instructorId: instructor.id } }] } },
+    where: { id: submissionId, assignment: gradedByWhere(instructor.id) },
     select: { id: true, status: true, submittedAt: true, gradedAt: true, studentId: true, assignment: { select: { id: true, title: true, maxScore: true } } },
   });
   if (!submission) return fail("Teslim bulunamadı.");

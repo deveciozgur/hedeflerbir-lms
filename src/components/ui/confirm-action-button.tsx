@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, type ButtonProps } from "@/components/ui/button";
@@ -25,6 +26,8 @@ interface ConfirmActionButtonProps {
   action: () => Promise<ActionResult>;
   variant?: ButtonProps["variant"];
   destructive?: boolean;
+  /** Where to go after success, when the action removes what this page shows. */
+  redirectTo?: string;
 }
 
 /** Button guarded by a confirmation dialog — used for irreversible appointment transitions. */
@@ -37,7 +40,9 @@ export function ConfirmActionButton({
   action,
   variant = "outline",
   destructive = false,
+  redirectTo,
 }: ConfirmActionButtonProps) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -50,6 +55,7 @@ export function ConfirmActionButton({
       }
       toast.success(successMessage);
       setOpen(false);
+      if (redirectTo) router.replace(redirectTo);
     });
 
   return (

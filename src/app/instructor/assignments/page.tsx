@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, ClipboardCheck, Inbox } from "lucide-react";
+import { CalendarDays, ChevronRight, ClipboardCheck, Inbox, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -9,18 +10,18 @@ import { Progress } from "@/components/ui/progress";
 import { formatDateTime } from "@/lib/format";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import {
+  getAssignmentTargets,
   getInstructorAssignments,
-  getInstructorCourses,
 } from "@/modules/assignments/application/instructor-assignments.queries";
-import { CreateAssignmentDialog } from "@/modules/assignments/ui/create-assignment-dialog";
+import { AssignmentFormDialog } from "@/modules/assignments/ui/assignment-form-dialog";
 
 export const metadata: Metadata = { title: "Ödev & Puanlama" };
 
 export default async function InstructorAssignmentsPage() {
   const viewer = await getViewer("INSTRUCTOR");
-  const [assignments, courses] = await Promise.all([
+  const [assignments, targets] = await Promise.all([
     getInstructorAssignments(viewer.id),
-    getInstructorCourses(viewer.id),
+    getAssignmentTargets(viewer.id),
   ]);
   const awaitingTotal = assignments.reduce((sum, a) => sum + a.awaitingReview, 0);
 
@@ -33,7 +34,17 @@ export default async function InstructorAssignmentsPage() {
             ? `${awaitingTotal} teslim değerlendirmeni bekliyor.`
             : "Ödev tanımla, teslimleri puanla ve geri bildirim yaz."
         }
-        actions={<CreateAssignmentDialog courses={courses} />}
+        actions={
+          <AssignmentFormDialog
+            targets={targets}
+            openAfterCreate
+            trigger={
+              <Button disabled={targets.length === 0}>
+                <Plus aria-hidden /> Yeni ödev
+              </Button>
+            }
+          />
+        }
       />
 
       {assignments.length === 0 ? (
@@ -41,7 +52,7 @@ export default async function InstructorAssignmentsPage() {
           icon={ClipboardCheck}
           title="Henüz ödev tanımlamadın"
           description={
-            courses.length === 0
+            targets.length === 0
               ? "Sana bir eğitim atandığında ödev tanımlayabileceksin."
               : "İlk ödevini oluşturarak katılımcılarından teslim almaya başla."
           }

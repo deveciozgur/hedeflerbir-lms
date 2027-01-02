@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import { CalendarDays, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, ClipboardPlus, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmActionButton } from "@/components/ui/confirm-action-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { fullName } from "@/lib/utils";
+import { targetValue } from "@/modules/assignments/domain/assignment-access";
+import { AssignmentFormDialog } from "@/modules/assignments/ui/assignment-form-dialog";
+import { TrainingAssignmentList } from "@/modules/assignments/ui/training-assignment-list";
 import { AdminPasswordResetDialog } from "@/modules/administration/ui/admin-password-reset-dialog";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
 import { deleteTrainingAction } from "@/modules/learning/application/training-admin.actions";
@@ -64,6 +67,7 @@ export default async function AdminTrainingsPage() {
                           `${training.enrolled} kayıtlı katılımcı`
                         )}
                       </p>
+                      <TrainingAssignmentList assignments={training.assignments} />
                       <div className="flex flex-wrap items-center gap-1">
                         {training.meetingUrl ? (
                           <Button asChild variant="ghost" size="sm">
@@ -73,6 +77,14 @@ export default async function AdminTrainingsPage() {
                           </Button>
                         ) : null}
                         {started ? <AttendanceDialog session={training} participants={training.enrolled} /> : null}
+                        <AssignmentFormDialog
+                          targets={[{ value: targetValue({ kind: "training", id: training.id }), label: training.title, group: "Canlı eğitimler" }]}
+                          trigger={
+                            <Button variant="ghost" size="sm">
+                              <ClipboardPlus aria-hidden /> Ödev ekle
+                            </Button>
+                          }
+                        />
                         <TrainingFormDialog
                           {...options}
                           training={training}
@@ -91,7 +103,7 @@ export default async function AdminTrainingsPage() {
                             </>
                           }
                           title="Eğitim silinsin mi?"
-                          description={`"${training.title}" silinecek. Yoklaması alınmış ya da ödev teslimi olan eğitimler silinemez; onları düzenleyebilirsin.`}
+                          description={`"${training.title}"${training.assignments.length > 0 ? ` ve ${training.assignments.length} ödevi` : ""} silinecek. Yoklaması alınmış ya da ödev teslimi olan eğitimler silinemez; onları düzenleyebilirsin.`}
                           confirmLabel="Eğitimi sil"
                           successMessage="Eğitim silindi"
                           destructive

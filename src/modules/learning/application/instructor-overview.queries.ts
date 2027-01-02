@@ -2,6 +2,7 @@ import "server-only";
 import type { AttendanceStatus } from "../domain/attendance";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/server/db";
+import { gradedByWhere } from "@/modules/assignments/domain/assignment-access";
 import { ownedCourseWhere, ownsCourse, participantEnrollmentWhere } from "@/modules/learning/domain/program";
 import { parseTopics } from "../domain/trainings";
 
@@ -62,7 +63,7 @@ export async function getInstructorOverview(instructorId: string): Promise<Instr
   const now = new Date();
   const mine = taughtBy(instructorId);
   // Grading follows course ownership (the grading desk's access rule) or the training the assignment belongs to.
-  const gradable: Prisma.AssignmentWhereInput = { OR: [{ course: ownedCourseWhere(instructorId) }, { session: { instructorId } }] };
+  const gradable: Prisma.AssignmentWhereInput = gradedByWhere(instructorId);
 
   const [delivered, attendances, awaitingReview, submissions, upcoming, started] = await Promise.all([
     db.courseSession.aggregate({ where: { ...mine, scheduleDate: { lt: now } }, _count: { _all: true }, _sum: { durationMinutes: true } }),

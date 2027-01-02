@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Plus } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,8 +23,8 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn, focusRingPopover } from "@/lib/utils";
-import { createAssignmentAction } from "../application/assignment.actions";
-import type { InstructorCourseOption } from "../application/instructor-assignments.queries";
+import { createAssignmentAction, updateAssignmentAction } from "../application/assignment-management.actions";
+import type { AssignmentTargetOption } from "../application/instructor-assignments.queries";
 import { FILE_TYPE_OPTIONS } from "../domain/file-policy";
 import { assignmentInputSchema } from "../domain/schemas";
 
@@ -34,10 +34,46 @@ const formSchema = assignmentInputSchema.extend({
 });
 type FormValues = z.infer<typeof formSchema>;
 
-export function CreateAssignmentDialog({ courses }: { courses: InstructorCourseOption[] }) {
+/** Date → value for <input type="datetime-local"> in the browser's zone. */
+const toLocalInput = (date: Date) => new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+
+export interface EditableAssignment {
+  id: string;
+  title: string;
+  description: string;
+  dueDate: Date;
+  maxScore: number;
+  acceptedFileTypes: string[];
+  /** Someone has submitted: max score and file types can't change any more. */
+  hasSubmissions: boolean;
+}
+
+interface AssignmentFormDialogProps {
+  trigger: ReactNode;
+  /** Edit this assignment; without it the dialog creates one. */
+  assignment?: EditableAssignment;
+  /** Trainings and courses to choose from. A single one is preselected; several ask for a choice. */
+  targets?: AssignmentTargetOption[];
+  /** Open the grading desk of the new assignment (instructor); otherwise stay on the page. */
+  openAfterCreate?: boolean;
+}
+
+const EDIT_TARGET = "edit";
+
+const defaultsFor = (assignment: EditableAssignment | undefined, targets: AssignmentTargetOption[]): FormValues => ({
+  target: assignment ? EDIT_TARGET : targets.length === 1 ? targets[0]!.value : "",
+  title: assignment?.title ?? "",
+  description: assignment?.description ?? "",
+  dueDate: assignment ? toLocalInput(assignment.dueDate) : "",
+  maxScore: assignment?.maxScore ?? 100,
+  acceptedFileTypes: assignment?.acceptedFileTypes ?? [],
+});
+
+export function AssignmentFormDialog({ trigger, assignment, targets = [], openAfterCreate = false }: AssignmentFormDialogProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
+  const locked = assignment?.hasSubmissions ?? false;
   const {
     register,
     control,
@@ -45,14 +81,18 @@ export function CreateAssignmentDialog({ courses }: { courses: InstructorCourseO
     reset,
     setError,
     formState: { errors },
-  } = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: { courseId: courses[0]?.id ?? "", title: "", description: "", dueDate: "", maxScore: 100, acceptedFileTypes: [] },
-  });
+  } = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues: defaultsFor(assignment, targets) });
 
-  const onSubmit = handleSubmit((values) => {
+  const onOpenChange = (next: boolean) => {
+    if (pending) return;
+    if (next) reset(defaultsFor(assignment, targets)); // the props may be newer than the last opening
+    setOpen(next);
+  };
+
+  const onSubmit = handleSubmit(({ target, ...values }) => {
     startTransition(async () => {
-      const result = await createAssignmentAction({ ...values, dueDate: new Date(values.dueDate).toISOString() });
+      const fields = { ...values, dueDate: new Date(values.dueDate).toISOString() };
+      const result = assignment ? await updateAssignmentAction(assignment.id, fields) : await createAssignmentAction({ ...fields, target });
       if (!result.ok) {
         for (const [field, messages] of Object.entries(result.fieldErrors ?? {})) {
           if (messages?.[0]) setError(field as keyof FormValues, { message: messages[0] });
@@ -60,37 +100,53 @@ export function CreateAssignmentDialog({ courses }: { courses: InstructorCourseO
         toast.error(result.error);
         return;
       }
-      toast.success("Ödev yayınlandı", { description: "Kayıtlı katılımcılara bildirim gönderildi." });
-      reset();
+      if (assignment) toast.success("Ödev güncellendi");
+      else toast.success("Ödev yayınlandı", { description: "Kayıtlı katılımcılara bildirim gönderildi." });
       setOpen(false);
-      router.push(`/instructor/assignments/${result.data.id}`);
+      if (openAfterCreate && result.data) router.push(`/instructor/assignments/${result.data.id}`);
     });
   });
 
   const describedBy = (field: keyof FormValues) => (errors[field] ? `${field}-message` : undefined);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button disabled={courses.length === 0}>
-          <Plus aria-hidden /> Yeni ödev
-        </Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Yeni ödev tanımla</DialogTitle>
-          <DialogDescription>Ödev, seçtiğin eğitime kayıtlı tüm katılımcılara bildirilir.</DialogDescription>
+          <DialogTitle>{assignment ? "Ödevi düzenle" : "Yeni ödev tanımla"}</DialogTitle>
+          <DialogDescription>
+            {!assignment
+              ? "Ödev, eğitime kayıtlı tüm aktif katılımcılara uygulama içinde bildirilir."
+              : locked
+                ? "Bu ödeve teslim yapıldı; azami puan ve dosya türleri artık değiştirilemez."
+                : "Değişiklik katılımcılara ayrıca bildirilmez."}
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-          <FormField id="courseId" label="Eğitim" error={errors.courseId?.message}>
-            <NativeSelect id="courseId" aria-invalid={Boolean(errors.courseId)} aria-describedby={describedBy("courseId")} {...register("courseId")}>
-              {courses.map((course) => (
-                <option key={course.id} value={course.id}>
-                  {course.title}
-                </option>
-              ))}
-            </NativeSelect>
-          </FormField>
+          {assignment ? null : targets.length === 1 ? (
+            <p className="text-sm">
+              <span className="text-muted-foreground">Eğitim:</span> {targets[0]!.label}
+            </p>
+          ) : (
+            <FormField id="target" label="Eğitim" error={errors.target?.message}>
+              <NativeSelect id="target" aria-invalid={Boolean(errors.target)} aria-describedby={describedBy("target")} {...register("target")}>
+                <option value="">Eğitim seçin</option>
+                {(["Canlı eğitimler", "Kurslar"] as const).map((group) => {
+                  const options = targets.filter((t) => t.group === group);
+                  return options.length > 0 ? (
+                    <optgroup key={group} label={group}>
+                      {options.map((t) => (
+                        <option key={t.value} value={t.value}>
+                          {t.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null;
+                })}
+              </NativeSelect>
+            </FormField>
+          )}
           <FormField id="title" label="Başlık" error={errors.title?.message}>
             <Input id="title" aria-invalid={Boolean(errors.title)} aria-describedby={describedBy("title")} {...register("title")} />
           </FormField>
@@ -119,6 +175,7 @@ export function CreateAssignmentDialog({ courses }: { courses: InstructorCourseO
                 type="number"
                 min={1}
                 max={1000}
+                readOnly={locked}
                 inputMode="numeric"
                 aria-invalid={Boolean(errors.maxScore)}
                 aria-describedby={describedBy("maxScore")}
@@ -130,7 +187,7 @@ export function CreateAssignmentDialog({ courses }: { courses: InstructorCourseO
             control={control}
             name="acceptedFileTypes"
             render={({ field }) => (
-              <fieldset className="flex flex-col gap-2">
+              <fieldset disabled={locked} className="flex flex-col gap-2 disabled:opacity-60">
                 <legend className="text-sm font-medium">Kabul edilen dosya türleri</legend>
                 <p className="text-xs text-muted-foreground">
                   {field.value.length === 0 ? "Hiçbiri seçilmezse desteklenen tüm türler kabul edilir." : `${field.value.length} tür seçildi.`}
@@ -165,7 +222,7 @@ export function CreateAssignmentDialog({ courses }: { courses: InstructorCourseO
             </DialogClose>
             <Button type="submit" disabled={pending}>
               {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
-              Yayınla
+              {assignment ? "Kaydet" : "Yayınla"}
             </Button>
           </DialogFooter>
         </form>

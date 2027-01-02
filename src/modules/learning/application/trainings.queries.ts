@@ -165,10 +165,25 @@ export interface AdminTrainingCard extends TrainingCard {
   /** Roll-call rows recorded for the training (any status). */
   recorded: number;
   rollTaken: boolean;
+  assignments: ManagedAssignment[];
 }
 
-export async function getAdminTrainings(): Promise<AdminTrainingCard[]> {
-  const where: Prisma.CourseSessionWhereInput = { course: { status: { not: "DRAFT" } } };
+export interface ManagedAssignment {
+  id: string;
+  title: string;
+  description: string;
+  dueDate: Date;
+  maxScore: number;
+  acceptedFileTypes: string[];
+  submitted: number;
+}
+
+export const getAdminTrainings = () => listManagedTrainings({ course: { status: { not: "DRAFT" } } });
+
+/** Trainings the instructor teaches, whoever the programme course is registered to. */
+export const getInstructorTrainings = (instructorId: string) => listManagedTrainings({ instructorId, course: { status: { not: "DRAFT" } } });
+
+async function listManagedTrainings(where: Prisma.CourseSessionWhereInput): Promise<AdminTrainingCard[]> {
   const [rows, tallies] = await Promise.all([
     db.courseSession.findMany({
       where,
@@ -177,6 +192,10 @@ export async function getAdminTrainings(): Promise<AdminTrainingCard[]> {
         ...trainingSelect,
         courseId: true,
         instructorId: true,
+        assignments: {
+          orderBy: { dueDate: "asc" },
+          select: { id: true, title: true, description: true, dueDate: true, maxScore: true, acceptedFileTypes: true, _count: { select: { submissions: true } } },
+        },
         course: {
           select: {
             title: true,
@@ -195,7 +214,7 @@ export async function getAdminTrainings(): Promise<AdminTrainingCard[]> {
     if (t.status === "PRESENT") entry.present += t._count._all;
     counts.set(t.sessionId, entry);
   }
-  return rows.map(({ courseId, instructorId, ...row }) => {
+  return rows.map(({ courseId, instructorId, assignments, ...row }) => {
     const { present = 0, recorded = 0 } = counts.get(row.id) ?? {};
     return {
       ...toCard(row),
@@ -207,6 +226,7 @@ export async function getAdminTrainings(): Promise<AdminTrainingCard[]> {
       present,
       recorded,
       rollTaken: recorded > 0,
+      assignments: assignments.map(({ _count, ...a }) => ({ ...a, submitted: _count.submissions })),
     };
   });
 }

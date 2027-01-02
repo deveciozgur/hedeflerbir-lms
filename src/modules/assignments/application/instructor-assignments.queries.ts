@@ -2,15 +2,30 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { db } from "@/server/db";
 import { ownedCourseWhere } from "@/modules/learning/domain/program";
+import { formatDateTime } from "@/lib/format";
+import { assignableTrainingWhere, gradedByWhere, targetValue } from "../domain/assignment-access";
 import type { SubmissionStatus } from "../domain/submission-status";
 
-export interface InstructorCourseOption {
-  id: string;
-  title: string;
+export interface AssignmentTargetOption {
+  value: string;
+  label: string;
+  group: "Canlı eğitimler" | "Kurslar";
 }
 
-export function getInstructorCourses(instructorId: string): Promise<InstructorCourseOption[]> {
-  return db.course.findMany({ where: ownedCourseWhere(instructorId), select: { id: true, title: true }, orderBy: { title: "asc" } });
+/** Where the instructor can add an assignment: the trainings they teach, then the courses they own. */
+export async function getAssignmentTargets(instructorId: string): Promise<AssignmentTargetOption[]> {
+  const [trainings, courses] = await Promise.all([
+    db.courseSession.findMany({
+      where: assignableTrainingWhere({ id: instructorId, role: "INSTRUCTOR" }),
+      orderBy: { scheduleDate: "asc" },
+      select: { id: true, title: true, scheduleDate: true },
+    }),
+    db.course.findMany({ where: ownedCourseWhere(instructorId), select: { id: true, title: true }, orderBy: { title: "asc" } }),
+  ]);
+  return [
+    ...trainings.map((t) => ({ value: targetValue({ kind: "training", id: t.id }), label: `${t.title} (${formatDateTime(t.scheduleDate)})`, group: "Canlı eğitimler" as const })),
+    ...courses.map((c) => ({ value: targetValue({ kind: "course", id: c.id }), label: c.title, group: "Kurslar" as const })),
+  ];
 }
 
 export interface InstructorAssignmentRow {
@@ -26,8 +41,7 @@ export interface InstructorAssignmentRow {
 }
 
 export async function getInstructorAssignments(instructorId: string): Promise<InstructorAssignmentRow[]> {
-  // Course owner, or the instructor of the training the assignment belongs to.
-  const ownedBy = { OR: [{ course: ownedCourseWhere(instructorId) }, { session: { instructorId } }] };
+  const ownedBy = gradedByWhere(instructorId);
   const [assignments, counts] = await Promise.all([
     db.assignment.findMany({
       where: ownedBy,
@@ -37,6 +51,7 @@ export async function getInstructorAssignments(instructorId: string): Promise<In
         title: true,
         dueDate: true,
         maxScore: true,
+        session: { select: { title: true } },
         course: { select: { title: true, _count: { select: { enrollments: true } } } },
       },
     }),
@@ -52,7 +67,7 @@ export async function getInstructorAssignments(instructorId: string): Promise<In
     return {
       id: a.id,
       title: a.title,
-      courseTitle: a.course.title,
+      courseTitle: a.session?.title ?? a.course.title,
       dueDate: a.dueDate,
       maxScore: a.maxScore,
       enrolled: a.course._count.enrollments,
@@ -83,6 +98,7 @@ export interface GradingWorkspace {
   courseTitle: string;
   dueDate: Date;
   maxScore: number;
+  acceptedFileTypes: string[];
   roster: RosterEntry[];
 }
 
@@ -91,13 +107,15 @@ const REVIEW_PRIORITY: Record<SubmissionStatus | "NONE", number> = { SUBMITTED: 
 
 export async function getGradingWorkspace(instructorId: string, assignmentId: string): Promise<GradingWorkspace> {
   const row = await db.assignment.findFirst({
-    where: { id: assignmentId, OR: [{ course: ownedCourseWhere(instructorId) }, { session: { instructorId } }] },
+    where: { id: assignmentId, ...gradedByWhere(instructorId) },
     select: {
       id: true,
       title: true,
       description: true,
       dueDate: true,
       maxScore: true,
+      acceptedFileTypes: true,
+      session: { select: { title: true } },
       course: {
         select: {
           title: true,
@@ -135,9 +153,10 @@ export async function getGradingWorkspace(instructorId: string, assignmentId: st
     id: row.id,
     title: row.title,
     description: row.description,
-    courseTitle: row.course.title,
+    courseTitle: row.session?.title ?? row.course.title,
     dueDate: row.dueDate,
     maxScore: row.maxScore,
+    acceptedFileTypes: row.acceptedFileTypes,
     roster,
   };
 }

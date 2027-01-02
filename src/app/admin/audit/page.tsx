@@ -48,6 +48,8 @@ function describe(action: string, metadata: Record<string, unknown>): string | n
     case "training.created":
     case "training.updated":
     case "training.deleted":
+    case "assignment.updated":
+    case "assignment.deleted":
       return str("title");
     case "attendance.saved":
       return [`${str("present") ?? 0} katıldı`, `${str("absent") ?? 0} katılmadı`, str("excused") && str("excused") !== "0" ? `${str("excused")} mazeretli` : null].filter(Boolean).join(", ");

@@ -8,18 +8,45 @@ import { PageHeader } from "@/components/ui/page-header";
 import { formatDateTime } from "@/lib/format";
 import { cn, focusRing } from "@/lib/utils";
 import { getViewer } from "@/modules/identity/application/viewer.queries";
+import { getInstructorTrainings } from "@/modules/learning/application/trainings.queries";
+import { TrainingCard } from "@/modules/learning/ui/training-card";
 import { getInstructorCourseSummaries } from "@/modules/learning/application/instructor-courses.queries";
 
 export const metadata: Metadata = { title: "Eğitimlerim" };
 
 export default async function InstructorCoursesPage() {
   const viewer = await getViewer("INSTRUCTOR");
-  const courses = await getInstructorCourseSummaries(viewer.id);
+  const [trainings, courses] = await Promise.all([getInstructorTrainings(viewer.id), getInstructorCourseSummaries(viewer.id)]);
 
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title="Eğitimlerim" description="Sana atanmış eğitimler, oturumlar ve katılımcı listeleri." />
-      {courses.length === 0 ? (
+      {trainings.length > 0 ? (
+        <section aria-labelledby="trainings-heading" className="flex flex-col gap-4">
+          <h2 id="trainings-heading" className="text-sm font-semibold tracking-tight">
+            Canlı eğitimler
+          </h2>
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {trainings.map((training) => (
+              <li key={training.id}>
+                <TrainingCard
+                  training={training}
+                  footer={
+                    <p className="text-xs text-muted-foreground">
+                      <span className="font-mono tabular-nums">
+                        {training.rollTaken ? `${training.present}/${training.recorded} katıldı` : `${training.enrolled} katılımcı`}
+                      </span>{" "}
+                      · {training.assignments.length > 0 ? `${training.assignments.length} ödev` : "Ödev yok"}
+                    </p>
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {courses.length > 0 && trainings.length > 0 ? <h2 className="text-sm font-semibold tracking-tight">Kurslar</h2> : null}
+      {courses.length === 0 ? trainings.length > 0 ? null : (
         <EmptyState
           icon={BookOpen}
           title="Atanmış eğitim yok"

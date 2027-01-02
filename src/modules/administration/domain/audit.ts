@@ -31,6 +31,8 @@ export const AUDIT_ACTIONS = {
   "badge.revoked": "Rozet geri alındı",
   "team.changed": "Takım güncellendi",
   "assignment.created": "Ödev oluşturuldu",
+  "assignment.updated": "Ödev güncellendi",
+  "assignment.deleted": "Ödev silindi",
   "announcement.published": "Duyuru yayınlandı",
   "support.status_changed": "Destek talebi durumu değişti",
   "message.thread_viewed_by_admin": "Yönetici bir yazışmayı görüntüledi",
@@ -53,9 +55,9 @@ export const AUDIT_FILTERS = [
 export type AuditFilter = (typeof AUDIT_FILTERS)[number]["value"];
 
 /** Trainings, roll calls and grading: what completion %, badges and reports are built on. */
-export const LEARNING_ACTIONS: AuditAction[] = ["training.created", "training.updated", "training.deleted", "attendance.saved", "assignment.created", "submission.graded", "announcement.published"];
+export const LEARNING_ACTIONS: AuditAction[] = ["training.created", "training.updated", "training.deleted", "attendance.saved", "assignment.created", "assignment.updated", "assignment.deleted", "submission.graded", "announcement.published"];
 
-export const DELETION_ACTIONS: AuditAction[] = ["enrollment.removed", "curriculum.module_deleted", "curriculum.lesson_deleted", "training.deleted"];
+export const DELETION_ACTIONS: AuditAction[] = ["enrollment.removed", "curriculum.module_deleted", "curriculum.lesson_deleted", "training.deleted", "assignment.deleted"];
 
 /** Severity drives the row badge colour. */
 export function auditTone(action: string): "destructive" | "warning" | "success" | "outline" {
