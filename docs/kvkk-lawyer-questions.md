@@ -1,80 +1,121 @@
-# KVKK: avukata sorulacaklar ve ertelenen kararlar
+# HedeflerBir eğitim platformu: KVKK değerlendirmesi için bilgi notu ve sorular
 
-This file is written in Turkish on purpose: it goes to the organisation's lawyer. It records what the application does today (checked in the code on 1 January 2027), the decisions that wait for legal advice, and the questions to ask. It is not legal advice.
+Hazırlanma tarihi: 2 Ocak 2027
 
-Durum tarihi: 1 Ocak 2027. Aşağıdaki "bugünkü durum" bölümü, 2 Kasım 2026 sürümündeki metni ve o günkü uygulamayı anlatır; aynı gün alınan kararlar ve yapılan değişiklikler sondaki tablodadır. Güncel metin sürümü: 1 Ocak 2027 (`src/modules/identity/domain/kvkk.ts`, metin `src/modules/identity/domain/kvkk-notice.ts`).
+## 1. Bu not ne için?
 
-## Uygulamanın kararlardan önceki durumu (2 Kasım 2026 sürümü)
+HedeflerBir'in eğitim platformunda (app.hedeflerbir.com) katılımcı, eğitmen ve mentorların kişisel verileri işleniyor. Platformun aydınlatma metnini 1 Ocak 2027'de güncelledik ve bazı kararları kendimiz verdik. Bu notta platformun bugün nasıl çalıştığını, verdiğimiz kararları ve sizden yanıt beklediğimiz 13 soruyu bulacaksınız.
 
-### Aydınlatma metni ve açık rıza
+Sizden iki şey istiyoruz:
 
-- Metin yalnızca giriş sayfalarındaki pencerede gösteriliyor; oturum açıldıktan sonra ulaşılabilen ayrı bir sayfa yok.
-- Veri sorumlusu yalnızca "HedeflerBir" olarak geçiyor. Tüzel kişi adı, adres, başvuru e-postası, KEP ve VERBİS bilgisi yok.
-- Aydınlatma ve açık rıza tek onay kutusunda: "… metnini okudum; kişisel verilerimin bu metin kapsamında işlenmesine açık rıza veriyorum." Kutu işaretlenmeden giriş yapılamıyor (sunucu tarafında da denetleniyor).
-- Her girişte rıza tarihi ve metin sürümü kaydediliyor; ilk rıza tarihi ayrıca saklanıyor. Rızayı geri alma yolu yok.
-- Yönetici ya da toplu içe aktarma ile açılan hesapların verisi, kişi ilk kez giriş yapıp kutuyu işaretleyene kadar rıza kaydı olmadan saklanıyor.
-- Metin, alıcıları kategori olarak sayıyor; hizmet sağlayıcıların adı geçmiyor. Yurt dışı aktarım için "söz konusu olabilir" deniyor.
-- Metin telefon numarası ile IP, tarayıcı ve cihaz bilgisinin işlenebileceğini söylüyor. Uygulama telefon numarası tutmuyor; IP adresi yalnızca bellekteki giriş sınırlaması için kullanılıyor, veritabanına yazılmıyor.
-- Yöneticiler başka kullanıcıların mesajlaşmalarını açabiliyor; her açılış denetim kaydına yazılıyor. Metinde bu yetki anlatılmıyor.
-- 18 yaş altı katılımcılar için hüküm yok; uygulama doğum tarihi tutmuyor.
+- **Yanıt beklediğimiz sorular (5. bölüm):** Bunlara yanıt gelmeden ilgili işlere başlamıyoruz.
+- **Teyit istediğimiz kararlar (6. bölüm):** Bunları uyguladık. Uygun bulmadığınız bir karar varsa metni ve uygulamayı değiştireceğiz.
 
-### Verinin bulunduğu yerler
+Soruları 1'den 13'e numaraladık; numaralar iki bölüme dağıldığı için sırayla gitmiyor.
 
-- Veritabanı: Supabase (PostgreSQL). Proje Supabase'in `eu-west-1` bölgesinde, yani İrlanda'da barındırılıyor (2 Ocak 2027'de Supabase panelinden teyit edildi). Kişisel verilerin tamamı bu veritabanında tutulduğu için veri fiilen yurt dışında saklanıyor.
-- Uygulama ve yüklenen dosyalar: Hostinger.
-- E-posta: kurumun kendi posta kutusu üzerinden Hostinger SMTP.
-- Yedekler: veritabanının haftalık yedeği kurum yetkilisinin bilgisayarında şifreli klasörde, 2 Ocak 2027'den beri bir kopyası da Google Drive'da duruyor. Kopya bilgisayarda şifrelendikten sonra yükleniyor; parolası Google'da tutulmuyor. En yeni 8 yedek saklanıyor. Aydınlatma metninde Google'ın adı geçmiyor.
-- Ders videoları YouTube ya da Vimeo'dan gömülebiliyor; izleyen kişinin tarayıcısı bu sitelere bağlanıyor.
-- Analitik, reklam ya da hata izleme servisi yok.
-- Hostinger sunucularının (uygulama, yüklenen dosyalar, e-posta) hangi ülkede olduğu henüz teyit edilmedi; Hostinger panelinden bakılmalı.
+Yürürlükteki aydınlatma metni herkese açıktır: https://app.hedeflerbir.com/kvkk
 
-### Saklama ve silme
+## 2. Veri sorumlusu
 
-- Otomatik silinen tek veri, süresi dolmuş şifre sıfırlama bağlantıları (bir gün sonra).
-- Hesaplar, profiller, yoklamalar, ödev teslimleri ve dosyaları, mesajlar, bildirimler, mentorluk seansları, sertifikalar ve denetim kayıtları süresiz duruyor.
-- Hesap silme, anonimleştirme ve tek kişiye ait verinin dökümünü alma özelliği yok. "Askıya alma" yalnızca girişi engelliyor, veriyi silmiyor.
-- Metnin 8. bölümü, amaç ortadan kalkınca verinin silineceğini, yok edileceğini ya da anonim hâle getirileceğini söylüyor; uygulamada bunu yapan bir işlem yok.
+| Bilgi | Durum |
+| --- | --- |
+| Tam ticari ya da tüzel kişi unvanı | [DOLDURULACAK: tam unvan] |
+| Posta adresi | [DOLDURULACAK: adres] |
+| KEP adresi | [DOLDURULACAK: KEP adresi ya da "yok"] |
+| VERBİS kaydı | [DOLDURULACAK: var / yok] |
+| Başvuru e-postası | info@hedeflerbir.com |
 
-### E-postalar
+Aydınlatma metninde veri sorumlusu şimdilik yalnızca "HedeflerBir" olarak geçiyor; adres yazmıyor.
 
-- Bugün e-posta gönderen olaylar: şifre sıfırlama, şifre değişti bildirimi, hesap daveti, mentorluk seansı onayı ve iptali.
-- Ödev teslim hatırlatmaları yalnızca uygulama içi bildirim olarak gidiyor.
-- Kullanıcı bazında e-posta tercihi ya da abonelikten çıkma seçeneği yok.
+## 3. Platform nasıl çalışıyor?
 
-## Avukata sorular
+Platform, HedeflerBir'in canlı eğitim ve mentorluk programını yürütmek için kullanılıyor. Dört tür kullanıcı var: katılımcı, eğitmen, mentor ve yönetici. Hesapları yöneticiler açıyor (tek tek ya da toplu listeyle); kişi davet e-postasındaki bağlantıyla ya da verilen geçici şifreyle giriyor. Katılımcıların tamamı 18 yaşını doldurmuş kişiler.
 
-1. Veri sorumlusu olarak hangi tüzel kişi, hangi adres ve hangi başvuru kanalıyla (e-posta, KEP, posta) yazılmalı? VERBİS kaydı gerekiyor mu?
-2. Platforma giriş için açık rıza şartı geçerli mi? İşleme, sözleşmenin ifası ya da meşru menfaat gibi başka bir hukuki sebebe mi dayandırılmalı? Aydınlatma ile açık rıza ayrı adımlara bölünmeli mi?
-3. Açık rızaya dayanılan işlemeler için rızayı geri alma yolu nasıl sunulmalı ve geri alınınca hesaba ne olmalı?
-4. Supabase, Hostinger ve e-posta sağlayıcısı metinde adıyla yazılmalı mı? Veritabanı İrlanda'da (Supabase, `eu-west-1`) olduğuna göre 9. madde kapsamında hangi mekanizma (standart sözleşme, açık rıza, bildirim) gerekir? Supabase ile imzalanması gereken bir veri işleme sözleşmesi var mı? Metnin 7. bölümündeki "söz konusu olabilir" ifadesi, aktarımın fiilen yapıldığını söyleyecek biçimde değiştirilmeli mi? Yalnızca şifreli yedek kopyasını tutan Google da metinde sayılmalı mı?
-5. Şu veri grupları için saklama süreleri ne olmalı ve süre hangi olaydan başlar (program bitişi, hesabın kapanması, son giriş): hesap ve profil, yoklama, ödev teslimleri ve dosyaları, mesajlar, bildirimler, mentorluk seansları, sertifikalar, denetim kayıtları?
-6. Süre dolduğunda anonimleştirme yeterli mi, yoksa silme mi gerekir? Sertifika doğrulama ve yoklama geçmişi, kişi silme talep etse de saklanabilir mi?
-7. Yöneticilerin katılımcı mesajlarını görebilmesi hangi hukuki sebebe dayanır ve metinde nasıl açıklanmalı?
-8. Katılımcılar arasında 18 yaş altı olabilir mi? Varsa veli ya da vasi rızası gerekir mi, nasıl alınmalı?
-9. Yönetici ya da toplu içe aktarma ile açılan hesaplarda, kişi ilk kez giriş yapmadan önce verisinin saklanması için hangi bilgilendirme gerekir (ör. davet e-postasında aydınlatma)?
-10. Ödev teslim hatırlatması gibi hizmete ilişkin e-postalar ticari elektronik ileti sayılır mı? İYS kaydı, ayrı onay ya da vazgeçme seçeneği gerekir mi?
-11. Metinde geçen ama uygulamada işlenmeyen veriler (telefon numarası, IP adresi) metinden çıkarılmalı mı?
-12. İlgili kişi başvurularına (erişim, düzeltme, silme) 30 gün içinde yanıt verebilmek için asgari olarak hangi araçlar gerekir? Elle hazırlanan bir döküm yeterli mi?
-13. Metin güncellendiğinde mevcut kullanıcılardan yeniden onay almak gerekir mi, yoksa bilgilendirme yeterli mi?
+### Hangi veriler tutuluyor?
 
-## Kararlar (1 Ocak 2027)
+- **Hesap ve profil:** ad, soyad, e-posta, rol; isteğe bağlı olarak profil fotoğrafı, okul, bölüm, şehir, unvan, uzmanlık alanı, sosyal medya bağlantıları, hedefler ve kendini tanıtan kısa metin.
+- **Program kayıtları:** yoklama, ödev teslimleri ve dosyaları, puan ve geri bildirim, ekip üyeliği, mentorluk seansları ve notları, rozetler, sertifikalar.
+- **İletişim:** platform içindeki mesajlar, bildirimler ve destek talepleri.
+- **Denetim kayıtları:** giriş, yönetici işlemleri, rapor indirme gibi olaylar ve bunları yapan kişi.
+- **Aydınlatma kaydı:** kişinin metni okuduğunu beyan ettiği tarih ve metnin sürümü.
 
-İlk karar aynı gün "ertelendi" olarak alınmıştı; kurum yetkilisi sonra aşağıdaki kararları verdi ve metin 1 Ocak 2027 sürümüyle güncellendi. Avukatın yanıtı farklı çıkarsa metin yeniden değişir ve sürüm bir kez daha yükselir.
+Doğum tarihi, T.C. kimlik numarası, telefon numarası ve özel nitelikli veri için alan yok. IP adresi yalnızca hatalı giriş denemelerini sınırlamak için geçici olarak kullanılıyor, kaydedilmiyor. Analitik, reklam ya da hata izleme hizmeti kullanılmıyor.
 
-| Konu | Karar | Uygulamadaki karşılığı |
+### Veriler nerede duruyor?
+
+| Ne | Hizmet sağlayıcı | Ülke |
 | --- | --- | --- |
-| Hukuki sebep ve rıza | Uygulandı: hukuki sebep sözleşmenin ifası; açık rıza giriş şartı olmaktan çıktı | Giriş kutusu "KVKK Aydınlatma Metni'ni okudum" beyanı oldu; metnin 4. bölümü |
-| Hizmet sağlayıcılar | Uygulandı: Supabase ve Hostinger adıyla yazıldı | Metnin 6. bölümü |
-| Yöneticilerin mesajlara erişimi | Uygulandı: metinde açıklandı | Metnin 9. bölümü |
-| Telefon ve IP | Uygulandı: telefon çıkarıldı; IP "yalnızca giriş sınırlaması için, kaydedilmeden" | Metnin 2. bölümü |
-| Veri sorumlusu bilgileri | Kısmen: unvan şimdilik "HedeflerBir", posta adresi yazılmadı; başvuru adresi info@hedeflerbir.com | Metnin 1. ve 12. bölümleri. Tam unvan ve adres hâlâ eksik (soru 1) |
-| 18 yaş altı | Karar: katılımcıların tamamı 18 yaşını doldurmuş | Metnin 1. bölümünde "18 yaşını doldurmuş kişilere yöneliktir" |
-| Davet öncesi bilgilendirme | Uygulandı: davet e-postasında aydınlatma metni bağlantısı | `/kvkk` sayfası oturum açmadan da okunur |
-| Metne erişim | Uygulandı: ayrı KVKK sayfası ve kullanıcı menüsünde bağlantı | `/kvkk` |
-| Saklama süreleri | Karar: hesap, profil, yoklama, ödev, mentorluk 2 yıl; mesaj ve bildirim 1 yıl; denetim kaydı 2 yıl; sertifika 10 yıl. Süre programın son canlı eğitiminde başlar; süre dolunca anonimleştirme | Metnin 8. bölümü. Uygulamada yalnızca sayım yapan deneme kipi var (`retentionDryRun`); anonimleştirme kodu yazılmadı |
-| Yurt dışı aktarım mekanizması | Ertelendi (avukat) | Veritabanının İrlanda'da olduğu 2 Ocak 2027'de teyit edildi. Metnin 7. bölümü değişmedi ve aktarımı hâlâ olasılık olarak anlatıyor (soru 4) |
-| Ödev hatırlatmalarının e-postayla gitmesi | 2 Ocak 2027: kod yazıldı, kapalı teslim edildi | Gönderim `ASSIGNMENT_REMINDER_EMAILS` ayarı açılmadan çalışmaz; katılımcı profilinden e-postayı kapatabilir. 10. sorunun yanıtından sonra açılacak; açılırsa metnin 3. bölümüne eklenip sürüm yükseltilmeli |
+| Veritabanı (yüklenen dosyalar dışındaki bütün kayıtlar) | Supabase | İrlanda |
+| Uygulama ve yüklenen dosyalar (ödevler, profil fotoğrafları) | Hostinger | Almanya (Frankfurt) |
+| Hostinger'ın kendi sunucu yedekleri | Hostinger | Fransa |
+| E-posta gönderimi | Hostinger | Henüz bilmiyoruz |
+| Haftalık veritabanı yedeği | HedeflerBir yetkilisinin bilgisayarı, şifreli klasör | Türkiye |
+| Aynı yedeğin ikinci kopyası | Google Drive | Henüz bilmiyoruz |
 
-Hâlâ avukatın yanıtını bekleyen sorular: 1 (unvan, adres, VERBİS), 3 (varsa rızaya dayalı işlemeler), 4 (yurt dışı aktarım), 6 (anonimleştirmenin yeterliliği, sertifika ve yoklama geçmişi), 10 (hatırlatma e-postaları), 12 (başvurulara yanıt araçları), 13 (yeniden onay). 2, 5, 7, 8, 9 ve 11. sorular için karar verildi; avukat bu kararları teyit etmeli.
+Google Drive'daki kopya bilgisayarda şifrelendikten sonra yükleniyor ve şifresi Google'da tutulmuyor. En yeni 8 haftalık yedek saklanıyor; bu yüzden veritabanından silinen bir veri yedeklerde yaklaşık 8 hafta daha kalıyor.
 
-Saklama kuralının kapsamı: "hesap ve profil" katılımcı hesaplarını kapsar; eğitmen, mentor ve yönetici hesapları bu kuralın dışındadır. Mesaj, bildirim ve denetim kayıtlarında, program bittikten sonra oluşan bir kayıt kendi tarihi üzerinden süreyi doldurunca sayılır.
+Ders sayfalarına YouTube ya da Vimeo videosu eklenebiliyor; böyle bir sayfayı açan kişinin tarayıcısı o siteye bağlanıyor.
+
+### Kim neyi görebiliyor?
+
+- Katılımcı, eğitmen ve mentorlar birbirlerine mesaj yazabiliyor ve birbirlerinin temel profil bilgilerini görebiliyor.
+- Eğitmenler kendi eğitimlerinin yoklamasını ve ödevlerini, mentorlar kendi seanslarını ve ekip bilgilerini görüyor.
+- Yöneticiler bütün kayıtları görebiliyor, rapor indirebiliyor ve kullanıcılar arasındaki mesajları açabiliyor. Başkasına ait bir yazışmanın açılması ve her rapor indirme kayda geçiyor.
+
+### Saklama, silme ve başvurular
+
+- Saklama sürelerini belirledik (6. bölüm), ancak süresi dolan kişisel verileri silen ya da anonimleştiren bir işlem henüz yok. Şu an yalnızca süresi dolan kayıtlar sayılıyor.
+- Bir hesabı silme ve bir kişiye ait bütün veriyi tek seferde dışa aktarma özelliği yok. Hesabın askıya alınması girişi engelliyor, veriyi silmiyor.
+
+### Gönderilen e-postalar
+
+Şifre sıfırlama, şifre değişikliği, hesap daveti ve mentorluk seansı onayı ya da iptali için e-posta gönderiliyor. Ödev teslim hatırlatmaları şimdilik yalnızca uygulama içinde gösteriliyor; e-posta ile gönderimi hazır ama kapalı (10. soru).
+
+## 4. Aydınlatma metninde bildiğimiz eksikler
+
+- Veri sorumlusunun tam unvanı ve adresi yok (1. soru).
+- 7. bölüm yurt dışına aktarımı "söz konusu olabilir" diye anlatıyor; oysa veriler fiilen İrlanda, Almanya ve Fransa'da duruyor (4. soru).
+- Supabase ve Hostinger adıyla yazıyor, şifreli yedeği tutan Google yazmıyor (4. soru).
+- Metin; sınıf, mezuniyet, özgeçmiş ve başvuru bilgileri gibi platformda alanı olmayan verileri de sayıyor (11. soru).
+
+## 5. Yanıt beklediğimiz sorular
+
+**1. Veri sorumlusunun bilgileri.** 2. bölümdeki bilgilerle aydınlatma metninde veri sorumlusu nasıl yazılmalı, başvurular için hangi kanallar (e-posta, KEP, posta) gösterilmeli? VERBİS'e kayıt yükümlülüğümüz var mı?
+
+**3. Açık rıza gereken işlemler.** Platforma giriş için açık rıza istemiyoruz. Metinde ise etkinliklerde alınan fotoğraf ve videolar ile faaliyetlerin internet sitesi ve sosyal medyada tanıtılması geçiyor. Bunlar için ayrıca açık rıza gerekir mi? Gerekirse nasıl alınmalı, kişi rızasını nasıl geri alabilmeli ve geri alınca ne yapılmalı?
+
+**4. Yurt dışına aktarım.** Kanun'un 9. maddesi kapsamında Supabase (İrlanda), Hostinger (Almanya, Fransa) ve Google Drive için hangi mekanizmayı kullanmalıyız (ör. standart sözleşme)? Bu şirketlerle imzalamamız ya da Kurum'a bildirmemiz gereken bir belge var mı? Metnin 7. bölümü aktarımın yapıldığını açıkça söylemeli mi? Yalnızca şifreli yedek kopyasını tutan Google da metinde sayılmalı mı?
+
+**6. Süre dolunca yapılacak işlem.** Anonimleştirme yeterli mi, yoksa silme mi gerekir? Kişi verisinin silinmesini isterse sertifika doğrulama kaydı ve yoklama geçmişi saklanabilir mi? Silinen verinin yedeklerde yaklaşık 8 hafta daha kalması kabul edilebilir mi? Yanıtınız gelmeden silme ya da anonimleştirme yapan bir işlem yazmıyoruz.
+
+**10. Ödev hatırlatma e-postaları.** Teslim tarihi yaklaşan ödev için katılımcıya e-posta göndermek ticari elektronik ileti sayılır mı? İYS kaydı ya da ayrı onay gerekir mi? Katılımcı bu e-postaları profilinden kapatabiliyor; bu yeterli mi? Yanıtınız gelmeden bu e-postaları açmıyoruz.
+
+**12. İlgili kişi başvuruları.** Erişim, düzeltme ve silme başvurularını 30 gün içinde yanıtlamak için en az hangi süreç ve araçlar gerekir? Kişinin verisini elle derleyip göndermemiz yeterli mi?
+
+**13. Metin değişince yapılacaklar.** Metin güncellendiğinde mevcut kullanıcılara ayrıca bildirim yapmalı mıyız? Bugün her girişte "okudum" kutusu işaretleniyor ve metnin sürümü kaydediliyor; bu yeterli mi?
+
+## 6. Teyit istediğimiz kararlar
+
+**2. Hukuki sebep.** İşlemeyi, programa katılım sözleşmesinin kurulması ve ifasına dayandırdık (Kanun m. 5/2-c) ve açık rızayı giriş şartı olmaktan çıkardık. Giriş ekranında yalnızca "KVKK Aydınlatma Metni'ni okudum" beyanı var. Bu dayanak bütün işlemler için yeterli mi?
+
+**5. Saklama süreleri.** Süre, programın son canlı eğitiminin tarihinde başlıyor. Aşağıdaki süreler uygun mu?
+
+| Veri | Süre |
+| --- | --- |
+| Katılımcı hesabı ve profili | 2 yıl |
+| Yoklama kayıtları | 2 yıl |
+| Ödev teslimleri ve dosyaları | 2 yıl |
+| Mentorluk seansı kayıtları | 2 yıl |
+| Denetim kayıtları | 2 yıl |
+| Mesajlar ve bildirimler | 1 yıl |
+| Sertifikalar | 10 yıl |
+
+Eğitmen, mentor ve yönetici hesapları için henüz bir süre belirlemedik. Bunlar için ne önerirsiniz?
+
+**7. Yöneticilerin mesajlara erişimi.** Metnin 9. bölümünde, yöneticilerin güvenlik, şikâyet incelemesi ve programın yürütülmesi amacıyla mesajları görebildiğini ve bunun kayda geçtiğini yazdık. Bu açıklama ve dayanak yeterli mi?
+
+**8. Yaş sınırı.** Metinde platformun 18 yaşını doldurmuş kişilere yönelik olduğunu yazdık; platform yaş sormuyor. Ek bir beyan ya da kontrol gerekir mi?
+
+**9. İlk girişten önceki dönem.** Hesap, kişi daha giriş yapmadan yönetici tarafından açılıyor. Davet e-postasına aydınlatma metninin bağlantısını koyduk. Davet e-postası gönderilmeden, geçici şifreyle açılan hesaplarda kişiyi ayrıca bilgilendirmeli miyiz?
+
+**11. Metindeki veri listesi.** Telefon numarasını metinden çıkardık, IP adresinin kaydedilmeden kullanıldığını yazdık. Platformda alanı olmayan veriler (sınıf, mezuniyet, özgeçmiş, başvuru bilgileri) platform dışındaki başvuru formlarıyla toplanıyorsa bu metinde mi kalmalı, yoksa formlar için ayrı bir metin mi hazırlanmalı?
