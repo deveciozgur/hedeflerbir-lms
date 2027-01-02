@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/server/db";
+import { announcedAppointmentWhere } from "./appointment-scope";
 import type { AppointmentStatus } from "../domain/appointment-policy";
 
 const SCHEDULE_HORIZON_DAYS = 60;
@@ -87,8 +88,8 @@ export async function listAppointments(phase: AppointmentPhase, mentorId?: strin
         ? { ...byMentor, status: "PENDING" }
         : phase === "upcoming"
           ? { ...byMentor, status: "CONFIRMED", slot: { endTime: { gt: now } } }
-          : // approvedAt: a session cancelled before approval was never the mentor's to see (PENDING stays admin-only).
-            { ...byMentor, status: { not: "PENDING" }, approvedAt: { not: null }, OR: [{ status: { not: "CONFIRMED" } }, { slot: { endTime: { lte: now } } }] },
+          : // Same rule as the KPIs and reports: a session withdrawn before approval was never the mentor's to see.
+            { ...byMentor, AND: [announcedAppointmentWhere, { OR: [{ status: { not: "CONFIRMED" } }, { slot: { endTime: { lte: now } } }] }] },
     orderBy: { slot: { startTime: phase === "past" ? "desc" : "asc" } },
     take: phase === "past" ? 50 : undefined,
     select: {

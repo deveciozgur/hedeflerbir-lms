@@ -49,6 +49,8 @@ export function AttendanceDialog(props: AttendanceDialogProps) {
   const [data, setData] = useState<{ roster: RollStudent[]; attendance: RollRecord[] } | null>(eager);
   const [records, setRecords] = useState(() => (eager ? initialRecords(eager.attendance, eager.roster) : {}));
   const roster = data?.roster ?? [];
+  const recorded = new Set(data?.attendance.map((a) => a.studentId));
+  const unrecorded = roster.filter((s) => !recorded.has(s.id)).length;
 
   const load = () =>
     startLoading(async () => {
@@ -107,7 +109,13 @@ export function AttendanceDialog(props: AttendanceDialogProps) {
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Yoklama · {session.title}</DialogTitle>
-          <DialogDescription>Varsayılan olarak herkes &quot;Katıldı&quot; işaretlidir.</DialogDescription>
+          <DialogDescription>
+            {!taken
+              ? "Varsayılan olarak herkes \"Katıldı\" işaretlidir."
+              : unrecorded > 0
+                ? `Kayıtlı yoklama gösteriliyor. Yoklamada olmayan ${unrecorded} kişi "Katıldı" işaretli.`
+                : "Kayıtlı yoklama gösteriliyor. Yalnızca değiştirdiklerin güncellenir."}
+          </DialogDescription>
         </DialogHeader>
         {loading || !data ? (
           <p role="status" className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">

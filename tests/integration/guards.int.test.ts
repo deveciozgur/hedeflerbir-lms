@@ -3,6 +3,7 @@ import { db } from "@/server/db";
 import { getSessionUser, requireRole } from "@/server/auth/guards";
 import { createUser } from "./support/factories";
 import { redirectOf } from "./support/next";
+import { signOutAction } from "@/modules/identity/application/auth.actions";
 import { signInAs } from "./support/session";
 
 describe("requireRole / getSessionUser", () => {
@@ -44,5 +45,22 @@ describe("requireRole / getSessionUser", () => {
     signInAs(user);
     await db.user.update({ where: { id: user.id }, data: { role: "STUDENT" } });
     expect(await redirectOf(() => requireRole("ADMIN", "STUDENT"))).toBe("/logout?portal=student");
+  });
+});
+
+describe("signOutAction", () => {
+  it.each([
+    ["STUDENT", "/login"],
+    ["ADMIN", "/login"],
+    ["INSTRUCTOR", "/expert-login"],
+    ["MENTOR", "/expert-login"],
+  ] as const)("sends %s back to %s", async (role, path) => {
+    signInAs(await createUser({ role }));
+    expect(await redirectOf(() => signOutAction())).toBe(path);
+  });
+
+  it("falls back to the participant login without a session", async () => {
+    signInAs(null);
+    expect(await redirectOf(() => signOutAction())).toBe("/login");
   });
 });

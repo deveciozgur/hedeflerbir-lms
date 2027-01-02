@@ -2,6 +2,8 @@ import { ExternalLink, FileDown, FileText, type LucideIcon } from "lucide-react"
 import type { ResourceType, SessionResource } from "../domain/resources";
 import { cn, focusRing } from "@/lib/utils";
 
+const TYPE_LABELS: Record<SessionResource["type"], string> = { pdf: "PDF", link: "Bağlantı", file: "Dosya" };
+
 const ICONS: Record<ResourceType, LucideIcon> = { pdf: FileText, file: FileDown, link: ExternalLink };
 
 export function ResourceList({ resources }: { resources: SessionResource[] }) {
@@ -21,7 +23,7 @@ export function ResourceList({ resources }: { resources: SessionResource[] }) {
             >
               <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               <span className="min-w-0 flex-1 truncate">{resource.title}</span>
-              <span className="text-xs uppercase text-muted-foreground">{resource.type}</span>
+              <span className="text-xs text-muted-foreground">{TYPE_LABELS[resource.type]}</span>
             </a>
           </li>
         );

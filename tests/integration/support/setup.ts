@@ -45,6 +45,7 @@ vi.mock("next/navigation", async () => {
 });
 vi.mock("next-auth", async () => {
   const { authState } = await import("./session");
+  const { NavigationError } = await import("./next");
   class CredentialsSignin extends Error {
     code = "credentials";
   }
@@ -52,7 +53,11 @@ vi.mock("next-auth", async () => {
     CredentialsSignin,
     default: (config: unknown) => {
       authState.config = config as typeof authState.config;
-      return { auth: async () => authState.session, handlers: {}, signIn: async () => undefined, signOut: async () => undefined };
+      return { auth: async () => authState.session, handlers: {}, signIn: async () => undefined, signOut: async ({ redirectTo }: { redirectTo: string }) => {
+          authState.session = null;
+          throw new NavigationError("redirect", redirectTo);
+        },
+      };
     },
   };
 });

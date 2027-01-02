@@ -10,11 +10,14 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { dayKey } from "@/lib/format";
 import { addAvailabilityAction } from "../application/availability.actions";
-import { generateSlots, MAX_REPEAT_WEEKS, SLOT_LENGTHS, validateWindow, type SlotLength } from "../domain/availability";
+import { firstOpenDay, generateSlots, MAX_REPEAT_WEEKS, SLOT_LENGTHS, validateWindow, type SlotLength } from "../domain/availability";
 
 // The platform runs on Istanbul time (fixed UTC+3), whatever the mentor's browser or the server's zone:
 // "today" is the Istanbul calendar day and the picked hours are Istanbul hours.
 const istanbulInstant = (date: string, time: string) => new Date(`${date}T${time}:00+03:00`);
+
+const DEFAULT_START = "10:00";
+const DEFAULT_END = "12:00";
 
 /**
  * Working-hours window → consecutive slots, optionally repeated weekly.
@@ -23,9 +26,9 @@ const istanbulInstant = (date: string, time: string) => new Date(`${date}T${time
 export function AddAvailabilityForm({ now }: { now: Date }) {
   const today = dayKey(now);
   const [pending, startTransition] = useTransition();
-  const [date, setDate] = useState(today);
-  const [startTime, setStartTime] = useState("10:00");
-  const [endTime, setEndTime] = useState("12:00");
+  const [date, setDate] = useState(() => dayKey(firstOpenDay(now, (day) => istanbulInstant(dayKey(day), DEFAULT_START))));
+  const [startTime, setStartTime] = useState(DEFAULT_START);
+  const [endTime, setEndTime] = useState(DEFAULT_END);
   const [slotMinutes, setSlotMinutes] = useState<SlotLength>(60);
   const [repeatWeeks, setRepeatWeeks] = useState(0);
 

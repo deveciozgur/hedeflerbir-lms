@@ -202,11 +202,12 @@ export function AssignmentFormDialog({ trigger, assignment, targets = [], openAf
                         aria-pressed={selected}
                         onClick={() => field.onChange(selected ? field.value.filter((t) => t !== type) : [...field.value, type])}
                         className={cn(
-                          "h-7 rounded-full border px-2.5 font-mono text-xs uppercase transition-colors", focusRingPopover,
+                          "h-7 rounded-full border px-2.5 font-mono text-xs transition-colors", focusRingPopover,
                           selected ? "border-brand/60 bg-brand/10 text-foreground" : "border-border text-muted-foreground hover:bg-accent",
                         )}
                       >
-                        {type}
+                        {/* not CSS uppercase: on a Turkish page it turns "zip" into "ZİP" */}
+                        {type.toUpperCase()}
                       </button>
                     );
                   })}

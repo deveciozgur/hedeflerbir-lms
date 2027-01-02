@@ -4,6 +4,7 @@ All notable changes to HedeflerBir LMS (app.hedeflerbir.com). Newest first. Entr
 
 ## 2027-01-02
 
+- fix: small panel problems found while checking staging. The mentor's "Geçmiş" (past sessions) lists every completed session, also ones without an approval date, as the KPI already counted them; the availability form starts on tomorrow once 10:00 has passed instead of opening with an error; editing a roll call no longer says everyone is marked present; instructors and mentors return to their own login page after signing out; file types read "ZIP", not "ZİP".
 - fix: submitted PDFs show in the grading screens again. The site-wide ban on framing (`X-Frame-Options`, `frame-ancestors`) also blocked our own preview; it is lifted for inline submission files only, and only for our own pages. A file that is missing on the server now gets an explanation instead of an empty or broken frame.
 - feat: assignments for programme trainings can be created in the app. The training's instructor adds them from "Ödev & Puanlama" (assignments and grading), admins from the training card ("Ödev ekle" (add assignment)); before, only the seed could. Title, description and deadline can be edited; max score and file types lock after the first submission, and an assignment can be deleted only while nobody has submitted.
 - feat: "Eğitimlerim" (my trainings) lists the live trainings an instructor teaches; it said none were assigned to instructors without a course of their own.

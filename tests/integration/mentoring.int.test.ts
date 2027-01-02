@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { db } from "@/server/db";
 import { approveAppointmentAction, cancelAppointmentAction, completeAppointmentAction } from "@/modules/mentoring/application/session-lifecycle.actions";
 import { bookForTeamAction, scheduleSessionAction } from "@/modules/mentoring/application/session-scheduling.actions";
+import { getMentorAppointments, listAppointments } from "@/modules/mentoring/application/mentor-portal.queries";
 import { createAppointment, createTeam, createUser } from "./support/factories";
 import { flushAfter, sentEmails } from "./support/next";
 import { signInAs } from "./support/session";
@@ -84,6 +85,23 @@ describe("mentor session lifecycle", () => {
     expect(await db.notification.count({ where: { type: "APPOINTMENT_CANCELLED" } })).toBe(0);
     // The admin's ad-hoc slot stays closed.
     expect((await db.mentorSlot.findUniqueOrThrow({ where: { id: pending.slotId } })).isBooked).toBe(true);
+  });
+
+  it("history lists every completed session, also one without an approval date, but never one withdrawn before approval", async () => {
+    const mentor = await createUser({ role: "MENTOR" });
+    const { team, members } = await createTeam(1);
+    const base = { mentorId: mentor.id, teamId: team.id, studentId: members[0]!.id };
+    const completed = await createAppointment({ ...base, status: "COMPLETED", startsInMinutes: -600 }); // approvedAt: null
+    const held = await createAppointment({ ...base, status: "CONFIRMED", startsInMinutes: -300 });
+    const cancelled = await createAppointment({ ...base, status: "CANCELLED", startsInMinutes: 600 });
+    await db.appointment.update({ where: { id: cancelled.id }, data: { approvedAt: new Date() } });
+    await createAppointment({ ...base, status: "CANCELLED", startsInMinutes: 900 }); // withdrawn while PENDING
+    await createAppointment({ ...base, status: "PENDING", startsInMinutes: 1200 });
+    await createAppointment({ ...base, status: "CONFIRMED", startsInMinutes: 1500 }); // still upcoming
+
+    const expected = [cancelled.id, held.id, completed.id];
+    expect((await getMentorAppointments(mentor.id, "past")).map((a) => a.id)).toEqual(expected);
+    expect((await listAppointments("past")).filter((a) => expected.includes(a.id))).toHaveLength(3);
   });
 
   it("cancelling an approved session notifies everyone except whoever cancelled", async () => {

@@ -30,6 +30,12 @@ export function validateWindow(window: TimeRange, slotMinutes: number, now: Date
   return null;
 }
 
+/** The day a new availability form starts on: today, or tomorrow once today's default start hour has passed. */
+export const firstOpenDay = (now: Date, startsAt: (day: Date) => Date): Date => {
+  const tomorrow = new Date(now.getTime() + 24 * 60 * MINUTE);
+  return startsAt(now) > now ? now : tomorrow;
+};
+
 /** Splits a working window into consecutive slots and repeats it weekly. Leftover minutes are dropped. */
 export function generateSlots(window: TimeRange, slotMinutes: number, repeatWeeks: number): TimeRange[] {
   const slots: TimeRange[] = [];

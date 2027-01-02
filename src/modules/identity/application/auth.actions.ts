@@ -4,12 +4,12 @@ import { redirect } from "next/navigation";
 import { AuthError, CredentialsSignin } from "next-auth";
 import { z } from "zod";
 import { db } from "@/server/db";
-import { signIn, signOut } from "@/server/auth";
+import { auth, signIn, signOut } from "@/server/auth";
 import { fail, type ActionResult } from "@/lib/action-result";
 import { homeFor, resolveAccess, safeCallbackPath } from "../domain/access-policy";
 import { KVKK_UNREAD_MESSAGE, loginSchema } from "../domain/credentials";
 import { LOGIN_LOCKED_MESSAGE, maskEmail } from "../domain/login-throttle";
-import type { Portal, Role } from "../domain/role";
+import { PORTAL_LOGIN_PATH, portalFor, type Portal, type Role } from "../domain/role";
 
 const ERROR_MESSAGES: Record<string, string> = {
   portal_mismatch: "Bu hesap farklı bir giriş kapısı kullanıyor. Lütfen doğru giriş sayfasını seçin.",
@@ -51,6 +51,8 @@ export async function loginAction(portal: Portal, input: unknown, callbackUrl?: 
   redirect(user ? destinationFor(user.role, callbackUrl) : "/");
 }
 
+/** Ends the session and returns to the login page of the portal the account uses. */
 export async function signOutAction(): Promise<void> {
-  await signOut({ redirectTo: "/login" });
+  const role = (await auth())?.user.role;
+  await signOut({ redirectTo: PORTAL_LOGIN_PATH[role ? portalFor(role) : "student"] });
 }

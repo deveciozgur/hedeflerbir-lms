@@ -513,9 +513,10 @@ async function seedProgram(instructorId: string, studentId: string, mentorId: st
   const pastSession =
     (await prisma.appointment.findFirst({ where: { slotId: pastSlot.id }, select: { id: true } })) ??
     (await prisma.appointment.create({
-      data: { slotId: pastSlot.id, studentId, mentorId, teamId: atlas.id, status: "COMPLETED", notes: "Proje fikri ve hedef kitle doğrulaması." },
+      data: { slotId: pastSlot.id, studentId, mentorId, teamId: atlas.id, status: "COMPLETED", approvedAt: at(-7, 12), notes: "Proje fikri ve hedef kitle doğrulaması." },
       select: { id: true },
     }));
+  await prisma.appointment.updateMany({ where: { id: pastSession.id, approvedAt: null }, data: { approvedAt: at(-7, 12) } });
   // Who the completed session counted for (mentoring badges count these rows).
   const atlasMembers = await prisma.user.findMany({ where: { teamId: atlas.id }, select: { id: true } });
   await prisma.appointmentAttendee.createMany({
