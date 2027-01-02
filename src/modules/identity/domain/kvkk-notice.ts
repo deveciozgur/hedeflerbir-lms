@@ -11,8 +11,9 @@ export interface KvkkSection {
  * HedeflerBir's KVKK (6698) information notice. It started from the organisation's KVKK.docx and was revised on
  * 1 Jan 2027 to say what the platform actually does (`docs/kvkk-lawyer-questions.md`): the legal basis is the
  * contract, not consent; the infrastructure providers are named; administrators' access to messages is disclosed;
- * retention periods come from `retention.ts`. Still open with the lawyer: the controller's full legal name and
- * address, and the mechanism for transfers abroad (section 7 is unchanged).
+ * retention periods come from `retention.ts`. Version 2027-01-02 says plainly that the data is kept abroad and where,
+ * names Google Drive for the encrypted backup, and covers the assignment reminder e-mails. Known gaps, on purpose not
+ * papered over here: no standard contract with the providers yet, and the controller is only named "HedeflerBir".
  * Changing any text here means bumping `KVKK_NOTICE` in `kvkk.ts`.
  */
 export const KVKK_SECTIONS: KvkkSection[] = [
@@ -56,6 +57,7 @@ export const KVKK_SECTIONS: KvkkSection[] = [
           "HedeflerBir tarafından düzenlenen eğitim, bootcamp, atölye, mentorluk ve benzeri programların planlanması ve yürütülmesi.",
           "Programlara ilişkin başvuru, değerlendirme, seçim, kayıt ve katılım süreçlerinin gerçekleştirilmesi.",
           "Katılımcıların program ve hizmetlerden yararlandırılması.",
+          "Teslim tarihi yaklaşan ödevlerin platform içinde ve e-posta ile hatırlatılması. Hatırlatma e-postalarını profil sayfanızdan kapatabilirsiniz.",
           "Eğitim, etkinlik, toplantı, seminer ve diğer organizasyonların planlanması ve yürütülmesi.",
           "Katılımcılar, mentorlar, eğitmenler, konuşmacılar ve proje paydaşları arasındaki iletişim ve koordinasyonun sağlanması.",
           "Katılımcılardan geri bildirim alınması ve programların geliştirilmesi.",
@@ -106,6 +108,10 @@ export const KVKK_SECTIONS: KvkkSection[] = [
         kind: "p",
         text: "Platformun teknik altyapısı şu hizmet sağlayıcılar üzerinde çalışır: veritabanı hizmeti için Supabase; barındırma, yüklenen dosyaların saklanması ve e-posta gönderimi için Hostinger.",
       },
+      {
+        kind: "p",
+        text: "Veritabanının haftalık yedeğinin bir kopyası Google Drive'da saklanır. Bu kopya yüklenmeden önce şifrelenir; şifresi Google ile paylaşılmaz.",
+      },
     ],
   },
   {
@@ -113,13 +119,18 @@ export const KVKK_SECTIONS: KvkkSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "HedeflerBir'in kullandığı bazı dijital hizmetlerin veya teknik altyapıların yurt dışında bulunan hizmet sağlayıcılar tarafından sunulması hâlinde kişisel verilerinizin yurt dışına aktarılması söz konusu olabilir.",
+        text: "Platformdaki kişisel verileriniz yurt dışındaki sunucularda saklanır:",
       },
-      { kind: "p", text: "Bu durumda aktarım, Kanun'un 9. maddesinde ve ilgili mevzuatta öngörülen şartlara uygun olarak gerçekleştirilecektir." },
       {
-        kind: "p",
-        text: "Yurt dışına veri aktarımında; yeterlilik kararı, uygun güvenceler veya Kanun'da düzenlenen istisnai aktarım şartlarından somut olaya uygulanabilir olanı esas alınacaktır.",
+        kind: "ul",
+        items: [
+          "Veritabanı: İrlanda (Supabase).",
+          "Uygulama ve yüklediğiniz dosyalar: Almanya (Hostinger).",
+          "Sunucu yedekleri: Fransa (Hostinger).",
+        ],
       },
+      { kind: "p", text: "E-posta gönderiminde kullanılan sunucular ile Google Drive'daki şifreli yedek kopyası da yurt dışında bulunabilir." },
+      { kind: "p", text: "Kişisel verilerin yurt dışına aktarılması Kanun'un 9. maddesine tabidir." },
     ],
   },
   {
@@ -132,8 +143,9 @@ export const KVKK_SECTIONS: KvkkSection[] = [
       { kind: "ul", items: RETENTION_CATEGORIES.map(({ label, years }) => `${label}: ${years} yıl.`) },
       {
         kind: "p",
-        text: "Süre dolduğunda ve verilerin saklanmasını gerektiren başka bir hukuki sebep bulunmadığında kişisel verileriniz anonim hâle getirilir.",
+        text: "Süre dolduğunda ve verilerin saklanmasını gerektiren başka bir hukuki sebep bulunmadığında kişisel verileriniz silinir veya anonim hâle getirilir.",
       },
+      { kind: "p", text: "Silinen veriler, yenileriyle değiştirilene kadar haftalık yedeklerde yaklaşık sekiz hafta daha bulunabilir." },
     ],
   },
   {

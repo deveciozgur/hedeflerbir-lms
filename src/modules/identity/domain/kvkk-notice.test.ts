@@ -10,9 +10,9 @@ const textOf = (titlePart: string) => {
 };
 const ALL = KVKK_SECTIONS.map((s) => `${s.title}\n${textOf(s.title)}`).join("\n");
 
-describe("KVKK notice (version 2027-01-01)", () => {
+describe("KVKK notice (version 2027-01-02)", () => {
   it("carries the bumped version and a public page path", () => {
-    expect(KVKK_NOTICE).toEqual({ version: "2027-01-01", label: "1 Ocak 2027" });
+    expect(KVKK_NOTICE).toEqual({ version: "2027-01-02", label: "2 Ocak 2027" });
     expect(KVKK_PAGE_PATH).toBe("/kvkk");
   });
 
@@ -32,6 +32,11 @@ describe("KVKK notice (version 2027-01-01)", () => {
     const transfers = textOf("aktarılması");
     expect(transfers).toContain("Supabase");
     expect(transfers).toContain("Hostinger");
+    expect(transfers).toMatch(/Google Drive.*şifrelenir; şifresi Google ile paylaşılmaz/s);
+  });
+
+  it("covers the assignment reminder e-mails and how to switch them off", () => {
+    expect(textOf("işlenme amaçları")).toMatch(/ödevlerin platform içinde ve e-posta ile hatırlatılması.*profil sayfanızdan kapatabilirsiniz/);
   });
 
   it("discloses that administrators can read messages", () => {
@@ -47,7 +52,8 @@ describe("KVKK notice (version 2027-01-01)", () => {
     const retention = textOf("saklanma süresi");
     for (const { label, years } of RETENTION_CATEGORIES) expect(retention).toContain(`${label}: ${years} yıl.`);
     expect(retention).toContain("son canlı eğitiminin tarihinde başlar");
-    expect(retention).toContain("anonim hâle getirilir");
+    expect(retention).toContain("silinir veya anonim hâle getirilir");
+    expect(retention).toContain("yedeklerde yaklaşık sekiz hafta");
   });
 
   it("gives the application address and the 18+ statement", () => {
@@ -56,7 +62,10 @@ describe("KVKK notice (version 2027-01-01)", () => {
     expect(textOf("Veri sorumlusunun kimliği")).toContain("18 yaşını doldurmuş");
   });
 
-  it("leaves the transfers-abroad section as it was (waiting for the lawyer)", () => {
-    expect(textOf("yurt dışına aktarılması")).toContain("yurt dışına aktarılması söz konusu olabilir");
+  it("says plainly that the data is kept abroad and where, without claiming safeguards that are not in place", () => {
+    const abroad = textOf("yurt dışına aktarılması");
+    for (const place of ["İrlanda (Supabase)", "Almanya (Hostinger)", "Fransa (Hostinger)"]) expect(abroad).toContain(place);
+    expect(abroad).not.toContain("söz konusu olabilir");
+    expect(abroad).not.toMatch(/standart sözleşme|uygun güvence|şartlara uygun olarak/);
   });
 });

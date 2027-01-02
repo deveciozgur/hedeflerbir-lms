@@ -38,7 +38,7 @@ async function findProgramEnd(): Promise<Date | null> {
 /**
  * Retention in dry-run mode (KVKK decision of 1 Jan 2027, periods in `identity/domain/retention.ts`): for every
  * category, how many rows exist and how many are past their period. It reads only; the anonymisation itself is
- * not written and waits for the lawyer's answers (`docs/kvkk-lawyer-questions.md`).
+ * not written yet: nothing falls due before a year after the programme ends.
  *
  * "Account" counts participant accounts; staff accounts (instructors, mentors, admins) are outside this rule.
  * Messages, notifications and audit entries carry their own date: one written after the programme ended is due

@@ -4,7 +4,7 @@ Hazırlanma tarihi: 2 Ocak 2027
 
 ## 1. Bu not ne için?
 
-HedeflerBir'in eğitim platformunda (app.hedeflerbir.com) katılımcı, eğitmen ve mentorların kişisel verileri işleniyor. Platformun aydınlatma metnini 1 Ocak 2027'de güncelledik ve bazı kararları kendimiz verdik. Bu notta platformun bugün nasıl çalıştığını, verdiğimiz kararları ve sizden yanıt beklediğimiz 13 soruyu bulacaksınız.
+HedeflerBir'in eğitim platformunda (app.hedeflerbir.com) katılımcı, eğitmen ve mentorların kişisel verileri işleniyor. Platformun aydınlatma metnini en son 2 Ocak 2027'de güncelledik ve bazı kararları kendimiz verdik. Bu notta platformun bugün nasıl çalıştığını, verdiğimiz kararları ve sizden yanıt beklediğimiz 13 soruyu bulacaksınız.
 
 Sizden iki şey istiyoruz:
 
@@ -69,13 +69,12 @@ Ders sayfalarına YouTube ya da Vimeo videosu eklenebiliyor; böyle bir sayfayı
 
 ### Gönderilen e-postalar
 
-Şifre sıfırlama, şifre değişikliği, hesap daveti ve mentorluk seansı onayı ya da iptali için e-posta gönderiliyor. Ödev teslim hatırlatmaları şimdilik yalnızca uygulama içinde gösteriliyor; e-posta ile gönderimi hazır ama kapalı (10. soru).
+Şifre sıfırlama, şifre değişikliği, hesap daveti ve mentorluk seansı onayı ya da iptali için e-posta gönderiliyor. Ödev teslim hatırlatmaları uygulama içinde gösteriliyor; e-posta ile gönderimi hazır, açılmasına karar verildi (10. soru).
 
 ## 4. Aydınlatma metninde bildiğimiz eksikler
 
 - Veri sorumlusunun tam unvanı ve adresi yok (1. soru).
-- 7. bölüm yurt dışına aktarımı "söz konusu olabilir" diye anlatıyor; oysa veriler fiilen İrlanda, Almanya ve Fransa'da duruyor (4. soru).
-- Supabase ve Hostinger adıyla yazıyor, şifreli yedeği tutan Google yazmıyor (4. soru).
+- 7. bölüm verilerin İrlanda, Almanya ve Fransa'da saklandığını yazıyor, ama Kanun'un 9. maddesi için hangi mekanizmanın kullanıldığını yazmıyor; sağlayıcılarla henüz standart sözleşme yok (4. soru).
 - Metin; sınıf, mezuniyet, özgeçmiş ve başvuru bilgileri gibi platformda alanı olmayan verileri de sayıyor (11. soru).
 
 ## 5. Yanıt beklediğimiz sorular
@@ -84,11 +83,7 @@ Ders sayfalarına YouTube ya da Vimeo videosu eklenebiliyor; böyle bir sayfayı
 
 **3. Açık rıza gereken işlemler.** Platforma giriş için açık rıza istemiyoruz. Metinde ise etkinliklerde alınan fotoğraf ve videolar ile faaliyetlerin internet sitesi ve sosyal medyada tanıtılması geçiyor. Bunlar için ayrıca açık rıza gerekir mi? Gerekirse nasıl alınmalı, kişi rızasını nasıl geri alabilmeli ve geri alınca ne yapılmalı?
 
-**4. Yurt dışına aktarım.** Kanun'un 9. maddesi kapsamında Supabase (İrlanda), Hostinger (Almanya, Fransa) ve Google Drive için hangi mekanizmayı kullanmalıyız (ör. standart sözleşme)? Bu şirketlerle imzalamamız ya da Kurum'a bildirmemiz gereken bir belge var mı? Metnin 7. bölümü aktarımın yapıldığını açıkça söylemeli mi? Yalnızca şifreli yedek kopyasını tutan Google da metinde sayılmalı mı?
-
-**6. Süre dolunca yapılacak işlem.** Anonimleştirme yeterli mi, yoksa silme mi gerekir? Kişi verisinin silinmesini isterse sertifika doğrulama kaydı ve yoklama geçmişi saklanabilir mi? Silinen verinin yedeklerde yaklaşık 8 hafta daha kalması kabul edilebilir mi? Yanıtınız gelmeden silme ya da anonimleştirme yapan bir işlem yazmıyoruz.
-
-**10. Ödev hatırlatma e-postaları.** Teslim tarihi yaklaşan ödev için katılımcıya e-posta göndermek ticari elektronik ileti sayılır mı? İYS kaydı ya da ayrı onay gerekir mi? Katılımcı bu e-postaları profilinden kapatabiliyor; bu yeterli mi? Yanıtınız gelmeden bu e-postaları açmıyoruz.
+**4. Yurt dışına aktarım.** Kanun'un 9. maddesi kapsamında Supabase (İrlanda), Hostinger (Almanya, Fransa) ve Google Drive için hangi mekanizmayı kullanmalıyız (ör. standart sözleşme)? Bu şirketlerle imzalamamız ya da Kurum'a bildirmemiz gereken bir belge var mı? Sağlayıcı standart sözleşmeyi imzalamazsa ne yapmalıyız? Metnin 6. ve 7. bölümlerindeki anlatım yeterli mi?
 
 **12. İlgili kişi başvuruları.** Erişim, düzeltme ve silme başvurularını 30 gün içinde yanıtlamak için en az hangi süreç ve araçlar gerekir? Kişinin verisini elle derleyip göndermemiz yeterli mi?
 
@@ -112,10 +107,14 @@ Ders sayfalarına YouTube ya da Vimeo videosu eklenebiliyor; böyle bir sayfayı
 
 Eğitmen, mentor ve yönetici hesapları için henüz bir süre belirlemedik. Bunlar için ne önerirsiniz?
 
+**6. Süre dolunca yapılacak işlem.** Kişiyi tanıtan verileri (ad, e-posta, profil, mesajlar, dosyalar) silmeye, yoklama ve puanları kimliksiz tutmaya karar verdik. Silme talebinde de aynısı uygulanacak; sertifika da silinecek. Silinen veri yedeklerde yaklaşık 8 hafta daha kalıyor. Bu yöntem uygun mu?
+
 **7. Yöneticilerin mesajlara erişimi.** Metnin 9. bölümünde, yöneticilerin güvenlik, şikâyet incelemesi ve programın yürütülmesi amacıyla mesajları görebildiğini ve bunun kayda geçtiğini yazdık. Bu açıklama ve dayanak yeterli mi?
 
 **8. Yaş sınırı.** Metinde platformun 18 yaşını doldurmuş kişilere yönelik olduğunu yazdık; platform yaş sormuyor. Ek bir beyan ya da kontrol gerekir mi?
 
 **9. İlk girişten önceki dönem.** Hesap, kişi daha giriş yapmadan yönetici tarafından açılıyor. Davet e-postasına aydınlatma metninin bağlantısını koyduk. Davet e-postası gönderilmeden, geçici şifreyle açılan hesaplarda kişiyi ayrıca bilgilendirmeli miyiz?
+
+**10. Ödev hatırlatma e-postaları.** Bunları üyeliği süren kişiye gönderilen bir bildirim sayıyoruz (Ticari İletişim ve Ticari Elektronik İletiler Hakkında Yönetmelik m. 6/2) ve önceden onay istemiyoruz. E-postada tanıtım yok, katılımcı profilinden kapatabiliyor. Bu değerlendirme doğru mu?
 
 **11. Metindeki veri listesi.** Telefon numarasını metinden çıkardık, IP adresinin kaydedilmeden kullanıldığını yazdık. Platformda alanı olmayan veriler (sınıf, mezuniyet, özgeçmiş, başvuru bilgileri) platform dışındaki başvuru formlarıyla toplanıyorsa bu metinde mi kalmalı, yoksa formlar için ayrı bir metin mi hazırlanmalı?

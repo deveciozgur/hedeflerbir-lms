@@ -15,8 +15,9 @@ const RETRY_DELAY_MS = 2_000;
 const HREF_PREFIX = "/assignments/";
 
 /**
- * Off unless ASSIGNMENT_REMINDER_EMAILS=true. Shipped switched off on 2 Jan 2027: whether a reminder e-mail needs
- * separate permission is question 10 in `docs/kvkk-lawyer-questions.md`. Turn it on in hPanel only after that answer.
+ * Off unless ASSIGNMENT_REMINDER_EMAILS=true. No prior permission is asked for: a notice to a current member, without
+ * any promotion (commercial e-mail regulation art. 6/2), so keep the e-mail free of promotion. Turn it on in hPanel
+ * only where KVKK notice version 2027-01-02 or later is live: that version covers these e-mails.
  */
 export const reminderEmailsEnabled = () => process.env.ASSIGNMENT_REMINDER_EMAILS?.trim().toLowerCase() === "true";
 

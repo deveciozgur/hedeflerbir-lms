@@ -5,7 +5,7 @@
  * consent; since version 2027-01-01 it only confirms that the notice was read (the legal basis is the contract).
  * Bump both fields whenever the notice text changes; formatting-only edits don't count.
  */
-export const KVKK_NOTICE = { version: "2027-01-01", label: "1 Ocak 2027" } as const;
+export const KVKK_NOTICE = { version: "2027-01-02", label: "2 Ocak 2027" } as const;
 
 /** Where data-subject requests go; printed in the notice. */
 export const KVKK_CONTACT_EMAIL = "info@hedeflerbir.com";

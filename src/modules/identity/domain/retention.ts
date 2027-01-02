@@ -1,7 +1,7 @@
 /**
  * How long personal data is kept after a programme ends (decided on 1 Jan 2027, `docs/kvkk-lawyer-questions.md`).
  * One source for the KVKK notice text (`kvkk-notice.ts`) and the retention report
- * (`administration/application/retention-report.service.ts`). When a period passes, the data is to be anonymised;
+ * (`administration/application/retention-report.service.ts`). When a period passes, the data is to be erased or anonymised;
  * nothing in the application does that yet: the report only counts.
  */
 export const RETENTION_CATEGORIES = [
