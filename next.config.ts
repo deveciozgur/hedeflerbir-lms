@@ -1,15 +1,7 @@
 import type { NextConfig } from "next";
-import { contentSecurityPolicy } from "./src/lib/csp";
+import { securityHeaderRules } from "./src/lib/security-headers";
 
 const isDev = process.env.NODE_ENV !== "production";
-
-const securityHeaders = [
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-];
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -50,22 +42,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "**.r2.cloudflarestorage.com" }],
   },
   async headers() {
-    return [
-      { source: "/:path*", headers: securityHeaders },
-      // Pages get a nonce-based CSP per request from the proxy (src/lib/csp.ts); route handlers serve
-      // JSON, files and PDFs and keep the policy without a nonce.
-      { source: "/api/:path*", headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy({ dev: isDev }) }] },
-      // The grading desk shows a submitted PDF in a frame on our own page; everything else stays unframeable.
-      // A later rule wins over an earlier one with the same header.
-      {
-        source: "/api/files/submissions/:submissionId",
-        has: [{ type: "query", key: "inline", value: "1" }],
-        headers: [
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          { key: "Content-Security-Policy", value: contentSecurityPolicy({ dev: isDev, frameable: true }) },
-        ],
-      },
-    ];
+    return securityHeaderRules(isDev);
   },
   // Retired routes; old links and bookmarks keep working (permanent: false so they can come back).
   async redirects() {
