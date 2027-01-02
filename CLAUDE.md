@@ -147,7 +147,7 @@ Routes by role:
 
 ## Deployment (Hostinger Node.js app)
 
-- Staging: `staging.hedeflerbir.com` is a second hPanel app built from the `staging` branch with its own Supabase project, seeded demo data only (never production data), `DEMO_LOGIN_ENABLED=true` and no e-mail provider; a release goes `staging` first, then `git push origin staging:main` once the user approves (README "Staging and the public demo"). CI runs on both branches.
+- Staging: `staging.hedeflerbir.com` is a second hPanel app built from the `staging` branch with its own Supabase project, seeded demo data only (never production data), no e-mail provider and `DEMO_LOGIN_ENABLED` unset (the demo buttons put the shared demo password, the admin's included, into the public login pages; off since 2 Jan 2027, so logging in needs `SEED_PASSWORD` from the user's `.env.staging.local`); a release goes `staging` first, then `git push origin staging:main` once the user approves (README "Staging and the public demo"). CI runs on both branches.
 - Deploys are triggered manually in hPanel from `main` of `deveciozgur/hedeflerbir-lms` (renamed from `deveciozgur/hedeflerbir`, whose URL now redirects); env vars are set in hPanel. The repo name differs from the folder name (and is what the desktop sidebar shows). hPanel is linked to the repo: after any rename, check hPanel's repository link before the next deploy.
 - `next.config.ts` builds with `experimental.cpus: 1` and no webpack build worker: the shared host's process limit otherwise kills static generation with `spawn EAGAIN`. Don't remove it (`NEXT_BUILD_CPUS` overrides the count on other hosts).
 - Every route that renders a PDF must list its fonts/assets in `outputFileTracingIncludes`.

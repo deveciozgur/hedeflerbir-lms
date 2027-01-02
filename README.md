@@ -118,7 +118,7 @@ Production holds real participants, so it should not double as the demo. A stagi
    - `AUTH_URL` is the staging address;
    - `AUTH_SECRET` and `CRON_SECRET` are new random values, never production's;
    - the database URLs point at the staging project;
-   - `DEMO_LOGIN_ENABLED=true` shows the "Demo ... Doldur" (fill in demo) buttons;
+   - leave `DEMO_LOGIN_ENABLED` unset: `true` shows the "Demo ... Doldur" (fill in demo) buttons, but it also sends the demo password, the admin's included, to everyone who opens the login page. After a public demo, unset it, put a new `SEED_PASSWORD` in `.env.staging.local` and run `npm run db:seed:staging` (resets the demo passwords and ends open sessions);
    - leave `SMTP_*` unset so staging never e-mails real people;
    - `UPLOADS_DIR` is its own absolute folder outside the app folder (not production's), or a separate R2 bucket;
    - leave `RESEND_API_KEY` unset too.

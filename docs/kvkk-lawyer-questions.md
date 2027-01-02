@@ -23,6 +23,7 @@ Durum tarihi: 1 Ocak 2027. Aşağıdaki "bugünkü durum" bölümü, 2 Kasım 20
 - Veritabanı: Supabase (PostgreSQL). Proje Supabase'in `eu-west-1` bölgesinde, yani İrlanda'da barındırılıyor (2 Ocak 2027'de Supabase panelinden teyit edildi). Kişisel verilerin tamamı bu veritabanında tutulduğu için veri fiilen yurt dışında saklanıyor.
 - Uygulama ve yüklenen dosyalar: Hostinger.
 - E-posta: kurumun kendi posta kutusu üzerinden Hostinger SMTP.
+- Yedekler: veritabanının haftalık yedeği kurum yetkilisinin bilgisayarında şifreli klasörde, 2 Ocak 2027'den beri bir kopyası da Google Drive'da duruyor. Kopya bilgisayarda şifrelendikten sonra yükleniyor; parolası Google'da tutulmuyor. En yeni 8 yedek saklanıyor. Aydınlatma metninde Google'ın adı geçmiyor.
 - Ders videoları YouTube ya da Vimeo'dan gömülebiliyor; izleyen kişinin tarayıcısı bu sitelere bağlanıyor.
 - Analitik, reklam ya da hata izleme servisi yok.
 - Hostinger sunucularının (uygulama, yüklenen dosyalar, e-posta) hangi ülkede olduğu henüz teyit edilmedi; Hostinger panelinden bakılmalı.
@@ -45,7 +46,7 @@ Durum tarihi: 1 Ocak 2027. Aşağıdaki "bugünkü durum" bölümü, 2 Kasım 20
 1. Veri sorumlusu olarak hangi tüzel kişi, hangi adres ve hangi başvuru kanalıyla (e-posta, KEP, posta) yazılmalı? VERBİS kaydı gerekiyor mu?
 2. Platforma giriş için açık rıza şartı geçerli mi? İşleme, sözleşmenin ifası ya da meşru menfaat gibi başka bir hukuki sebebe mi dayandırılmalı? Aydınlatma ile açık rıza ayrı adımlara bölünmeli mi?
 3. Açık rızaya dayanılan işlemeler için rızayı geri alma yolu nasıl sunulmalı ve geri alınınca hesaba ne olmalı?
-4. Supabase, Hostinger ve e-posta sağlayıcısı metinde adıyla yazılmalı mı? Veritabanı İrlanda'da (Supabase, `eu-west-1`) olduğuna göre 9. madde kapsamında hangi mekanizma (standart sözleşme, açık rıza, bildirim) gerekir? Supabase ile imzalanması gereken bir veri işleme sözleşmesi var mı? Metnin 7. bölümündeki "söz konusu olabilir" ifadesi, aktarımın fiilen yapıldığını söyleyecek biçimde değiştirilmeli mi?
+4. Supabase, Hostinger ve e-posta sağlayıcısı metinde adıyla yazılmalı mı? Veritabanı İrlanda'da (Supabase, `eu-west-1`) olduğuna göre 9. madde kapsamında hangi mekanizma (standart sözleşme, açık rıza, bildirim) gerekir? Supabase ile imzalanması gereken bir veri işleme sözleşmesi var mı? Metnin 7. bölümündeki "söz konusu olabilir" ifadesi, aktarımın fiilen yapıldığını söyleyecek biçimde değiştirilmeli mi? Yalnızca şifreli yedek kopyasını tutan Google da metinde sayılmalı mı?
 5. Şu veri grupları için saklama süreleri ne olmalı ve süre hangi olaydan başlar (program bitişi, hesabın kapanması, son giriş): hesap ve profil, yoklama, ödev teslimleri ve dosyaları, mesajlar, bildirimler, mentorluk seansları, sertifikalar, denetim kayıtları?
 6. Süre dolduğunda anonimleştirme yeterli mi, yoksa silme mi gerekir? Sertifika doğrulama ve yoklama geçmişi, kişi silme talep etse de saklanabilir mi?
 7. Yöneticilerin katılımcı mesajlarını görebilmesi hangi hukuki sebebe dayanır ve metinde nasıl açıklanmalı?
