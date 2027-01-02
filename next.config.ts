@@ -55,6 +55,16 @@ const nextConfig: NextConfig = {
       // Pages get a nonce-based CSP per request from the proxy (src/lib/csp.ts); route handlers serve
       // JSON, files and PDFs and keep the policy without a nonce.
       { source: "/api/:path*", headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy({ dev: isDev }) }] },
+      // The grading desk shows a submitted PDF in a frame on our own page; everything else stays unframeable.
+      // A later rule wins over an earlier one with the same header.
+      {
+        source: "/api/files/submissions/:submissionId",
+        has: [{ type: "query", key: "inline", value: "1" }],
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: contentSecurityPolicy({ dev: isDev, frameable: true }) },
+        ],
+      },
     ];
   },
   // Retired routes; old links and bookmarks keep working (permanent: false so they can come back).

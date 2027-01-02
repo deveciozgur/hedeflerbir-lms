@@ -11,10 +11,10 @@ import { formatDateTime } from "@/lib/format";
 import { cn, fullName, initials } from "@/lib/utils";
 import { gradeSubmissionAction } from "../application/assignment.actions";
 import type { RosterEntry } from "../application/instructor-assignments.queries";
-import { previewOf } from "../domain/file-policy";
 import { canGrade } from "../domain/submission-status";
 import { GradingForm, type GradingFormSubmit } from "./grading-form";
 import { SubmissionStatusBadge } from "./status-badges";
+import { SubmissionPreview } from "./submission-preview";
 
 type RosterPatch = { submissionId: string } & GradingFormSubmit;
 
@@ -26,19 +26,6 @@ function applyPatch(roster: RosterEntry[], patch: RosterPatch): RosterEntry[] {
           submission: { ...entry.submission, status: patch.decision, grade: patch.grade, feedback: patch.feedback },
         }
       : entry,
-  );
-}
-
-/** Inline preview for PDFs and images; other file types only offer the download button. */
-export function SubmissionPreview({ submissionId, fileName }: { submissionId: string; fileName: string | null }) {
-  const preview = previewOf(fileName);
-  if (!preview) return null;
-  const src = `/api/files/submissions/${submissionId}?inline=1`;
-  return preview.kind === "pdf" ? (
-    <iframe src={src} title={`${fileName} önizleme`} className="h-[28rem] w-full rounded-lg border bg-white" />
-  ) : (
-    // eslint-disable-next-line @next/next/no-img-element -- authenticated per-user file; next/image can't optimize it
-    <img src={src} alt={`${fileName} önizlemesi`} className="max-h-[28rem] w-full rounded-lg border object-contain" />
   );
 }
 

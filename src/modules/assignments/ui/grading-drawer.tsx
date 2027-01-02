@@ -14,7 +14,7 @@ import { cn, focusRingInset, focusRingPopover, fullName } from "@/lib/utils";
 import type { InstructorSubmission } from "@/modules/learning/application/instructor-overview.queries";
 import { gradeSubmissionAction } from "../application/assignment.actions";
 import { GradingForm, type GradingFormSubmit } from "./grading-form";
-import { SubmissionPreview } from "./grading-workspace";
+import { SubmissionPreview } from "./submission-preview";
 
 /**
  * Dashboard grading desk: recent submissions as a list; a row slides a drawer in from the right with the

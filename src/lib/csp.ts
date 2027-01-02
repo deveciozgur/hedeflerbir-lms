@@ -4,10 +4,11 @@
  * without it. Route handlers (no HTML) keep the policy without a nonce. Styles stay 'unsafe-inline' (components
  * set inline styles). Dev also needs eval and websockets for Fast Refresh. R2 serves avatars/submissions through
  * presigned redirects; recordings may be any https video file and YouTube/Vimeo links are embedded.
+ * Nothing may be framed, except responses that our own pages show in a frame (`frameable`: submission previews).
  */
 const R2 = "https://*.r2.cloudflarestorage.com";
 
-export function contentSecurityPolicy({ nonce, dev }: { nonce?: string; dev: boolean }): string {
+export function contentSecurityPolicy({ nonce, dev, frameable = false }: { nonce?: string; dev: boolean; frameable?: boolean }): string {
   const scripts = nonce ? `'self' 'nonce-${nonce}' 'strict-dynamic'` : "'self' 'unsafe-inline'";
   return [
     "default-src 'self'",
@@ -21,7 +22,7 @@ export function contentSecurityPolicy({ nonce, dev }: { nonce?: string; dev: boo
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-ancestors 'none'",
+    `frame-ancestors ${frameable ? "'self'" : "'none'"}`,
   ].join("; ");
 }
 
